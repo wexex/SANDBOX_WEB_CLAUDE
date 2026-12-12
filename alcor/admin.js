@@ -166,7 +166,7 @@ function filaDe(a, c) {
   const si = redondo("Quitar", "M5 12.5l4.5 4.5L19 7.5"), no = redondo("Cancelar", "M6 6l12 12M18 6L6 18");
   const respuesta = nodo("div", "", "botones-foto");
   respuesta.append(si, no);
-  confirmar.append(nodo("span", "¿Quitar esta foto?"), respuesta);
+  confirmar.append(respuesta);
   let aQuitar = "";
   confirmar.hidden = true;
   const pintar = () => {
