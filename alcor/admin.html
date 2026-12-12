@@ -92,6 +92,11 @@
   button.icono.confirmar { color:#fff; background:#2f6b3a; border-color:#2f6b3a; }
   .fila img.mini { width:96px; height:96px; object-fit:cover; border-radius:12px; flex:none; }
   @media (max-width:420px) { header a.ver-web { padding:7px 11px; font-size:13px; gap:6px; } .emblema { width:32px; height:32px; } header .marca { font-size:17px; } header { column-gap:8px; } }
+  .pie-carta { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:18px; }
+  #guardar { padding:12px 28px; }
+  #guardado { margin:0; align-self:stretch; text-align:center; background:var(--cal); border:2px solid var(--albero); border-radius:12px; padding:10px 14px; font-weight:700; font-size:14.5px; }
+  #guardado:empty { display:none; }
+  @media (max-width:600px) { #guardar { align-self:stretch; } }
 </style>
 </head>
 <body>
@@ -137,7 +142,7 @@
         <h2>Carta</h2>
         <p>Cambia fotos, títulos, descripciones y precios, marca lo agotado y pulsa Guardar. Los clientes lo ven al momento.</p>
         <div id="carta"></div>
-        <p><button type="button" id="guardar">Guardar carta</button> <span id="guardado"></span></p>
+        <div class="pie-carta"><button type="button" id="guardar">Guardar carta</button><p id="guardado" role="status"></p></div>
       </section>
     </main>
   </div>
