@@ -155,8 +155,16 @@ function filaDe(a, c) {
   disparar.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg>';
   // La X de cada foto subida pide confirmación antes de quitarla.
   const confirmar = nodo("div", "", "confirmar-foto");
-  const si = Object.assign(nodo("button", "Quitar", "claro"), { type: "button" }), no = Object.assign(nodo("button", "Cancelar", "claro"), { type: "button" });
-  confirmar.append(nodo("span", "¿Quitar esta foto?"), si, no);
+  const redondo = (titulo, trazo) => { // mismo estilo que los botones de subir y hacer foto
+    const b = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: titulo });
+    b.setAttribute("aria-label", titulo);
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg>`;
+    return b;
+  };
+  const si = redondo("Quitar", "M5 12.5l4.5 4.5L19 7.5"), no = redondo("Cancelar", "M6 6l12 12M18 6L6 18");
+  const respuesta = nodo("div", "", "botones-foto");
+  respuesta.append(si, no);
+  confirmar.append(nodo("span", "¿Quitar esta foto?"), respuesta);
   let aQuitar = "";
   confirmar.hidden = true;
   const pintar = () => {
@@ -174,7 +182,7 @@ function filaDe(a, c) {
         const x = Object.assign(nodo("button", "", "quitar"), { type: "button", title: "Quitar foto " + n });
         x.setAttribute("aria-label", "Quitar foto " + n);
         x.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-        x.onclick = () => { aQuitar = url; confirmar.hidden = false; si.focus(); };
+        x.onclick = () => { aQuitar = url; confirmar.hidden = false; };
         caja.append(x);
       }
       return caja;
