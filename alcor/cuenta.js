@@ -63,6 +63,20 @@ $("b-borrar").onclick = async () => {
   } catch (e) { fallo(e); }
 };
 
+// Marco redondo como el del panel: foto de la cuenta, o rojo y vacío sin sesión.
+const ICONO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.7-8 6v1h16v-1c0-3.3-3.6-6-8-6z"/></svg>';
+function pintarFoto(u) {
+  const b = $("b-cuenta");
+  b.classList.toggle("sin-sesion", !u);
+  b.title = u ? "Sesión iniciada: " + u.email : "Sin sesión · pulsa para entrar";
+  b.setAttribute("aria-label", u ? "Menú de la cuenta " + u.email : "Sin sesión: entrar con Google");
+  b.innerHTML = u ? ICONO : "";
+  if (!u || !u.photoURL) return;
+  const img = Object.assign(new Image(), { alt: "", referrerPolicy: "no-referrer" });
+  img.onload = () => b.replaceChildren(img);
+  img.src = u.photoURL;
+}
+
 onAuthStateChanged(auth, async u => {
   parar();
   $("sin-sesion").hidden = !!u;
@@ -74,8 +88,7 @@ onAuthStateChanged(auth, async u => {
   for (const id of ["datos-cliente", "b-borrar"]) $(id).hidden = dueno;
   muestra(!!u && !dueno);
   $("cuenta-error").textContent = "";
-  $("b-cuenta").querySelector("span").textContent = u ? u.email.split("@")[0] : "Entrar";
-  $("b-cuenta").title = u ? u.email : "";
+  pintarFoto(u);
   pintarMenu(u);
   const b = $("b-borrar"); delete b.dataset.seguro; b.textContent = "Borrar mi cartón";
   if (!u || dueno) return;
