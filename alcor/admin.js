@@ -116,7 +116,7 @@ const articulos = () => [
   ...Object.entries(OFERTAS).map(([id, [plato, nombre, desc, precio, antes]]) => ({ id, categoria: "Menús", nombre, desc, precio, antes, original: `img/${plato}.jpg` })),
   ...Object.entries(PLATOS).map(([id, [categoria, nombre, desc, precio]]) => ({ id, categoria, nombre, desc, precio, antes: 0, original: `img/${id}.jpg` }))
 ];
-const MAX_FOTO = 60000, MAX_CARTA = 950000; // Firestore admite 1 MB por documento
+const MAX_FOTO = 40000, MAX_CARTA = 950000, MAX_SUBIDAS = 3; // Firestore admite 1 MB por documento
 
 // Reduce la foto elegida hasta que quepa en la carta (no hace falta almacén de ficheros).
 async function reducir(fichero) {
@@ -140,23 +140,54 @@ const sinGuardar = () => { $("guardado").textContent = "Hay cambios sin guardar.
 function filaDe(a, c) {
   const fila = nodo("div", "", "fila");
   fila.dataset.id = a.id;
+  // «foto» es la que se ve en la web (vacía: la original); «otras», las subidas que se guardan sin mostrar.
   fila.foto = c.foto || "";
-  const mini = Object.assign(nodo("img", "", "mini"), { alt: "", loading: "lazy", src: fila.foto || a.original });
-  const fichero = Object.assign(nodo("input"), { type: "file", accept: "image/*", hidden: true });
+  fila.fotos = [fila.foto, ...(c.otras || [])].filter(Boolean);
+  const mini = Object.assign(nodo("img", "", "mini"), { alt: "", loading: "lazy" });
+  const galeria = nodo("div", "", "galeria");
+  const elegir = nodo("input"), camara = nodo("input");
+  for (const i of [elegir, camara]) Object.assign(i, { type: "file", accept: "image/*", hidden: true });
+  camara.setAttribute("capture", "environment"); // en el móvil abre la cámara directamente
   const subir = Object.assign(nodo("button", "Subir imagen", "claro"), { type: "button" });
-  const quitar = Object.assign(nodo("button", "Usar la original", "enlace"), { type: "button", hidden: !fila.foto });
-  const poner = url => { fila.foto = url; mini.src = url || a.original; quitar.hidden = !url; sinGuardar(); };
-  subir.onclick = () => fichero.click();
-  quitar.onclick = () => poner("");
-  fichero.onchange = async () => {
-    const f = fichero.files[0];
-    fichero.value = "";
-    if (!f) return;
-    try { poner(await reducir(f)); }
-    catch (_) { $("guardado").textContent = "No se pudo leer esa imagen. Prueba con otra (JPG o PNG)."; }
+  const disparar = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: "Hacer una foto" });
+  disparar.setAttribute("aria-label", "Hacer una foto de " + a.nombre);
+  disparar.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg>';
+  const quitar = Object.assign(nodo("button", "Quitar esta foto", "enlace"), { type: "button" });
+  const pintar = () => {
+    mini.src = fila.foto || a.original;
+    quitar.hidden = !fila.foto;
+    subir.disabled = disparar.disabled = fila.fotos.length >= MAX_SUBIDAS;
+    galeria.hidden = !fila.fotos.length;
+    galeria.replaceChildren(...["", ...fila.fotos].map((url, n) => {
+      const b = Object.assign(nodo("button", "", url === fila.foto ? "elegida" : ""), { type: "button", title: url === fila.foto ? "Se está mostrando" : "Mostrar esta" });
+      b.setAttribute("aria-label", (n ? "Foto " + n : "Foto original") + (url === fila.foto ? ", se está mostrando" : ""));
+      b.setAttribute("aria-pressed", url === fila.foto);
+      b.append(Object.assign(nodo("img"), { alt: "", src: url || a.original }), nodo("i", "★"));
+      b.onclick = () => { fila.foto = url; pintar(); sinGuardar(); };
+      return b;
+    }));
   };
+  const nueva = async input => {
+    const f = input.files[0];
+    input.value = "";
+    if (!f) return;
+    try {
+      const url = await reducir(f);
+      const usado = [...$("carta").querySelectorAll(".fila")].reduce((t, x) => t + x.fotos.join("").length, 0);
+      if (usado + url.length > MAX_CARTA - 30000) { $("guardado").textContent = "No caben más fotos: quita alguna antes de añadir otra."; return; }
+      fila.fotos.push(url); fila.foto = url; pintar(); sinGuardar();
+    } catch (_) { $("guardado").textContent = "No se pudo leer esa imagen. Prueba con otra (JPG o PNG)."; }
+  };
+  subir.onclick = () => elegir.click();
+  disparar.onclick = () => camara.click();
+  elegir.onchange = () => nueva(elegir);
+  camara.onchange = () => nueva(camara);
+  quitar.onclick = () => { fila.fotos = fila.fotos.filter(u => u !== fila.foto); fila.foto = ""; pintar(); sinGuardar(); };
+  const botones = nodo("div", "", "botones-foto");
+  botones.append(subir, disparar);
   const foto = nodo("div", "", "foto-col");
-  foto.append(mini, subir, quitar, fichero);
+  foto.append(mini, galeria, botones, quitar, elegir, camara);
+  pintar();
 
   const campo = (rotulo, clase, valor, max) => {
     const e = nodo("label", "", "campo"), i = Object.assign(nodo("input", "", clase), { type: "text", value: valor, maxLength: max });
@@ -217,6 +248,8 @@ $("guardar").onclick = async () => {
     if (descripcion && descripcion !== a.desc) cambio.descripcion = descripcion;
     if (antes !== a.antes) cambio.antes = antes;
     if (fila.foto) cambio.foto = fila.foto;
+    const otras = fila.fotos.filter(u => u !== fila.foto);
+    if (otras.length) cambio.otras = otras;
   }
   if (JSON.stringify(platos).length > MAX_CARTA) { $("guardado").textContent = "Hay demasiadas fotos subidas: vuelve alguna a la original."; return; }
   $("guardado").textContent = "Guardando…";

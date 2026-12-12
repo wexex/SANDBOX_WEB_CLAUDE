@@ -80,8 +80,9 @@
   .fila label.campo { display:block; }
   .campo input { width:100%; }
   .venta { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
-  .fila label.cifra { display:block; }
-  .cifra input { display:block; width:120px !important; }
+  .fila label.cifra { display:flex; align-items:center; gap:8px; }
+  .fila .cifra small { flex:0 0 118px; }
+  .cifra input { width:110px !important; }
   .cifra input.antes:not(:placeholder-shown) { text-decoration:line-through; color:var(--suave); }
   .aviso { color:var(--almagra); font-weight:700; margin:0; }
   .grupo { display:flex; gap:6px; }
@@ -100,6 +101,19 @@
   #guardado { margin:0; align-self:stretch; text-align:center; background:var(--cal); border:2px solid var(--albero); border-radius:12px; padding:10px 14px; font-weight:700; font-size:14.5px; }
   #guardado:empty { display:none; }
   @media (max-width:600px) { #guardar { align-self:stretch; } }
+  .botones-foto { display:flex; align-items:center; gap:6px; }
+  .foto-col .botones-foto .camara { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border-radius:50%; flex:none; }
+  .galeria { display:flex; gap:3px; justify-content:center; }
+  .foto-col .galeria button { position:relative; width:29px; height:29px; padding:0; border-radius:7px; border:2px solid transparent; background:none; }
+  .foto-col .galeria button.elegida { border-color:var(--albero); }
+  .galeria img { width:100%; height:100%; object-fit:cover; border-radius:5px; display:block; }
+  .galeria i { position:absolute; top:-6px; right:-5px; width:14px; height:14px; border-radius:50%; background:var(--albero); color:var(--tinta); font:normal 900 10px/14px system-ui,sans-serif; text-align:center; display:none; }
+  .galeria .elegida i { display:block; }
+  .aviso:empty { display:none; }
+  .foto-col button.claro { white-space:nowrap; }
+  .fila .cifra small { white-space:nowrap; }
+  @media (max-width:600px) { .foto-col { width:100%; } }
+  @media (max-width:760px) { .donde { display:none; } main { padding-top:8px; } }
 </style>
 </head>
 <body>
@@ -151,6 +165,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=16"></script>
+<script type="module" src="admin.js?v=17"></script>
 </body>
 </html>
