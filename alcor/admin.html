@@ -73,7 +73,7 @@
   #carta summary small { color:var(--suave); }
   #carta summary::after { content:""; margin-left:auto; margin-right:4px; width:9px; height:9px; border:solid var(--almagra); border-width:0 3px 3px 0; transform:rotate(45deg); transition:transform .15s; }
   #carta details[open] summary::after { transform:rotate(225deg); }
-  .foto-col { display:flex; flex-direction:column; align-items:center; gap:8px; width:260px; }
+  .foto-col { display:flex; flex-direction:column; align-items:center; gap:8px; width:320px; }
   .foto-col button { font-size:12px; padding:5px 10px; }
   .textos { flex:1 1 240px; display:grid; gap:8px; }
   .fila label.campo { display:block; }
@@ -102,11 +102,12 @@
   .botones-foto { display:flex; align-items:center; gap:6px; }
   .foto-col .botones-foto .camara { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border-radius:50%; flex:none; }
   .galeria { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding-top:6px; }
-  .galeria .miniatura { position:relative; display:inline-block; }
+  .galeria .miniatura { position:relative; display:inline-block; flex:none; }
   .galeria .quitar, .galeria i { position:absolute; top:-7px; width:20px; height:20px; border-radius:50%; }
   .foto-col .galeria .quitar { left:-7px; display:flex; align-items:center; justify-content:center; padding:0; background:var(--almagra); color:#fff; border:2px solid #fff; }
   .confirmar-foto { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; font-weight:700; font-size:13px; }
   .confirmar-foto[hidden] { display:none; }
+  .fila .confirmar-foto span { flex:none; }
   .foto-col .galeria .foto { position:relative; width:72px; height:72px; padding:0; border-radius:12px; border:3px solid transparent; background:none; }
   .foto-col .galeria .foto.elegida { border-color:var(--albero); }
   .galeria img { width:100%; height:100%; object-fit:cover; border-radius:9px; display:block; }
@@ -169,6 +170,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=18"></script>
+<script type="module" src="admin.js?v=19"></script>
 </body>
 </html>
