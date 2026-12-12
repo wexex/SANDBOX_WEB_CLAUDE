@@ -82,8 +82,11 @@ onAuthStateChanged(auth, async u => {
   carton(0, 0);
   const codigo = u.uid.slice(0, 6).toUpperCase();
   $("codigo").textContent = codigo;
+  const ficha = { nombre: (u.displayName || "Cliente").split(" ")[0].slice(0, 60), codigo, actualizado: serverTimestamp() };
   try {
-    await setDoc(tarjeta(u.uid), { nombre: (u.displayName || "Cliente").split(" ")[0].slice(0, 60), codigo, actualizado: serverTimestamp() });
+    // El correo sirve al local para distinguir a los clientes. Si las reglas aún no lo admiten, se guarda sin él.
+    try { await setDoc(tarjeta(u.uid), { ...ficha, correo: u.email }); }
+    catch (e) { if (e.code !== "permission-denied") throw e; await setDoc(tarjeta(u.uid), ficha); }
   } catch (e) { return fallo(e); }
   let s = 0, c = 0;
   paradas = [

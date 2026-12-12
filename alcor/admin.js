@@ -10,7 +10,7 @@ async function cargarClientes() {
   const q = await getDocs(collection(db, "alcor_tarjetas"));
   clientes = await Promise.all(q.docs.map(async d => {
     const [s, c] = await Promise.all([getDocs(delMes(d.id, "sellos")), getDocs(delMes(d.id, "canjes"))]);
-    return { uid: d.id, nombre: d.data().nombre, codigo: d.data().codigo, sellos: s.size, libres: premios(s.size, c.size) };
+    return { uid: d.id, nombre: d.data().nombre, correo: d.data().correo || "", codigo: d.data().codigo, sellos: s.size, libres: premios(s.size, c.size) };
   }));
   pintarClientes();
 }
@@ -20,10 +20,11 @@ function pintarClientes() {
   $("n-sellos").textContent = clientes.reduce((t, c) => t + c.sellos, 0);
   $("n-premios").textContent = clientes.reduce((t, c) => t + c.libres, 0);
   const q = $("codigo").value.trim().toLowerCase();
-  const lista = clientes.filter(c => (c.codigo + " " + c.nombre).toLowerCase().includes(q)).sort((a, b) => b.sellos - a.sellos);
+  const lista = clientes.filter(c => (c.codigo + " " + c.nombre + " " + c.correo).toLowerCase().includes(q)).sort((a, b) => b.sellos - a.sellos);
   // Los nombres los escribe el cliente: se insertan siempre como texto, nunca como HTML.
   $("clientes").replaceChildren(...lista.map(c => {
     const fila = nodo("div", "", "fila"), datos = nodo("span", c.nombre);
+    datos.append(nodo("small", c.correo || "Correo: aparecerá cuando vuelva a entrar"));
     datos.append(nodo("small", `${c.codigo} · ${c.sellos} sellos en ${mes} · ${c.libres} gratis`));
     const boton = (texto, coleccion, clase) => {
       const b = nodo("button", texto, clase);
