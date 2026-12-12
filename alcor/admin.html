@@ -73,9 +73,8 @@
   #carta summary small { color:var(--suave); }
   #carta summary::after { content:""; margin-left:auto; margin-right:4px; width:9px; height:9px; border:solid var(--almagra); border-width:0 3px 3px 0; transform:rotate(45deg); transition:transform .15s; }
   #carta details[open] summary::after { transform:rotate(225deg); }
-  .foto-col { display:flex; flex-direction:column; align-items:center; gap:6px; width:128px; }
+  .foto-col { display:flex; flex-direction:column; align-items:center; gap:8px; width:260px; }
   .foto-col button { font-size:12px; padding:5px 10px; }
-  .foto-col button.enlace { background:none; color:var(--suave); text-decoration:underline; padding:0; }
   .textos { flex:1 1 240px; display:grid; gap:8px; }
   .fila label.campo { display:block; }
   .campo input { width:100%; }
@@ -94,21 +93,24 @@
   button.icono.marcar svg, button.icono.desmarcar svg { width:24px; height:24px; stroke-width:2; }
   button.icono.reiniciar { color:var(--tinta); }
   button.icono.confirmar { color:#fff; background:#2f6b3a; border-color:#2f6b3a; }
-  .fila img.mini { width:96px; height:96px; object-fit:cover; border-radius:12px; flex:none; }
   @media (max-width:420px) { header a.ver-web { padding:7px 11px; font-size:13px; gap:6px; } .emblema { width:32px; height:32px; } header .marca { font-size:17px; } header { column-gap:8px; } }
   .pie-carta { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:18px; }
   #guardar { padding:12px 28px; }
   #guardado { margin:0; align-self:stretch; text-align:center; background:var(--cal); border:2px solid var(--albero); border-radius:12px; padding:10px 14px; font-weight:700; font-size:14.5px; }
   #guardado:empty { display:none; }
   @media (max-width:600px) { #guardar { align-self:stretch; } }
-  .tira { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }
   .botones-foto { display:flex; align-items:center; gap:6px; }
   .foto-col .botones-foto .camara { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border-radius:50%; flex:none; }
-  .galeria { display:flex; gap:3px; justify-content:center; }
-  .foto-col .galeria button { position:relative; width:29px; height:29px; padding:0; border-radius:7px; border:2px solid transparent; background:none; }
-  .foto-col .galeria button.elegida { border-color:var(--albero); }
-  .galeria img { width:100%; height:100%; object-fit:cover; border-radius:5px; display:block; }
-  .galeria i { position:absolute; top:-6px; right:-5px; width:14px; height:14px; border-radius:50%; background:var(--albero); color:var(--tinta); font:normal 900 10px/14px system-ui,sans-serif; text-align:center; display:none; }
+  .galeria { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding-top:6px; }
+  .galeria .miniatura { position:relative; display:inline-block; }
+  .galeria .quitar, .galeria i { position:absolute; top:-7px; width:20px; height:20px; border-radius:50%; }
+  .foto-col .galeria .quitar { left:-7px; display:flex; align-items:center; justify-content:center; padding:0; background:var(--almagra); color:#fff; border:2px solid #fff; }
+  .confirmar-foto { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; font-weight:700; font-size:13px; }
+  .confirmar-foto[hidden] { display:none; }
+  .foto-col .galeria .foto { position:relative; width:72px; height:72px; padding:0; border-radius:12px; border:3px solid transparent; background:none; }
+  .foto-col .galeria .foto.elegida { border-color:var(--albero); }
+  .galeria img { width:100%; height:100%; object-fit:cover; border-radius:9px; display:block; }
+  .galeria i { right:-7px; background:var(--albero); color:var(--tinta); font:normal 900 13px/20px system-ui,sans-serif; text-align:center; display:none; }
   .galeria .elegida i { display:block; }
   .aviso:empty { display:none; }
   .foto-col button.claro { white-space:nowrap; }

@@ -143,7 +143,6 @@ function filaDe(a, c) {
   // «foto» es la que se ve en la web (vacía: la original); «otras», las subidas que se guardan sin mostrar.
   fila.foto = c.foto || "";
   fila.fotos = [fila.foto, ...(c.otras || [])].filter(Boolean);
-  const mini = Object.assign(nodo("img", "", "mini"), { alt: "", loading: "lazy" });
   const galeria = nodo("div", "", "galeria");
   const elegir = nodo("input"), camara = nodo("input");
   for (const i of [elegir, camara]) Object.assign(i, { type: "file", accept: "image/*", hidden: true });
@@ -154,19 +153,31 @@ function filaDe(a, c) {
   const disparar = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: "Hacer una foto" });
   disparar.setAttribute("aria-label", "Hacer una foto de " + a.nombre);
   disparar.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg>';
-  const quitar = Object.assign(nodo("button", "Quitar esta foto", "enlace"), { type: "button" });
+  // La X de cada foto subida pide confirmación antes de quitarla.
+  const confirmar = nodo("div", "", "confirmar-foto");
+  const si = Object.assign(nodo("button", "Quitar", "claro"), { type: "button" }), no = Object.assign(nodo("button", "Cancelar", "claro"), { type: "button" });
+  confirmar.append(nodo("span", "¿Quitar esta foto?"), si, no);
+  let aQuitar = "";
+  confirmar.hidden = true;
   const pintar = () => {
-    mini.src = fila.foto || a.original;
-    quitar.hidden = !fila.foto;
+    confirmar.hidden = true;
     subir.disabled = disparar.disabled = fila.fotos.length >= MAX_SUBIDAS;
-    galeria.hidden = !fila.fotos.length;
     galeria.replaceChildren(...["", ...fila.fotos].map((url, n) => {
-      const b = Object.assign(nodo("button", "", url === fila.foto ? "elegida" : ""), { type: "button", title: url === fila.foto ? "Se está mostrando" : "Mostrar esta" });
+      const b = Object.assign(nodo("button", "", url === fila.foto ? "foto elegida" : "foto"), { type: "button", title: url === fila.foto ? "Se está mostrando" : "Mostrar esta" });
       b.setAttribute("aria-label", (n ? "Foto " + n : "Foto original") + (url === fila.foto ? ", se está mostrando" : ""));
       b.setAttribute("aria-pressed", url === fila.foto);
       b.append(Object.assign(nodo("img"), { alt: "", src: url || a.original }), nodo("i", "★"));
       b.onclick = () => { fila.foto = url; pintar(); sinGuardar(); };
-      return b;
+      const caja = nodo("span", "", "miniatura");
+      caja.append(b);
+      if (url) {  // la original no se puede quitar
+        const x = Object.assign(nodo("button", "", "quitar"), { type: "button", title: "Quitar foto " + n });
+        x.setAttribute("aria-label", "Quitar foto " + n);
+        x.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        x.onclick = () => { aQuitar = url; confirmar.hidden = false; si.focus(); };
+        caja.append(x);
+      }
+      return caja;
     }));
   };
   const nueva = async input => {
@@ -184,13 +195,12 @@ function filaDe(a, c) {
   disparar.onclick = () => camara.click();
   elegir.onchange = () => nueva(elegir);
   camara.onchange = () => nueva(camara);
-  quitar.onclick = () => { fila.fotos = fila.fotos.filter(u => u !== fila.foto); fila.foto = ""; pintar(); sinGuardar(); };
+  si.onclick = () => { fila.fotos = fila.fotos.filter(u => u !== aQuitar); if (fila.foto === aQuitar) fila.foto = ""; pintar(); sinGuardar(); };
+  no.onclick = () => { confirmar.hidden = true; };
   const botones = nodo("div", "", "botones-foto");
   botones.append(subir, disparar);
   const foto = nodo("div", "", "foto-col");
-  const tira = nodo("div", "", "tira");
-  tira.append(galeria, botones);
-  foto.append(mini, tira, quitar, elegir, camara);
+  foto.append(galeria, confirmar, botones, elegir, camara);
   pintar();
 
   const campo = (rotulo, clase, valor, max) => {
