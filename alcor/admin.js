@@ -4,7 +4,7 @@ import { auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensaje
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
 const nodo = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto || "", className: clase || "" });
-let clientes = [], pararCarta = null;
+let clientes = [], pararCarta = null, busqueda = "";
 
 async function cargarClientes() {
   const q = await getDocs(collection(db, "alcor_tarjetas"));
@@ -57,7 +57,7 @@ function pintarClientes() {
   $("n-clientes").textContent = clientes.length;
   $("n-sellos").textContent = clientes.reduce((t, c) => t + c.sellos, 0);
   $("n-premios").textContent = clientes.reduce((t, c) => t + c.libres, 0);
-  const q = $("codigo").value.trim().toLowerCase();
+  const q = busqueda;
   const lista = clientes.filter(c => (c.codigo + " " + c.nombre + " " + c.correo).toLowerCase().includes(q)).sort((a, b) => b.sellos - a.sellos);
   // Los nombres los escribe el cliente: se insertan siempre como texto, nunca como HTML.
   $("clientes").replaceChildren(...lista.map(c => {
@@ -241,7 +241,10 @@ function pintarFoto(u) {
   }
   if (!u) menu(false);
 }
-$("codigo").oninput = pintarClientes;
+// Se busca al pulsar «Buscar» o Enter; al vaciar la caja vuelven todos.
+const buscar = () => { busqueda = $("codigo").value.trim().toLowerCase(); pintarClientes(); };
+$("buscador").onsubmit = e => { e.preventDefault(); buscar(); };
+$("codigo").oninput = () => { if (!$("codigo").value.trim()) buscar(); };
 $("recargar").onclick = () => cargarClientes().catch(fallo);
 
 onAuthStateChanged(auth, u => {

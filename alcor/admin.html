@@ -45,7 +45,9 @@
   .cifras div { background:#fff; border-radius:20px; padding:16px; text-align:center; font-size:13px; color:var(--suave); }
   .cifras b { display:block; font-size:32px; color:var(--almagra); }
   input { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; }
-  #codigo { text-transform:uppercase; width:200px; max-width:100%; }
+  #codigo { width:240px; max-width:100%; }
+  #buscador { display:flex; flex-wrap:wrap; gap:8px; }
+  #buscar { display:inline-flex; align-items:center; gap:7px; }
   .fila { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #f0e4cf; }
   .fila span { flex:1 1 130px; }
   .fila small { display:block; color:var(--suave); }
@@ -114,8 +116,11 @@
       </div>
       <section class="caja">
         <h2>Clientes</h2>
-        <input id="codigo" maxlength="30" placeholder="Código, nombre o correo" aria-label="Buscar por código, nombre o correo">
-        <button type="button" class="claro" id="recargar">Actualizar</button>
+        <form id="buscador" role="search">
+          <input id="codigo" maxlength="30" placeholder="Código, nombre o correo" aria-label="Buscar por código, nombre o correo">
+          <button type="submit" id="buscar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Buscar</button>
+          <button type="button" class="claro" id="recargar">Actualizar</button>
+        </form>
         <div id="clientes"></div>
       </section>
       <section class="caja">
@@ -128,6 +133,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=12"></script>
+<script type="module" src="admin.js?v=13"></script>
 </body>
 </html>
