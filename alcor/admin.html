@@ -54,6 +54,11 @@
   .cifra input { display:block; width:120px !important; }
   .cifra input.antes:not(:placeholder-shown) { text-decoration:line-through; color:var(--suave); }
   .aviso { color:var(--almagra); font-weight:700; margin:0; }
+  .grupo { display:flex; gap:6px; }
+  button.icono { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; border-radius:50%; background:#fff; border:2px solid currentColor; }
+  button.icono.eliminar { color:var(--almagra); }
+  button.icono.reiniciar { color:var(--tinta); }
+  button.icono.confirmar { color:#fff; background:#2f6b3a; border-color:#2f6b3a; }
   .fila img.mini { width:96px; height:96px; object-fit:cover; border-radius:12px; flex:none; }
 </style>
 </head>
@@ -102,6 +107,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=6"></script>
+<script type="module" src="admin.js?v=7"></script>
 </body>
 </html>

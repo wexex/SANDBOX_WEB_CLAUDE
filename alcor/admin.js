@@ -1,5 +1,5 @@
 // Panel del dueño. Lo que protege los datos son las reglas de Firestore, no esta página.
-import { auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, addDoc, setDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js";
+import { auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js";
 
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
@@ -13,6 +13,40 @@ async function cargarClientes() {
     return { uid: d.id, nombre: d.data().nombre, correo: d.data().correo || "", codigo: d.data().codigo, sellos: s.size, libres: premios(s.size, c.size) };
   }));
   pintarClientes();
+}
+
+// Iconos propios (en la web no van emojis).
+const ICONOS = {
+  eliminar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  reiniciar: '<path d="M4 12a8 8 0 1 0 2.5-5.800"/><path d="M4 4v4.500h4.500"/>',
+  confirmar: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
+};
+function botonIcono(icono, titulo) {
+  const b = Object.assign(nodo("button", "", "icono " + icono), { type: "button", title: titulo });
+  b.setAttribute("aria-label", titulo);
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[icono]}</svg>`;
+  return b;
+}
+// El primer botón solo enseña la confirmación a su lado; nada se borra hasta pulsarla.
+function conConfirmacion(icono, titulo, accion) {
+  const grupo = nodo("div", "", "grupo"), pedir = botonIcono(icono, titulo), si = botonIcono("confirmar", "Confirmar: " + titulo);
+  si.hidden = true;
+  pedir.onclick = () => {
+    const abrir = si.hidden;
+    document.querySelectorAll("#clientes .confirmar").forEach(x => x.hidden = true);
+    si.hidden = !abrir;
+  };
+  si.onclick = async () => {
+    si.disabled = pedir.disabled = true;
+    try { await accion(); await cargarClientes(); }
+    catch (e) { fallo(e); si.disabled = pedir.disabled = false; }
+  };
+  grupo.append(pedir, si);
+  return grupo;
+}
+async function vaciar(uid) {
+  for (const coleccion of ["sellos", "canjes"])
+    await Promise.all((await getDocs(sub(uid, coleccion))).docs.map(d => deleteDoc(d.ref)));
 }
 
 function pintarClientes() {
@@ -38,6 +72,10 @@ function pintarClientes() {
     };
     fila.append(datos, boton("Poner sello", "sellos"));
     if (c.libres) fila.append(boton("Canjear plato", "canjes", "claro"));
+    fila.append(
+      conConfirmacion("reiniciar", `Reiniciar sellos y canjes de ${c.nombre} (${c.codigo})`, () => vaciar(c.uid)),
+      conConfirmacion("eliminar", `Eliminar a ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); await deleteDoc(doc(db, "alcor_tarjetas", c.uid)); })
+    );
     return fila;
   }));
   if (!lista.length) $("clientes").append(nodo("p", clientes.length ? "Nadie coincide." : "Todavía no hay clientes con cartón."));
