@@ -179,7 +179,17 @@ function pintarCarta(cambios) {
     if (!grupos.has(a.categoria)) grupos.set(a.categoria, []);
     grupos.get(a.categoria).push(filaDe(a, cambios[a.id] || {}));
   }
-  $("carta").replaceChildren(...[...grupos].flatMap(([categoria, filas]) => [nodo("h3", categoria), ...filas]));
+  // Un desplegable por categoría; al repintar se quedan abiertos los que lo estaban.
+  const abiertos = new Set([...$("carta").querySelectorAll("details[open]")].map(d => d.dataset.categoria));
+  $("carta").replaceChildren(...[...grupos].map(([categoria, filas]) => {
+    const caja = document.createElement("details");
+    caja.dataset.categoria = categoria;
+    caja.open = abiertos.has(categoria);
+    const cabecera = document.createElement("summary");
+    cabecera.append(nodo("h3", categoria), nodo("small", filas.length === 1 ? "1 plato" : `${filas.length} platos`));
+    caja.append(cabecera, ...filas);
+    return caja;
+  }));
   $("carta").oninput = sinGuardar;
 }
 

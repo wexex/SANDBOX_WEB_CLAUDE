@@ -51,7 +51,12 @@
   .fila small { display:block; color:var(--suave); }
   .fila input[type=number] { width:100px; }
   .fila label { display:flex; gap:6px; align-items:center; }
-  #carta h3 { margin:18px 0 0; font:900 19px Georgia,serif; color:var(--almagra); border-bottom:3px solid var(--albero); padding-bottom:4px; }
+  #carta summary { display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 4px 8px; border-bottom:3px solid var(--albero); cursor:pointer; list-style:none; user-select:none; }
+  #carta summary::-webkit-details-marker { display:none; }
+  #carta summary h3 { margin:0; font:900 19px Georgia,serif; color:var(--almagra); }
+  #carta summary small { color:var(--suave); }
+  #carta summary::after { content:""; margin-left:auto; margin-right:4px; width:9px; height:9px; border:solid var(--almagra); border-width:0 3px 3px 0; transform:rotate(45deg); transition:transform .15s; }
+  #carta details[open] summary::after { transform:rotate(225deg); }
   .foto-col { display:flex; flex-direction:column; align-items:center; gap:6px; width:128px; }
   .foto-col button { font-size:12px; padding:5px 10px; }
   .foto-col button.enlace { background:none; color:var(--suave); text-decoration:underline; padding:0; }
@@ -122,6 +127,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=10"></script>
+<script type="module" src="admin.js?v=11"></script>
 </body>
 </html>
