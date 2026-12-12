@@ -30,18 +30,19 @@ function botonIcono(icono, titulo) {
 // El primer botón solo enseña la confirmación a su lado; nada se borra hasta pulsarla.
 function conConfirmacion(icono, titulo, accion) {
   const grupo = nodo("div", "", "grupo"), pedir = botonIcono(icono, titulo), si = botonIcono("confirmar", "Confirmar: " + titulo);
-  si.hidden = true;
+  // La confirmación sale al otro lado y con su hueco ya reservado: nada se mueve y nunca queda debajo del ratón.
+  si.classList.add("oculto");
   pedir.onclick = () => {
-    const abrir = si.hidden;
-    document.querySelectorAll("#clientes .confirmar").forEach(x => x.hidden = true);
-    si.hidden = !abrir;
+    const abrir = si.classList.contains("oculto");
+    document.querySelectorAll("#clientes .confirmar").forEach(x => x.classList.add("oculto"));
+    si.classList.toggle("oculto", !abrir);
   };
   si.onclick = async () => {
     si.disabled = pedir.disabled = true;
     try { await accion(); await cargarClientes(); }
     catch (e) { fallo(e); si.disabled = pedir.disabled = false; }
   };
-  grupo.append(pedir, si);
+  grupo.append(si, pedir);
   return grupo;
 }
 async function vaciar(uid) {
