@@ -252,11 +252,13 @@ let categoria = 'Todo';
 // Nombres, descripciones y fotos puede cambiarlos el local: siempre se insertan escapados.
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fotoDe = (cambio, id) => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(cambio.foto || '') ? cambio.foto : `img/${id}.jpg`;
+// Si el local quita la foto original y no sube otra, sale un hueco con un plato dibujado.
+const SIN_FOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#f0e4cf"/><g fill="none" stroke="#b08d6a" stroke-width="2"><circle cx="60" cy="45" r="22"/><circle cx="60" cy="45" r="13"/></g></svg>');
 function ofertas(cambios) {
   $('ofertas-lista').innerHTML = Object.entries(OFERTAS).map(([id, [plato, t, d, base, antes]]) => {
     const c = cambios[id] || {}, p = typeof c.precio === 'number' ? c.precio : base;
     const previo = typeof c.antes === 'number' ? c.antes : antes;
-    const foto = c.foto ? fotoDe(c, plato) : `img/${plato}.jpg`;
+    const foto = c.foto ? fotoDe(c, plato) : c.sinOriginal ? SIN_FOTO : `img/${plato}.jpg`;
     return `<article class="oferta${c.agotado ? ' agotado' : ''}"><img src="${foto}" alt="" loading="lazy"><div><h3>${esc(c.nombre || t)}</h3><p>${esc(c.descripcion || d)}</p><div class="precio">${previo > p ? `<s>${eur(previo)}</s>` : ''}${eur(p)}${c.agotado ? ' <b>Agotado hoy</b>' : ''}</div></div></article>`;
   }).join('');
 }
@@ -306,7 +308,7 @@ window.aplicarCarta = cambios => {
     p[1] = c.nombre || p.nombreBase;
     p[2] = c.descripcion || p.descBase;
     p[3] = typeof c.precio === 'number' ? c.precio : p.base;
-    p.foto = c.foto ? fotoDe(c, id) : '';
+    p.foto = c.foto ? fotoDe(c, id) : c.sinOriginal ? SIN_FOTO : '';
     p.antes = typeof c.antes === 'number' ? c.antes : 0;
     p.agotado = !!c.agotado;
   }

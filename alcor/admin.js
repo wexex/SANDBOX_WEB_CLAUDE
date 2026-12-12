@@ -143,6 +143,7 @@ function filaDe(a, c) {
   // «foto» es la que se ve en la web (vacía: la original); «otras», las subidas que se guardan sin mostrar.
   fila.foto = c.foto || "";
   fila.fotos = [fila.foto, ...(c.otras || [])].filter(Boolean);
+  fila.sinOriginal = !!c.sinOriginal; // el local ha quitado la foto que venía de fábrica
   const galeria = nodo("div", "", "galeria");
   const elegir = nodo("input"), camara = nodo("input");
   for (const i of [elegir, camara]) Object.assign(i, { type: "file", accept: "image/*", hidden: true });
@@ -161,6 +162,7 @@ function filaDe(a, c) {
     b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg>`;
     return b;
   };
+  const recuperar = redondo("Recuperar la foto original", "M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5");
   const si = redondo("Quitar", "M5 12.5l4.5 4.5L19 7.5"), no = redondo("Cancelar", "M6 6l12 12M18 6L6 18");
   const respuesta = nodo("div", "", "botones-foto");
   respuesta.append(si, no);
@@ -170,7 +172,10 @@ function filaDe(a, c) {
   const pintar = () => {
     confirmar.hidden = true;
     subir.disabled = disparar.disabled = fila.fotos.length >= MAX_SUBIDAS;
-    galeria.replaceChildren(...["", ...fila.fotos].map((url, n) => {
+    recuperar.hidden = !fila.sinOriginal;
+    if (fila.sinOriginal && !fila.foto) fila.foto = fila.fotos[0] || ""; // se muestra la primera que quede
+    galeria.replaceChildren(...[...(fila.sinOriginal ? [] : [""]), ...fila.fotos].map(url => {
+      const n = url ? fila.fotos.indexOf(url) + 1 : 0;
       const b = Object.assign(nodo("button", "", url === fila.foto ? "foto elegida" : "foto"), { type: "button", title: url === fila.foto ? "Se está mostrando" : "Mostrar esta" });
       b.setAttribute("aria-label", (n ? "Foto " + n : "Foto original") + (url === fila.foto ? ", se está mostrando" : ""));
       b.setAttribute("aria-pressed", url === fila.foto);
@@ -178,9 +183,10 @@ function filaDe(a, c) {
       b.onclick = () => { fila.foto = url; pintar(); sinGuardar(); };
       const caja = nodo("span", "", "miniatura");
       caja.append(b);
-      if (url) {  // la original no se puede quitar
-        const x = Object.assign(nodo("button", "", "quitar"), { type: "button", title: "Quitar foto " + n });
-        x.setAttribute("aria-label", "Quitar foto " + n);
+      {
+        const rotulo = n ? "Quitar foto " + n : "Quitar la foto original";
+        const x = Object.assign(nodo("button", "", "quitar"), { type: "button", title: rotulo });
+        x.setAttribute("aria-label", rotulo);
         x.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
         x.onclick = () => { aQuitar = url; confirmar.hidden = false; };
         caja.append(x);
@@ -203,10 +209,15 @@ function filaDe(a, c) {
   disparar.onclick = () => camara.click();
   elegir.onchange = () => nueva(elegir);
   camara.onchange = () => nueva(camara);
-  si.onclick = () => { fila.fotos = fila.fotos.filter(u => u !== aQuitar); if (fila.foto === aQuitar) fila.foto = ""; pintar(); sinGuardar(); };
+  si.onclick = () => {
+    if (aQuitar) fila.fotos = fila.fotos.filter(u => u !== aQuitar); else fila.sinOriginal = true;
+    if (fila.foto === aQuitar) fila.foto = "";
+    pintar(); sinGuardar();
+  };
+  recuperar.onclick = () => { fila.sinOriginal = false; pintar(); sinGuardar(); };
   no.onclick = () => { confirmar.hidden = true; };
   const botones = nodo("div", "", "botones-foto");
-  botones.append(subir, disparar);
+  botones.append(subir, disparar, recuperar);
   const foto = nodo("div", "", "foto-col");
   foto.append(galeria, confirmar, botones, elegir, camara);
   pintar();
@@ -272,6 +283,7 @@ $("guardar").onclick = async () => {
     if (fila.foto) cambio.foto = fila.foto;
     const otras = fila.fotos.filter(u => u !== fila.foto);
     if (otras.length) cambio.otras = otras;
+    if (fila.sinOriginal) cambio.sinOriginal = true;
   }
   if (JSON.stringify(platos).length > MAX_CARTA) { $("guardado").textContent = "Hay demasiadas fotos subidas: vuelve alguna a la original."; return; }
   $("guardado").textContent = "Guardando…";
