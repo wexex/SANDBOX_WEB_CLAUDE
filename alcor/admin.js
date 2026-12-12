@@ -16,7 +16,10 @@ async function cargarClientes() {
 }
 
 // Iconos propios (en la web no van emojis).
+const TICKET = "M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z";
 const ICONOS = {
+  marcar: `<path d="${TICKET}"/><path d="M12 9.500v5M9.500 12h5"/>`,
+  desmarcar: `<path d="${TICKET}"/><path d="M9.500 12h5"/>`,
   eliminar: '<path d="M6 6l12 12M18 6L6 18"/>',
   reiniciar: '<path d="M4 12a8 8 0 1 0 2.5-5.800"/><path d="M4 4v4.500h4.500"/>',
   confirmar: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
@@ -71,8 +74,26 @@ function pintarClientes() {
       };
       return b;
     };
-    fila.append(datos, boton("Poner sello", "sellos"));
+    // «Canjear» va delante: al aparecer no mueve los demás botones de debajo del ratón.
+    const marcar = botonIcono("marcar", `Marcar sello a ${c.nombre} (${c.codigo})`), desmarcar = botonIcono("desmarcar", `Desmarcar sello a ${c.nombre} (${c.codigo})`);
+    const sellar = async accion => {
+      marcar.disabled = desmarcar.disabled = true;
+      try { await accion(); await cargarClientes(); }
+      catch (e) { fallo(e); marcar.disabled = desmarcar.disabled = false; }
+    };
+    marcar.onclick = () => sellar(() => addDoc(sub(c.uid, "sellos"), { creado: serverTimestamp() }));
+    desmarcar.onclick = () => sellar(async () => {
+      // Quita el último sello puesto este mes.
+      const hora = d => d.data().creado ? d.data().creado.toMillis() : Infinity;
+      const ultimo = (await getDocs(delMes(c.uid, "sellos"))).docs.sort((a, b) => hora(b) - hora(a))[0];
+      if (ultimo) await deleteDoc(ultimo.ref);
+    });
+    desmarcar.disabled = !c.sellos;
+    const grupo = nodo("div", "", "grupo");
+    grupo.append(marcar, desmarcar);
+    fila.append(datos);
     if (c.libres) fila.append(boton("Canjear plato", "canjes", "claro"));
+    fila.append(grupo);
     fila.append(
       conConfirmacion("reiniciar", `Reiniciar sellos y canjes de ${c.nombre} (${c.codigo})`, () => vaciar(c.uid)),
       conConfirmacion("eliminar", `Eliminar a ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); await deleteDoc(doc(db, "alcor_tarjetas", c.uid)); })
