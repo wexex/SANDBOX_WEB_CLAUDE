@@ -44,8 +44,8 @@
   .caja { background:#fff; border-radius:20px; padding:20px; }
   h2 { font:900 24px Georgia,serif; color:var(--almagra); margin:0 0 12px; }
   .cifras { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-  .cifras div { background:#fff; border-radius:20px; padding:16px; text-align:center; font-size:13px; color:var(--suave); }
-  .cifras b { display:block; font-size:32px; color:var(--almagra); }
+  .cifras div { background:#fff; border-radius:14px; padding:8px 6px; text-align:center; font-size:11.5px; line-height:1.25; color:var(--suave); }
+  .cifras b { display:block; font-size:21px; color:var(--almagra); }
   input { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; }
   #codigo { flex:0 1 280px; min-width:0; }
   #buscador { display:flex; gap:8px; margin-bottom:6px; }
@@ -55,6 +55,9 @@
   .cliente .resumen { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin-top:6px; }
   .cliente .resumen span { display:inline; flex:none; }
   .cliente .clave { padding:1px 8px; border-radius:8px; background:var(--cal); border:1px solid #e8d8bd; color:var(--tinta); font:800 12.5px ui-monospace,monospace; letter-spacing:.08em; }
+  .cliente .resumen .marcador { display:inline-flex; align-items:center; gap:5px; }
+  .marcador b { min-width:22px; height:22px; padding:0 6px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center; border:2px solid var(--albero); color:var(--tinta); font-size:12px; }
+  .marcador.hay b { background:#2f6b3a; border-color:#2f6b3a; color:#fff; }
   .acciones { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-top:1px solid #f0e4cf; padding-top:10px; }
   .gestion { display:flex; gap:6px; margin-left:auto; }
   button.redonda { width:44px; height:44px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
@@ -148,6 +151,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=15"></script>
+<script type="module" src="admin.js?v=16"></script>
 </body>
 </html>

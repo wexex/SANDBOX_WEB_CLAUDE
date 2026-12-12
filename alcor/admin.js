@@ -66,7 +66,9 @@ function pintarClientes() {
     datos.append(nombre);
     datos.append(nodo("small", c.correo || "Correo: aparecerá cuando vuelva a entrar"));
     const resumen = nodo("small", "", "resumen");
-    resumen.append(nodo("span", c.codigo, "clave"), nodo("span", `${c.sellos} ${c.sellos === 1 ? "sello" : "sellos"} en ${mes}`), nodo("span", `${c.libres} gratis`));
+    const marcador = (n, texto, clase) => { const s = nodo("span", "", "marcador " + clase); s.append(nodo("b", String(n)), texto); return s; };
+    resumen.append(nodo("span", c.codigo, "clave"), marcador(c.sellos, c.sellos === 1 ? "sello" : "sellos", ""), marcador(c.libres, "gratis", c.libres ? "hay" : ""));
+    resumen.title = `Sellos y platos gratis de ${mes}`;
     datos.append(resumen);
     const boton = (texto, coleccion, clase) => {
       const b = nodo("button", texto, clase);
