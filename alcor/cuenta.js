@@ -16,7 +16,7 @@ function carton(sellos, canjes) {
     ? `¡Enhorabuena! Tienes ${libres} plato${libres > 1 ? "s" : ""} gratis. Enseña tu código al pedirlo.`
     : `Llevas ${sellos} sello${sellos === 1 ? "" : "s"} en ${mes}. Te faltan ${SELLOS_POR_PREMIO - enCarton} para un plato gratis.`;
 }
-// Quien no es cliente (sin sesión o dueño) no tiene sellos: ve un cartón de muestra y la ventaja.
+// Quien no ha iniciado sesión no tiene sellos: ve un cartón de muestra y la ventaja.
 function muestra(esCliente) {
   $("titulo-carton").textContent = esCliente ? "Tu cartón de sellos" : "Ventajas de tener cuenta";
   $("ventaja").hidden = esCliente;
@@ -43,7 +43,7 @@ function pintarMenu(u) {
   const dueno = esDueno(u);
   $("m-correo").textContent = u ? u.email : "No has entrado";
   $("m-entrar").hidden = !!u;
-  $("m-carton").textContent = u && !dueno ? "Mi cartón de sellos" : "Ventajas de tener cuenta";
+  $("m-carton").textContent = u ? "Mi cartón de sellos" : "Ventajas de tener cuenta";
   $("m-panel").hidden = !!u;  // con sesión, el dueño lo tiene en la barra
   $("m-panel").textContent = "Acceso del local";
   $("b-panel").hidden = !dueno;
@@ -83,15 +83,17 @@ onAuthStateChanged(auth, async u => {
   $("con-sesion").hidden = !u;
   $("ir-panel").hidden = !esDueno(u);
   $("correo").textContent = u ? "Cuenta: " + u.email : "";
-  // El dueño no tiene cartón: se le indica y se le manda a su panel.
+  // El dueño también tiene cartón, para probarlo consigo mismo. No ve «Borrar mi cartón»,
+  // porque ese botón borra además la cuenta de acceso: lo gestiona desde el panel.
   const dueno = esDueno(u);
-  for (const id of ["datos-cliente", "b-borrar"]) $(id).hidden = dueno;
-  muestra(!!u && !dueno);
+  $("datos-cliente").hidden = !u;
+  $("b-borrar").hidden = dueno;
+  muestra(!!u);
   $("cuenta-error").textContent = "";
   pintarFoto(u);
   pintarMenu(u);
   const b = $("b-borrar"); delete b.dataset.seguro; b.textContent = "Borrar mi cartón";
-  if (!u || dueno) return;
+  if (!u) return;
   carton(0, 0);
   const codigo = u.uid.slice(0, 6).toUpperCase();
   $("codigo").textContent = codigo;

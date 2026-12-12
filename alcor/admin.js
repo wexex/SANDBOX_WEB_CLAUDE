@@ -62,6 +62,7 @@ function pintarClientes() {
   // Los nombres los escribe el cliente: se insertan siempre como texto, nunca como HTML.
   $("clientes").replaceChildren(...lista.map(c => {
     const fila = nodo("div", "", "fila"), datos = nodo("span", c.nombre);
+    if (auth.currentUser && c.uid === auth.currentUser.uid) datos.append(nodo("em", "admin", "etiqueta"));
     datos.append(nodo("small", c.correo || "Correo: aparecerá cuando vuelva a entrar"));
     datos.append(nodo("small", `${c.codigo} · ${c.sellos} sellos en ${mes} · ${c.libres} gratis`));
     const boton = (texto, coleccion, clase) => {
