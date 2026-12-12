@@ -61,10 +61,13 @@ function pintarClientes() {
   const lista = clientes.filter(c => (c.codigo + " " + c.nombre + " " + c.correo).toLowerCase().includes(q)).sort((a, b) => b.sellos - a.sellos);
   // Los nombres los escribe el cliente: se insertan siempre como texto, nunca como HTML.
   $("clientes").replaceChildren(...lista.map(c => {
-    const fila = nodo("div", "", "fila"), datos = nodo("span", c.nombre);
-    if (auth.currentUser && c.uid === auth.currentUser.uid) datos.append(nodo("em", "admin", "etiqueta"));
+    const fila = nodo("div", "", "fila cliente"), datos = nodo("span", ""), nombre = nodo("b", c.nombre);
+    if (auth.currentUser && c.uid === auth.currentUser.uid) nombre.append(nodo("em", "admin", "etiqueta"));
+    datos.append(nombre);
     datos.append(nodo("small", c.correo || "Correo: aparecerá cuando vuelva a entrar"));
-    datos.append(nodo("small", `${c.codigo} · ${c.sellos} sellos en ${mes} · ${c.libres} gratis`));
+    const resumen = nodo("small", "", "resumen");
+    resumen.append(nodo("span", c.codigo, "clave"), nodo("span", `${c.sellos} ${c.sellos === 1 ? "sello" : "sellos"} en ${mes}`), nodo("span", `${c.libres} gratis`));
+    datos.append(resumen);
     const boton = (texto, coleccion, clase) => {
       const b = nodo("button", texto, clase);
       b.type = "button";
@@ -94,11 +97,13 @@ function pintarClientes() {
     grupo.append(marcar, desmarcar);
     fila.append(datos);
     if (c.libres) fila.append(boton("Canjear plato", "canjes", "claro"));
-    fila.append(grupo);
-    fila.append(
+    const acciones = nodo("div", "", "acciones"), gestion = nodo("div", "", "gestion");
+    gestion.append(
       conConfirmacion("reiniciar", `Reiniciar sellos y canjes de ${c.nombre} (${c.codigo})`, () => vaciar(c.uid)),
       conConfirmacion("eliminar", `Eliminar a ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); await deleteDoc(doc(db, "alcor_tarjetas", c.uid)); })
     );
+    acciones.append(grupo, gestion);
+    fila.append(acciones);
     return fila;
   }));
   if (!lista.length) $("clientes").append(nodo("p", clientes.length ? "Nadie coincide." : "Todavía no hay clientes con cartón."));
