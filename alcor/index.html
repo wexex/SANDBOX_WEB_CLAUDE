@@ -113,6 +113,7 @@
   .flotantes a.mapa span { display:inline; }
   .flotantes a:hover { transform:translateY(-2px); }
   .flotantes a.wa { background:var(--oliva); color:#fff; }
+  @media (max-width:600px) { .sellos { grid-template-columns:repeat(4,1fr); } .sellos span { width:100%; height:auto; aspect-ratio:1; font-size:20px; } .sellos span.premio { font-size:14px; } }
   @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
   .punto { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
