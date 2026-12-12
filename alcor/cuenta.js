@@ -74,7 +74,7 @@ onAuthStateChanged(auth, async u => {
   for (const id of ["datos-cliente", "b-borrar"]) $(id).hidden = dueno;
   muestra(!!u && !dueno);
   $("cuenta-error").textContent = "";
-  $("b-cuenta").querySelector("span").textContent = u ? (esDueno(u) ? "Local: " : "") + u.email.split("@")[0] : "Entrar";
+  $("b-cuenta").querySelector("span").textContent = u ? u.email.split("@")[0] : "Entrar";
   $("b-cuenta").title = u ? u.email : "";
   pintarMenu(u);
   const b = $("b-borrar"); delete b.dataset.seguro; b.textContent = "Borrar mi cartón";
