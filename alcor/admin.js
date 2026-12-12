@@ -16,10 +16,10 @@ async function cargarClientes() {
 }
 
 // Iconos propios (en la web no van emojis).
-const TICKET = "M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z";
+const TICKET = "M2 5h20v4.500a2.500 2.500 0 0 0 0 5V19H2v-4.500a2.500 2.500 0 0 0 0-5z";
 const ICONOS = {
-  marcar: `<path d="${TICKET}"/><path d="M12 9.500v5M9.500 12h5"/>`,
-  desmarcar: `<path d="${TICKET}"/><path d="M9.500 12h5"/>`,
+  marcar: `<path d="${TICKET}"/><path d="M12 8.500v7M8.500 12h7"/>`,
+  desmarcar: `<path d="${TICKET}"/><path d="M8.500 12h7"/>`,
   eliminar: '<path d="M6 6l12 12M18 6L6 18"/>',
   reiniciar: '<path d="M4 12a8 8 0 1 0 2.5-5.800"/><path d="M4 4v4.500h4.500"/>',
   confirmar: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
