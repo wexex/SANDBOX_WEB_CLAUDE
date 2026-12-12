@@ -30,7 +30,6 @@ const parar = () => { paradas.forEach(f => f()); paradas = []; };
 
 const acceder = () => { $("cuenta-error").textContent = ""; entrar().catch(e => { fallo(e); $("micarton").scrollIntoView(); }); };
 $("b-entrar").onclick = acceder;
-$("b-salir").onclick = () => signOut(auth);
 
 // Ventana de opciones del botón de la barra.
 const menu = (abrir) => { $("menu-cuenta").hidden = !abrir; $("b-cuenta").setAttribute("aria-expanded", abrir); };
