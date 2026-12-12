@@ -86,15 +86,15 @@
   .dos { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
   .caja { background:#fff; border-radius:22px; padding:24px; }
   .caja h2 { font-size:28px; }
-  .sellos { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-  .sellos span { width:42px; height:42px; border-radius:50%; border:2px dashed var(--albero); display:flex; align-items:center; justify-content:center; }
+  .sellos { display:grid; grid-template-columns:repeat(4,48px); gap:10px; margin-bottom:16px; }
+  .sellos span { width:48px; height:48px; border-radius:50%; border:2px dashed var(--albero); display:flex; align-items:center; justify-content:center; }
   .sellos span.lleno { background:var(--albero); border-style:solid; }
   .cuenta { display:flex; align-items:center; justify-content:center; width:40px; height:40px; flex:none; border-radius:50%; overflow:hidden; border:2px solid var(--albero); background:var(--albero); color:var(--tinta); }
   .cuenta.sin-sesion { background:#e53935; border-color:#ff8a80; }
   .cuenta img { width:100%; height:100%; object-fit:cover; }
   #micarton { scroll-margin-top:80px; }
   .codigo { font:900 28px ui-monospace,monospace; letter-spacing:.12em; }
-  .pie { margin-top:54px; background:var(--tinta); color:#f0ddc4; text-align:center; padding:30px 20px 100px; font-size:14px; }
+  .pie { margin-top:54px; background:var(--tinta); color:#f0ddc4; text-align:center; padding:30px 80px 100px; font-size:14px; }
   [hidden] { display:none !important; }
   .visor { position:fixed; inset:0; background:rgba(20,8,4,.93); z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; cursor:zoom-out; }
   .visor figure { margin:0; max-width:900px; color:#fff; text-align:center; font-weight:800; }
@@ -106,6 +106,11 @@
     .portada p { font-size:16px; margin-bottom:16px; }
     .portada::before { background:linear-gradient(0deg,rgba(40,12,5,.95) 30%,rgba(40,12,5,.15)); } }
   @media (max-width:600px) { .filtros { gap:5px; } #buscar { order:-1; flex:1 1 100%; font-size:16px; margin-bottom:5px; } .filtros .chip { flex:1 1 auto; padding:7px 2px; font-size:13px; white-space:nowrap; } }
+  .flotantes { position:fixed; right:14px; bottom:14px; z-index:15; display:flex; flex-direction:column; gap:10px; }
+  .flotantes a { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--albero); color:var(--tinta); box-shadow:0 4px 14px rgba(52,23,15,.35); transition:transform .15s; }
+  .flotantes a:hover { transform:translateY(-2px); }
+  .flotantes a.wa { background:var(--oliva); color:#fff; }
+  @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
   .punto { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
 </style>
@@ -203,11 +208,15 @@
   <div class="caja">
     <h2>Dónde estamos</h2>
     <p><b>Calle de Ejemplo, 1 · 41520 El Viso del Alcor (Sevilla)</b><br>Martes a viernes 13:00–16:00 y 20:00–23:30 · Sábado y domingo 13:00–23:30 · Lunes cerrado</p>
-    <a class="boton" href="https://www.google.com/maps/search/?api=1&amp;query=El+Viso+del+Alcor+Sevilla" target="_blank" rel="noopener">Cómo llegar</a>
-    <a class="boton" href="tel:+34600000000">Llamar</a>
-    <a class="boton wa" href="https://wa.me/34600000000?text=Hola%2C%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">WhatsApp</a>
+    <a class="boton" href="https://www.google.com/maps/search/?api=1&amp;query=El+Viso+del+Alcor+Sevilla" target="_blank" rel="noopener">Abrir en Google Maps</a>
   </div>
 </section>
+
+<div class="flotantes">
+  <a href="#donde" aria-label="Cómo llegar" title="Cómo llegar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></a>
+  <a href="tel:+34600000000" aria-label="Llamar" title="Llamar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
+  <a class="wa" href="https://wa.me/34600000000?text=Hola%2C%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 10h6M9 13.5h4"/></svg></a>
+</div>
 
 <div class="pie">La Alcorería · Demostración · Sin publicidad · La cuenta es opcional · <a href="privacidad.html">Privacidad</a> · <a href="admin.html">Acceso del local</a></div>
 
