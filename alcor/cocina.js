@@ -118,7 +118,7 @@ const hayNuevos = () => activos.some(p => p.estado === "nuevo");
 // El navegador recuerda si los avisos estaban puestos y a qué volumen.
 const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-let avisos = leer("alcor_avisos") === "1", volumen = Number(leer("alcor_volumen")) || 40;
+let avisos = leer("alcor_avisos") !== "0", volumen = Number(leer("alcor_volumen")) || 40;
 const sonando = () => !!audio && audio.state === "running";
 
 function pitido() {
@@ -143,7 +143,8 @@ function pintarAvisos() {
   const b = $("b-avisos");
   b.classList.toggle("principal", avisos);
   b.querySelector("span").textContent = avisos ? "Avisos activados" : "Avisos apagados";
-  $("aviso-sonido").hidden = !avisos || sonando();
+  // El navegador no deja sonar sin un toque: se pide con una pantalla entera, sin configurar nada.
+  $("turno").hidden = $("dentro").hidden || !avisos || sonando();
   $("volumen").hidden = !avisos;
 }
 async function encender() {
@@ -168,7 +169,8 @@ $("volumen").value = volumen;
 $("volumen").oninput = e => { volumen = Number(e.target.value); guardar("alcor_volumen", volumen); };
 $("volumen").onchange = pitido;
 // Tras recargar, el sonido necesita un toque en la pantalla (cualquiera).
-document.addEventListener("pointerdown", e => { if (avisos && !sonando() && !e.target.closest("#b-avisos")) encender(); });
+document.addEventListener("pointerdown", e => { if (avisos && !sonando() && !e.target.closest("#b-avisos, #turno")) encender(); });
+$("turno").onclick = async () => { await encender(); pitido(); };
 document.addEventListener("visibilitychange", () => { if (avisos && audio && document.visibilityState === "visible") encender(); });
 pintarAvisos();
 if (avisos) encender();
@@ -198,6 +200,7 @@ onAuthStateChanged(auth, u => {
   $("fuera").hidden = dueno;
   $("dentro").hidden = $("barra").hidden = !dueno;
   $("fuera-texto").textContent = u && !dueno ? "Esta cuenta no es la del local." : "Solo para la cuenta del local.";
+  pintarAvisos();
   if (!dueno) return;
   const pedidos = collection(db, "alcor_pedidos");
   paradas = [
