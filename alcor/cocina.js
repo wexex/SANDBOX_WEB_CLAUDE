@@ -171,7 +171,10 @@ $("b-avisos").onclick = async () => {
   pintarAvisos();
 };
 $("volumen").value = volumen;
-$("volumen").oninput = e => { volumen = Number(e.target.value); guardar("alcor_volumen", volumen); };
+// La parte rellena de la barra se pinta con CSS: necesita saber por dónde va.
+const relleno = () => $("volumen").style.setProperty("--v", (volumen - 10) / 90 * 100 + "%");
+relleno();
+$("volumen").oninput = e => { volumen = Number(e.target.value); guardar("alcor_volumen", volumen); relleno(); };
 $("volumen").onchange = pitido;
 // Tras recargar, el sonido necesita un toque en la pantalla (cualquiera).
 document.addEventListener("pointerdown", e => { if (avisos && !sonando() && !e.target.closest("#b-avisos")) encender(); });

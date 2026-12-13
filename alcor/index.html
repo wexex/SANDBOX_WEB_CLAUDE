@@ -31,9 +31,10 @@
   nav a:hover { color:var(--almagra); }
   #estado { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:99px; border:2px solid #e8d8bd; background:var(--cal); color:var(--tinta); font-size:13px; font-weight:800; white-space:nowrap; cursor:default; user-select:none; }
   #estado:empty { display:none; }
-  #estado.abierto { border-color:var(--oliva); background:#edf7ef; color:var(--oliva); }
-  #estado.ajetreado { border-color:var(--albero); background:#fff3cf; color:var(--tinta); }
-  #estado.pausado, #estado.cerrado { border-color:var(--almagra); background:#fdecea; color:var(--almagra); }
+  #estado.abierto { border-color:#2f8f4e; background:#edf7ef; color:#2f6b3a; }
+  #estado.ajetreado { border-color:#ef7d00; background:#fff0de; color:#9a4f00; }
+  #estado.pausado { border-color:#c62828; background:#fdecea; color:#b71c1c; }
+  #estado.cerrado { border-color:#8a8a8a; background:#efefef; color:#555; }
   .portada { position:relative; min-height:460px; background:var(--tinta) url(img/portada.jpg) center right/cover; display:flex; align-items:center; }
   .portada::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(40,12,5,.88) 20%,rgba(40,12,5,.35) 55%,transparent); }
   .portada div { position:relative; width:100%; max-width:1140px; margin:auto; padding:50px 20px; color:#fff; }
@@ -315,9 +316,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('visor').h
 window.pintarEstado = modo => {
   const d = new Date(), dia = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
   const tramos = dia === 1 ? [] : (dia === 0 || dia === 6) ? [[780, 1410]] : [[780, 960], [1200, 1410]];
-  const [clase, texto, color] = modo === 'pausado' ? ['pausado', 'Pausado', '#c62f24'] : modo === 'ajetreado' ? ['ajetreado', 'Ajetreado', '#d99a00']
-    : modo === 'normal' ? ['abierto', 'Abierto', '#2f8f4e'] : modo === 'cerrado' ? ['cerrado', 'Cerrado', '#c62f24']
-    : tramos.some(t => m >= t[0] && m < t[1]) ? ['abierto', 'Abierto', '#2f8f4e'] : ['cerrado', 'Cerrado', '#c62f24'];
+  const [clase, texto, color] = modo === 'pausado' ? ['pausado', 'Pausado', '#c62828'] : modo === 'ajetreado' ? ['ajetreado', 'Ajetreado', '#ef7d00']
+    : modo === 'normal' ? ['abierto', 'Abierto', '#2f8f4e'] : modo === 'cerrado' ? ['cerrado', 'Cerrado', '#8a8a8a']
+    : tramos.some(t => m >= t[0] && m < t[1]) ? ['abierto', 'Abierto', '#2f8f4e'] : ['cerrado', 'Cerrado', '#8a8a8a'];
   $('estado').className = clase;
   $('estado').innerHTML = `<i class="punto" style="background:${color}"></i>${texto}`;
 };
