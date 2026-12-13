@@ -21,6 +21,7 @@
   @media (max-width:600px) { .marca { font-size:17px; gap:6px; } .emblema { width:34px; height:34px; } .marca small { font-size:7.5px; letter-spacing:.1em; } }
   .fila { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
   button { border:2px solid var(--tinta); border-radius:99px; background:#fff; font-weight:800; padding:8px 14px; min-height:42px; }
+  @media (max-width:420px) { #barra [data-modo] { padding-inline:8px; font-size:13.5px; } }
   button:disabled { opacity:.45; cursor:default; }
   button[aria-pressed="true"] { background:var(--tinta); color:#fff; }
   button.principal { background:var(--albero); border-color:var(--albero); }
@@ -55,6 +56,7 @@
       <button type="button" data-modo="normal">Abierto</button>
       <button type="button" data-modo="ajetreado">Ajetreado</button>
       <button type="button" data-modo="pausado">Pausado</button>
+      <button type="button" data-modo="cerrado">Cerrado</button>
       <button type="button" id="b-avisos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span>Avisos apagados</span></button>
       <input type="range" id="volumen" min="10" max="100" step="5" aria-label="Volumen de los avisos" title="Volumen de los avisos" hidden>
     </div>

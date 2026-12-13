@@ -278,15 +278,17 @@ function pintar() {
   $("p-cuerpo").hidden = !!enviado || !n;
   $("p-enviar").hidden = !!enviado || !n;
   $("p-total").textContent = eur(total());
+  const sinPedidos = modo === "pausado" || modo === "cerrado";
   const agotado = lineas().some(([id]) => dato(id).agotado);
   $("p-aviso").textContent = enviado ? `Pedido enviado. Tu código es ${enviado}: dilo al recoger.`
     : !n ? "Tu pedido está vacío."
     : marcha ? `Ya tienes un pedido en marcha (${pedido.codigo}). Recógelo o anúlalo antes de enviar otro.`
+    : modo === "cerrado" ? "Ahora mismo estamos cerrados: no se admiten pedidos."
     : modo === "pausado" ? "Ahora mismo no se admiten pedidos. Prueba en un rato."
     : agotado ? "Hay algo agotado hoy: quítalo para poder enviar."
     : modo === "ajetreado" ? "Cocina muy ocupada: puede tardar unos 15 minutos más." : "";
   // El aviso tiene que verse: ámbar si hay demora, rojo si no se puede enviar, verde al confirmarse.
-  const grave = !enviado && !!n && (modo === "pausado" || marcha || agotado);
+  const grave = !enviado && !!n && (sinPedidos || marcha || agotado);
   $("p-aviso").className = enviado ? "bien" : grave ? "alerta grave" : n && modo === "ajetreado" ? "alerta" : "nota";
   $("p-lineas").replaceChildren(...lineas().map(([id, c]) => {
     const d = dato(id);
@@ -296,7 +298,7 @@ function pintar() {
       el("span", { className: "cant" }, ...selector(id)),
       ...personalizar(id));
   }));
-  $("p-enviar").disabled = enviando || agotado || marcha || modo === "pausado";
+  $("p-enviar").disabled = enviando || agotado || marcha || sinPedidos;
   $("p-enviar").textContent = enviando ? "Enviando…" : usuario ? "Enviar pedido" : "Entrar con Google y enviar";
 }
 
@@ -313,7 +315,7 @@ async function enviar() {
   try {
     const u = usuario || (await entrar()).user;
     // Mientras elegía la cuenta ha podido pausarse la cocina o agotarse algo: el aviso ya lo explica.
-    if (!lineas().length || modo === "pausado" || lineas().some(([id]) => dato(id).agotado)) { enviando = false; return pintar(); }
+    if (!lineas().length || modo === "pausado" || modo === "cerrado" || lineas().some(([id]) => dato(id).agotado)) { enviando = false; return pintar(); }
     const codigo = codigoNuevo(), pedido = doc(collection(db, "alcor_pedidos")), lote = writeBatch(db);
     lote.set(pedido, {
       uid: u.uid, clienteNombre: (u.displayName || "").trim().split(/\s+/)[0].slice(0, 60) || "Cliente", codigo, dia: hoy(),
@@ -348,7 +350,7 @@ $("p-cerrar").onclick = () => dialogo.close();
 dialogo.addEventListener("close", () => { enviado = ""; });
 $("p-enviar").onclick = enviar;
 
-onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; window.pintarEstado(modo); pintar(); }, () => {});
+onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; window.pintarEstado((d.data() || {}).modo); pintar(); }, () => {});
 onAuthStateChanged(auth, u => { usuario = u; seguir(u); pintar(); });
 const vigia = new MutationObserver(pintar);
 ["ofertas-lista", "carta-lista"].forEach(id => vigia.observe($(id), { childList: true }));
