@@ -1,4 +1,4 @@
-// Comandas para recoger: carrito y envío del pedido. Solo se carga con ?comandas en la dirección.
+// Comandas para recoger: carrito y envío del pedido.
 // Al local viajan únicamente [{id, cant}]: nunca precios. El total que se ve aquí es orientativo.
 import { auth, db, entrar, cocinaDoc, activoDoc, collection, doc, setDoc, writeBatch, onSnapshot, serverTimestamp, onAuthStateChanged } from "./fb.js?v=2";
 import { tocar } from "./sonidos.js?v=1";
