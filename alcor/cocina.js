@@ -1,5 +1,6 @@
 // Pantalla de cocina (solo la cuenta del local). Los precios se calculan aquí: el cliente no envía ninguno.
 import { auth, db, entrar, esDueno, signOut, onAuthStateChanged, cartaDoc, cocinaDoc, collection, doc, setDoc, query, where, onSnapshot, runTransaction, serverTimestamp, mensajeError } from "./fb.js?v=2";
+import { tocar } from "./sonidos.js?v=1";
 
 const $ = id => document.getElementById(id);
 const el = (etiqueta, props = {}, ...hijos) => { const e = Object.assign(document.createElement(etiqueta), props); e.append(...hijos); return e; };
@@ -18,7 +19,14 @@ function escucharHoy() {
   if (pararHoy) pararHoy();
   diaHoy = hoy();
   cerrados = [];
-  pararHoy = onSnapshot(query(collection(db, "alcor_pedidos"), where("dia", "==", diaHoy)), q => { cerrados = docsDe(q); pintar(); }, fallo);
+  let anulados = null;
+  pararHoy = onSnapshot(query(collection(db, "alcor_pedidos"), where("dia", "==", diaHoy)), q => {
+    cerrados = docsDe(q);
+    const ahora = cerrados.filter(p => p.estado === "cancelado" && !p.motivoCancel).map(p => p.id);
+    if (anulados && ahora.some(id => !anulados.has(id))) sonar("anulado");
+    anulados = new Set(ahora);
+    pintar();
+  }, fallo);
 }
 const docsDe = q => q.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id }));
 
@@ -121,18 +129,14 @@ const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let avisos = leer("alcor_avisos") !== "0", volumen = Number(leer("alcor_volumen")) || 40;
 const sonando = () => !!audio && audio.state === "running";
 
-function pitido() {
-  if (!avisos || !sonando()) return;
-  [880, 1175].forEach((f, i) => {
-    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.25;
-    if (volumen > 70) o.type = "square";  // en lo alto de la barra, un tono que se oye más
-    o.frequency.value = f;
-    g.gain.setValueAtTime(volumen / 100, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-    o.connect(g).connect(audio.destination);
-    o.start(t);
-    o.stop(t + 0.22);
-  });
+function sonar(nombre) { if (avisos) tocar(audio, nombre, volumen); }
+const pitido = () => sonar("nuevo");
+// Un aviso cuando un pedido en cocina pasa de su hora (una sola vez por pedido).
+const retrasados = new Set();
+function mirarRetrasos() {
+  const tarde = activos.filter(p => p.estado === "preparando" && p.listoAprox && fecha(p.listoAprox) < Date.now() && !retrasados.has(p.id));
+  tarde.forEach(p => retrasados.add(p.id));
+  if (tarde.length) sonar("tarde");
 }
 async function despierta() {
   const aviso = $("aviso-pantalla");
@@ -172,7 +176,7 @@ document.addEventListener("pointerdown", e => { if (avisos && !sonando() && !e.t
 document.addEventListener("visibilitychange", () => { if (avisos && audio && document.visibilityState === "visible") encender(); });
 pintarAvisos();
 if (avisos) encender();
-setInterval(() => { if (hayNuevos()) pitido(); }, 15000);
+setInterval(() => { if (hayNuevos()) pitido(); else mirarRetrasos(); }, 15000);
 setInterval(() => { if (pararHoy && diaHoy !== hoy()) escucharHoy(); if (!rechazo) pintar(); }, 30000);
 
 document.querySelectorAll("[data-modo]").forEach(b => {

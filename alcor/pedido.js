@@ -1,6 +1,7 @@
 // Comandas para recoger: carrito y envío del pedido. Solo se carga con ?comandas en la dirección.
 // Al local viajan únicamente [{id, cant}]: nunca precios. El total que se ve aquí es orientativo.
 import { auth, db, entrar, cocinaDoc, activoDoc, collection, doc, setDoc, writeBatch, onSnapshot, serverTimestamp, onAuthStateChanged } from "./fb.js?v=2";
+import { tocar } from "./sonidos.js?v=1";
 
 const MAX_CANT = 20, MAX_LINEAS = 20, CLAVE = "alcor_carrito";
 const eur = n => n.toFixed(2).replace(".", ",") + " €";
@@ -101,6 +102,7 @@ document.head.append(el("style", { textContent: `
   #seguimiento .botones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
   #seguimiento .botones b { flex:1 1 100%; }
   #seguimiento .botones button { min-width:110px; }
+  #seguimiento .sonido { margin-top:10px; border:0; background:none; color:var(--suave); font-size:13px; text-decoration:underline; }
 ` }));
 
 // Seguimiento: alcor_activo apunta al último pedido de la cuenta y se escucha ese documento.
@@ -158,7 +160,13 @@ function pintarSeguimiento() {
     el("p", { className: "nota", textContent: resumen + (typeof p.totalReal === "number" ? " · Total " + eur(p.totalReal) : "") }),
     el("p", { className: "nota", textContent: ABIERTOS.includes(p.estado) ? "Puedes cerrar esta página y volver para ver cómo va." : "" }),
     el("p", { className: "nota", textContent: falloAnular }),
-    el("div", { className: "botones" }, ...botones)));
+    el("div", { className: "botones" }, ...botones),
+    ...(ABIERTOS.includes(p.estado) ? [el("button", { type: "button", className: "sonido", textContent: conSonido ? "Sonido: sí" : "Sonido: no", ariaPressed: conSonido, onclick: () => {
+      conSonido = !conSonido;
+      try { localStorage.setItem("alcor_sonido", conSonido ? "1" : "0"); } catch (e) {}
+      if (conSonido) { preparar(); setTimeout(() => sonar("enviado"), 100); }
+      pintar();
+    } })] : [])));
   tic();
 }
 
@@ -174,6 +182,28 @@ async function anular() {
   pintar();
 }
 
+// Sonidos del cliente. El navegador solo deja sonar tras un toque: se prepara con el primero.
+const leerSonido = () => { try { return localStorage.getItem("alcor_sonido") !== "0"; } catch (e) { return true; } };
+let conSonido = leerSonido(), audio = null;
+function preparar() {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== "running") audio.resume();
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", () => { if (conSonido) preparar(); });
+function sonar(nombre) {
+  if (!conSonido) return;
+  tocar(audio, nombre, 60);
+  if (nombre === "listo" && navigator.vibrate) navigator.vibrate([300, 150, 300]);
+}
+// Solo suena cuando algo cambia mientras se está mirando, no al abrir la página.
+function avisarCambio(antes, ahora) {
+  if (!antes || !ahora || antes.id !== ahora.id) return;
+  if (antes.estado !== ahora.estado) sonar(ahora.estado);
+  else if ((ahora.retraso || 0) > (antes.retraso || 0)) sonar("retraso");
+}
+
 function seguir(u) {
   if (pararActivo) pararActivo();
   if (pararPedido) pararPedido();
@@ -186,7 +216,9 @@ function seguir(u) {
     pararPedido = null;
     if (!id) { pedido = null; return pintar(); }
     pararPedido = onSnapshot(doc(db, "alcor_pedidos", id), d => {
+      const antes = pedido;
       pedido = d.data() ? { ...d.data(), id } : null;
+      avisarCambio(antes, pedido);
       pintar();
     }, () => { pedido = null; pintar(); });
   }, () => {});
@@ -267,6 +299,7 @@ async function enviar() {
     lote.set(activoDoc(u.uid), { pedido: pedido.id, actualizado: serverTimestamp() });
     await lote.commit();
     enviado = codigo;
+    sonar("enviado");
     carrito = {};
     guardar();
     $("p-nota").value = "";
