@@ -27,7 +27,7 @@
   .marca small { font:800 9.500px system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--tinta); }
   nav { display:flex; align-items:center; gap:18px; font-weight:700; }
   nav a { display:inline-flex; align-items:center; gap:5px; text-decoration:none; white-space:nowrap; }
-  nav a svg { display:none; width:19px; height:19px; flex:none; }
+  nav a svg { display:block; width:19px; height:19px; flex:none; }
   nav a:hover { color:var(--almagra); }
   #estado { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:99px; border:2px solid #e8d8bd; background:var(--cal); color:var(--tinta); font-size:13px; font-weight:800; white-space:nowrap; cursor:default; user-select:none; }
   #estado:empty { display:none; }
@@ -112,7 +112,10 @@
   .visor { position:fixed; inset:0; background:rgba(20,8,4,.93); z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; cursor:zoom-out; }
   .visor figure { margin:0; max-width:900px; color:#fff; text-align:center; font-weight:800; }
   .visor img { max-width:100%; max-height:80vh; border-radius:18px; display:block; margin:0 auto 10px; }
-  @media (max-width:960px) { .barra { gap:10px; padding:8px 12px; } nav { gap:4px; } nav a { width:34px; height:34px; justify-content:center; border-radius:99px; } nav a svg { display:block; } nav a span { display:none; } nav a:hover { background:var(--cal); } }
+  /* Menú con icono y texto; en el móvil, solo el icono. Todo en una fila. */
+  @media (max-width:1100px) { .barra { gap:8px; padding:8px 12px; } nav { gap:10px; font-size:13.5px; } nav a { gap:3px; } nav a svg { width:16px; height:16px; } .boton-panel span { display:none; } }
+  @media (max-width:900px) { .marca span { display:none; } }
+  @media (max-width:700px) { nav { gap:4px; } nav a { width:34px; height:34px; justify-content:center; border-radius:99px; } nav a svg { width:19px; height:19px; } nav a span { display:none; } nav a:hover { background:var(--cal); } }
   @media (max-width:820px) { #estado { margin-left:auto; padding:4px 9px; font-size:12px; } .marca { font-size:17px; gap:6px; } .emblema { width:34px; height:34px; } .marca small { font-size:7.500px; letter-spacing:.1em; } .dos { grid-template-columns:1fr; }
     .portada { min-height:320px; align-items:flex-end; background-position:80% center; }
     .portada div { padding:28px 16px 22px; }
