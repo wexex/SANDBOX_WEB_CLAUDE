@@ -31,14 +31,15 @@ function escucharHoy() {
 const docsDe = q => q.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id }));
 
 // Precio y nombre de hoy. null si el id no existe o la cantidad no es válida.
-function linea({ id, cant }) {
+function linea({ id, cant, sin }) {
   if (!Number.isInteger(cant) || cant < 1 || cant > 20) return null;
   const c = cambios[id] || {};
   let nombre, precio;
   if (Object.prototype.hasOwnProperty.call(PLATOS, id)) [, nombre, , precio] = PLATOS[id];
   else if (Object.prototype.hasOwnProperty.call(OFERTAS, id)) [, nombre, , precio] = OFERTAS[id];
   else return null;
-  return { id, cant, nombre: c.nombre || nombre, precio: typeof c.precio === "number" ? c.precio : precio };
+  const quita = Array.isArray(sin) ? sin.filter(x => ingredientesDe(id).includes(x)) : [];
+  return { id, cant, ...(quita.length ? { sin: quita } : {}), nombre: c.nombre || nombre, precio: typeof c.precio === "number" ? c.precio : precio };
 }
 
 // Cambia un pedido solo si sigue en el estado que se ve en pantalla (el cliente ha podido anularlo).
@@ -97,7 +98,8 @@ function tarjeta(p) {
   return el("article", { className: "pedido " + p.estado + (tarde ? " tarde" : "") },
     el("h3", { textContent: p.codigo }),
     el("p", { textContent: `${p.clienteNombre} · ${hora(fecha(p.creado))} · paga con ${p.pago}` + (p.dia !== hoy() ? " · del " + p.dia : "") }),
-    el("ul", {}, ...lineas.map(l => el("li", { textContent: l ? `${l.cant} × ${l.nombre}` : "Plato o cantidad no válidos" }))),
+    el("ul", {}, ...lineas.map(l => el("li", { textContent: l ? `${l.cant} × ${l.nombre}` : "Plato o cantidad no válidos" },
+      ...(l && l.sin ? [el("span", { className: "sin", textContent: " SIN " + l.sin.join(", ") })] : [])))),
     ...(p.nota ? [el("p", { className: "nota-cliente", textContent: "Nota: " + p.nota })] : []),
     el("p", {}, el("b", { textContent: "Total " + eur(total) })),
     ...(p.estado === "preparando" && listoA ? [el("p", { textContent: (tarde ? "Con retraso. " : "") + "Previsto a las " + hora(listoA) })] : []),

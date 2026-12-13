@@ -28,7 +28,11 @@
   nav { display:flex; gap:18px; font-weight:700; }
   nav a { text-decoration:none; }
   nav a:hover { color:var(--almagra); }
-  #estado { margin-left:auto; font-size:13px; font-weight:700; white-space:nowrap; }
+  #estado { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:99px; border:2px solid #e8d8bd; background:var(--cal); color:var(--tinta); font-size:13px; font-weight:800; white-space:nowrap; pointer-events:none; user-select:none; }
+  #estado:empty { display:none; }
+  #estado.abierto { border-color:var(--oliva); background:#edf7ef; color:var(--oliva); }
+  #estado.ajetreado { border-color:var(--albero); background:#fff3cf; color:var(--tinta); }
+  #estado.pausado, #estado.cerrado { border-color:var(--almagra); background:#fdecea; color:var(--almagra); }
   .portada { position:relative; min-height:460px; background:var(--tinta) url(img/portada.jpg) center right/cover; display:flex; align-items:center; }
   .portada::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(40,12,5,.88) 20%,rgba(40,12,5,.35) 55%,transparent); }
   .portada div { position:relative; width:100%; max-width:1140px; margin:auto; padding:50px 20px; color:#fff; }
@@ -86,7 +90,7 @@
   .boton-panel svg { vertical-align:-3px; margin-right:6px; }
   .boton-panel:hover { background:#ffc53d; border-color:#ffc53d; }
   .boton-panel[hidden] { display:none; }
-  @media (max-width:820px) { .boton-panel { margin-left:auto; padding:7px 10px; } .boton-panel span { display:none; } .boton-panel:not([hidden]) + .menu-caja { margin-left:0; } }
+  @media (max-width:820px) { .boton-panel { padding:7px 10px; } .boton-panel span { display:none; } }
   .plato .precio s { font-size:13px; font-weight:400; color:var(--suave); margin-right:6px; }
   .vacio { grid-column:1/-1; color:var(--suave); }
   .nota { font-size:13px; color:var(--suave); }
@@ -106,7 +110,7 @@
   .visor { position:fixed; inset:0; background:rgba(20,8,4,.93); z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; cursor:zoom-out; }
   .visor figure { margin:0; max-width:900px; color:#fff; text-align:center; font-weight:800; }
   .visor img { max-width:100%; max-height:80vh; border-radius:18px; display:block; margin:0 auto 10px; }
-  @media (max-width:820px) { nav, #estado { display:none; } .menu-caja { margin-left:auto; } .marca { font-size:17px; gap:6px; } .emblema { width:34px; height:34px; } .marca small { font-size:7.500px; letter-spacing:.1em; } .barra { gap:10px; padding-left:12px; padding-right:12px; } .dos { grid-template-columns:1fr; }
+  @media (max-width:820px) { .barra { flex-wrap:wrap; gap:8px; padding:8px 12px; } nav { order:10; flex:1 1 100%; justify-content:space-between; gap:10px; font-size:13.5px; padding-top:6px; border-top:1px solid #f0e4cf; overflow-x:auto; scrollbar-width:none; white-space:nowrap; } nav::-webkit-scrollbar { display:none; } #estado { margin-left:auto; padding:4px 9px; font-size:12px; } .marca { font-size:17px; gap:6px; } .emblema { width:34px; height:34px; } .marca small { font-size:7.500px; letter-spacing:.1em; } section { scroll-margin-top:108px; } .dos { grid-template-columns:1fr; }
     .portada { min-height:320px; align-items:flex-end; background-position:80% center; }
     .portada div { padding:28px 16px 22px; }
     .portada h1 { font-size:32px; margin-bottom:10px; }
@@ -126,7 +130,7 @@
   @media (max-width:600px) { .ofertas { margin:0 -12px; gap:8px; padding:4px 0 14px; overflow:visible; } .oferta { flex:1 1 0; min-width:0; flex-direction:column; gap:6px; padding:6px; text-align:center; border-radius:16px; } .oferta img { width:100%; height:auto; aspect-ratio:1; border-radius:11px; } .oferta > div { flex:1; display:flex; flex-direction:column; } .oferta p { display:none; } .oferta h3 { margin-bottom:4px; font-size:14px; line-height:1.25; overflow-wrap:anywhere; } .oferta .precio { margin-top:auto; font-size:17px; } .oferta .precio s { display:block; margin:0; } }
   @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
-  .punto { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .punto { display:inline-block; width:9px; height:9px; border-radius:50%; flex:none; }
 </style>
 </head>
 <body>
@@ -249,7 +253,7 @@
 
 <div class="visor" id="visor" hidden role="dialog" aria-label="Foto ampliada"><figure><img alt=""><figcaption></figcaption></figure></div>
 
-<script src="platos.js?v=3"></script>
+<script src="platos.js?v=4"></script>
 <script>
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const $ = id => document.getElementById(id);
@@ -303,11 +307,16 @@ document.addEventListener('click', e => {
 $('visor').onclick = () => $('visor').hidden = true;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('visor').hidden = true; });
 
-(function () {
+// Estado del local: manda la cocina si está pausada o ajetreada; si no, el horario.
+window.pintarEstado = modo => {
   const d = new Date(), dia = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
   const tramos = dia === 1 ? [] : (dia === 0 || dia === 6) ? [[780, 1410]] : [[780, 960], [1200, 1410]];
-  $('estado').innerHTML = tramos.some(t => m >= t[0] && m < t[1]) ? '<i class="punto" style="background:#2f8f4e"></i>Abierto ahora' : '<i class="punto" style="background:#c62f24"></i>Cerrado ahora';
-})();
+  const [clase, texto, color] = modo === 'pausado' ? ['pausado', 'Pausado', '#c62f24'] : modo === 'ajetreado' ? ['ajetreado', 'Ajetreado', '#d99a00']
+    : tramos.some(t => m >= t[0] && m < t[1]) ? ['abierto', 'Abierto', '#2f8f4e'] : ['cerrado', 'Cerrado', '#c62f24'];
+  $('estado').className = clase;
+  $('estado').innerHTML = `<i class="punto" style="background:${color}"></i>${texto}`;
+};
+pintarEstado();
 window.aplicarCarta = cambios => {
   for (const [id, p] of Object.entries(PLATOS)) {
     if (p.base === undefined) { p.base = p[3]; p.nombreBase = p[1]; p.descBase = p[2]; }
@@ -325,7 +334,7 @@ window.aplicarCarta = cambios => {
 };
 carta();
 // Comandas en pruebas: el carrito solo aparece con ?comandas en la dirección.
-if (new URLSearchParams(location.search).has('comandas')) import('./pedido.js?v=11');
+if (new URLSearchParams(location.search).has('comandas')) import('./pedido.js?v=12');
 </script>
 <script type="module" src="cuenta.js?v=14"></script>
 </body>

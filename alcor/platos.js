@@ -19,3 +19,21 @@ const OFERTAS = {
   'of-tapeo':['pringa','Tapeo para dos','Pringá, croquetas y 2 gazpachos',15.5,18,['pringa','croquetas','gazpacho']],
   'of-merienda':['pechugones','Merienda visueña','Pechugones y piececitas',9.5,11,['pechugones','piececitas']]
 };
+
+// Ingredientes que el cliente puede quitar (de ejemplo). Quitar no cambia el precio.
+const INGREDIENTES = {
+  menudo:['hierbabuena','garbanzos','chorizo'],
+  rabo:['patatas','zanahoria'],
+  carrillada:['patatas','salsa'],
+  pringa:['salsa','tocino'],
+  croquetas:[],
+  salmorejo:['huevo','jamón'],
+  gazpacho:['pepino','cebolla','pimiento'],
+  'ensalada-naranja':['bacalao','aceitunas','cebolla'],
+  pechugones:['canela'],
+  piececitas:[],
+  torrija:['helado','canela']
+};
+// Los de un menú son los de los platos que incluye.
+const ingredientesDe = id => Object.prototype.hasOwnProperty.call(INGREDIENTES, id) ? INGREDIENTES[id]
+  : Object.prototype.hasOwnProperty.call(OFERTAS, id) ? [...new Set(OFERTAS[id][5].flatMap(x => INGREDIENTES[x]))] : [];

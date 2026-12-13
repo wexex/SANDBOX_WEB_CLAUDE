@@ -26,7 +26,28 @@ try {
   for (const [id, n] of Object.entries(JSON.parse(localStorage.getItem(CLAVE)) || {}))
     if (dato(id) && Number.isInteger(n) && n > 0) carrito[id] = Math.min(n, MAX_CANT);
 } catch (e) { carrito = {}; }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(carrito)); } catch (e) {} };
+// Lo que se quita de cada línea (vale para todas sus unidades).
+let sin = {};
+try {
+  for (const [id, l] of Object.entries(JSON.parse(localStorage.getItem(CLAVE + "_sin")) || {}))
+    if (carrito[id] && Array.isArray(l)) sin[id] = l.filter(x => ingredientesDe(id).includes(x));
+} catch (e) { sin = {}; }
+const abiertas = new Set();  // líneas con «Personalizar» desplegado
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(carrito)); localStorage.setItem(CLAVE + "_sin", JSON.stringify(sin)); } catch (e) {} };
+const quitado = id => sin[id] && sin[id].length ? " (sin " + sin[id].join(", ") + ")" : "";
+function personalizar(id) {
+  const hay = ingredientesDe(id);
+  if (!hay.length) return [];
+  const boton = el("button", { type: "button", className: "personalizar", textContent: "Personalizar", ariaExpanded: abiertas.has(id), onclick: () => { if (!abiertas.delete(id)) abiertas.add(id); pintar(); } });
+  const resumen = sin[id] && sin[id].length ? [el("small", { className: "quitado", textContent: "Sin " + sin[id].join(", ") })] : [];
+  const lista = abiertas.has(id) ? [el("div", { className: "ingredientes" }, ...hay.map(x => el("label", {},
+    el("input", { type: "checkbox", checked: !(sin[id] || []).includes(x), onchange: e => {
+      sin[id] = e.target.checked ? (sin[id] || []).filter(y => y !== x) : [...(sin[id] || []), x];
+      guardar();
+      pintar();
+    } }), " " + x)))] : [];
+  return [...resumen, boton, ...lista];
+}
 
 let modo = "normal", usuario = null, enviando = false;
 const lineas = () => Object.entries(carrito).filter(([id]) => dato(id));
@@ -36,7 +57,7 @@ const total = () => lineas().reduce((s, [id, n]) => s + dato(id).precio * n, 0);
 function cambiar(id, paso) {
   const n = Math.max(0, Math.min((carrito[id] || 0) + paso, MAX_CANT));
   if (n && !carrito[id] && lineas().length >= MAX_LINEAS) return;
-  if (n) carrito[id] = n; else delete carrito[id];
+  if (n) carrito[id] = n; else { delete carrito[id]; delete sin[id]; abiertas.delete(id); }
   guardar();
   pintar();
 }
@@ -77,6 +98,10 @@ document.head.append(el("style", { textContent: `
   .linea { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:9px 0; border-bottom:1px solid #e8d8bd; }
   .linea small { grid-column:1; color:var(--suave); font-size:12px; }
   .linea .cant { grid-column:2; grid-row:1 / span 2; }
+  .linea .quitado { grid-column:1 / -1; color:var(--almagra); font-weight:800; font-size:13px; }
+  .personalizar { grid-column:1 / -1; justify-self:start; border:2px solid var(--almagra); background:none; color:var(--almagra); border-radius:99px; font-weight:800; font-size:13px; padding:4px 14px; margin-top:6px; }
+  .ingredientes { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; padding-top:8px; }
+  .ingredientes label { border:2px solid #e8d8bd; border-radius:99px; background:#fff; padding:5px 12px; font-size:14px; font-weight:700; }
   #p-aviso.alerta { display:flex; gap:10px; align-items:center; background:#fff3cf; border:3px solid var(--albero); border-radius:14px; padding:12px 14px; color:var(--tinta); font-size:16px; font-weight:800; }
   #p-aviso.alerta.grave { background:#fde8e6; border-color:var(--almagra); }
   #p-aviso.alerta::before { content:"!"; flex:none; width:28px; height:28px; border-radius:50%; background:var(--almagra); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; }
@@ -102,7 +127,7 @@ document.head.append(el("style", { textContent: `
   #seguimiento .botones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
   #seguimiento .botones b { flex:1 1 100%; }
   #seguimiento .botones button { min-width:110px; }
-  #seguimiento .sonido { margin-top:10px; border:0; background:none; color:var(--suave); font-size:13px; text-decoration:underline; }
+  #seguimiento .sonido { margin-top:12px; font-size:14px; padding:8px 18px; }
 ` }));
 
 // Seguimiento: alcor_activo apunta al último pedido de la cuenta y se escucha ese documento.
@@ -145,7 +170,7 @@ function pintarSeguimiento() {
   const hora = p.listoAprox && p.listoAprox.toDate ? p.listoAprox.toDate().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
   const texto = { nuevo: "Esperando a que el local lo acepte.", preparando: hora ? "Estará listo hacia las " + hora + "." + (p.retraso ? " La cocina ha sumado " + p.retraso + " minutos." : "") : "Lo están preparando.",
     listo: "Di tu código al recogerlo.", entregado: "Que aproveche.", cancelado: p.motivoCancel || "" }[p.estado];
-  const resumen = (p.items || []).map(i => i.cant + " × " + (dato(i.id) ? dato(i.id).nombre : i.id)).join(", ");
+  const resumen = (p.items || []).map(i => i.cant + " × " + (dato(i.id) ? dato(i.id).nombre : i.id) + (i.sin && i.sin.length ? " (sin " + i.sin.join(", ") + ")" : "")).join(", ");
   const boton = (texto, clase, onclick) => el("button", { type: "button", className: clase, textContent: texto, onclick });
   const botones = !ABIERTOS.includes(p.estado)
     ? [boton("Cerrar", "cerrar-pedido", () => { try { localStorage.setItem(VISTO, p.id); } catch (e) {} seguimiento.hidden = true; })]
@@ -161,7 +186,7 @@ function pintarSeguimiento() {
     el("p", { className: "nota", textContent: ABIERTOS.includes(p.estado) ? "Puedes cerrar esta página y volver para ver cómo va." : "" }),
     el("p", { className: "nota", textContent: falloAnular }),
     el("div", { className: "botones" }, ...botones),
-    ...(ABIERTOS.includes(p.estado) ? [el("button", { type: "button", className: "sonido", textContent: conSonido ? "Sonido: sí" : "Sonido: no", ariaPressed: conSonido, onclick: () => {
+    ...(ABIERTOS.includes(p.estado) ? [el("button", { type: "button", className: "cerrar-pedido sonido", textContent: conSonido ? "Sonido: sí" : "Sonido: no", ariaPressed: conSonido, onclick: () => {
       conSonido = !conSonido;
       try { localStorage.setItem("alcor_sonido", conSonido ? "1" : "0"); } catch (e) {}
       if (conSonido) { preparar(); setTimeout(() => sonar("enviado"), 100); }
@@ -268,7 +293,8 @@ function pintar() {
     return el("div", { className: "linea" },
       el("b", { textContent: d.nombre + " · " + eur(d.precio * c) }),
       el("small", { textContent: (d.agotado ? "Agotado hoy. " : "") + (d.alergenos.length ? "Contiene: " + d.alergenos.join(", ") : "Sin alérgenos declarados") }),
-      el("span", { className: "cant" }, ...selector(id)));
+      el("span", { className: "cant" }, ...selector(id)),
+      ...personalizar(id));
   }));
   $("p-enviar").disabled = enviando || agotado || marcha || modo === "pausado";
   $("p-enviar").textContent = enviando ? "Enviando…" : usuario ? "Enviar pedido" : "Entrar con Google y enviar";
@@ -291,7 +317,7 @@ async function enviar() {
     const codigo = codigoNuevo(), pedido = doc(collection(db, "alcor_pedidos")), lote = writeBatch(db);
     lote.set(pedido, {
       uid: u.uid, clienteNombre: (u.displayName || "").trim().split(/\s+/)[0].slice(0, 60) || "Cliente", codigo, dia: hoy(),
-      items: lineas().map(([id, cant]) => ({ id, cant })), nota: $("p-nota").value.trim().slice(0, 160),
+      items: lineas().map(([id, cant]) => sin[id] && sin[id].length ? { id, cant, sin: sin[id] } : { id, cant }), nota: $("p-nota").value.trim().slice(0, 160),
       pago: dialogo.querySelector("[name=p-pago]:checked").value, tipo: "recoger", estado: "nuevo",
       creado: serverTimestamp(), pagaCon: null, repartidorId: null
     });
@@ -301,6 +327,8 @@ async function enviar() {
     enviado = codigo;
     sonar("enviado");
     carrito = {};
+    sin = {};
+    abiertas.clear();
     guardar();
     $("p-nota").value = "";
   } catch (e) {
@@ -320,7 +348,7 @@ $("p-cerrar").onclick = () => dialogo.close();
 dialogo.addEventListener("close", () => { enviado = ""; });
 $("p-enviar").onclick = enviar;
 
-onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; pintar(); }, () => {});
+onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; window.pintarEstado(modo); pintar(); }, () => {});
 onAuthStateChanged(auth, u => { usuario = u; seguir(u); pintar(); });
 const vigia = new MutationObserver(pintar);
 ["ofertas-lista", "carta-lista"].forEach(id => vigia.observe($(id), { childList: true }));
