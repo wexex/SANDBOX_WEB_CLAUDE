@@ -1,5 +1,5 @@
 // Cuenta de cliente y cartón de sellos. Los sellos y canjes solo los escribe el negocio (lo imponen las reglas de Firestore).
-import { SELLOS_POR_PREMIO, auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, doc, setDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js";
+import { SELLOS_POR_PREMIO, auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, doc, setDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js?v=2";
 
 const $ = id => document.getElementById(id);
 const tarjeta = uid => doc(db, "alcor_tarjetas", uid);

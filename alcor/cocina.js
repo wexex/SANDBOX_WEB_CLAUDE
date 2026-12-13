@@ -1,5 +1,5 @@
 // Pantalla de cocina (solo la cuenta del local). Los precios se calculan aquí: el cliente no envía ninguno.
-import { auth, db, entrar, esDueno, signOut, onAuthStateChanged, cartaDoc, cocinaDoc, collection, doc, setDoc, query, where, onSnapshot, runTransaction, serverTimestamp, mensajeError } from "./fb.js";
+import { auth, db, entrar, esDueno, signOut, onAuthStateChanged, cartaDoc, cocinaDoc, collection, doc, setDoc, query, where, onSnapshot, runTransaction, serverTimestamp, mensajeError } from "./fb.js?v=2";
 
 const $ = id => document.getElementById(id);
 const el = (etiqueta, props = {}, ...hijos) => { const e = Object.assign(document.createElement(etiqueta), props); e.append(...hijos); return e; };
@@ -11,6 +11,16 @@ const fallo = e => { $("error").textContent = mensajeError(e); };
 
 let cambios = {}, activos = [], cerrados = [], paradas = [], rechazo = null, modo = "normal";
 const ocupados = new Set();
+let diaHoy = "", pararHoy = null;
+
+// Los cerrados de hoy; si la tablet pasa de un día a otro, se vuelve a escuchar.
+function escucharHoy() {
+  if (pararHoy) pararHoy();
+  diaHoy = hoy();
+  cerrados = [];
+  pararHoy = onSnapshot(query(collection(db, "alcor_pedidos"), where("dia", "==", diaHoy)), q => { cerrados = docsDe(q); pintar(); }, fallo);
+}
+const docsDe = q => q.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id }));
 
 // Precio y nombre de hoy. null si el id no existe o la cantidad no es válida.
 function linea({ id, cant }) {
@@ -127,7 +137,7 @@ $("b-avisos").onclick = () => {
 };
 document.addEventListener("visibilitychange", () => { if (audio && document.visibilityState === "visible") { audio.resume(); despierta(); } });
 setInterval(() => { if (hayNuevos()) pitido(); }, 15000);
-setInterval(() => { if (!rechazo) pintar(); }, 30000);
+setInterval(() => { if (pararHoy && diaHoy !== hoy()) escucharHoy(); if (!rechazo) pintar(); }, 30000);
 
 document.querySelectorAll("[data-modo]").forEach(b => {
   b.onclick = () => setDoc(cocinaDoc, { modo: b.dataset.modo, actualizado: serverTimestamp() }).catch(fallo);
@@ -137,6 +147,8 @@ $("b-entrar").onclick = () => (auth.currentUser && !esDueno(auth.currentUser) ? 
 onAuthStateChanged(auth, u => {
   paradas.forEach(f => f());
   paradas = [];
+  if (pararHoy) pararHoy();
+  pararHoy = null;
   activos = []; cerrados = []; conocidos = new Set(); rechazo = null;
   const dueno = esDueno(u);
   $("fuera").hidden = dueno;
@@ -144,19 +156,18 @@ onAuthStateChanged(auth, u => {
   $("fuera-texto").textContent = u && !dueno ? "Esta cuenta no es la del local." : "Solo para la cuenta del local.";
   if (!dueno) return;
   const pedidos = collection(db, "alcor_pedidos");
-  const docs = q => q.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id }));
   paradas = [
     onSnapshot(cartaDoc, d => { cambios = (d.data() || {}).platos || {}; pintar(); }, fallo),
     onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; pintar(); }, fallo),
     // Los pendientes se escuchan por estado (sin mirar la fecha) y los cerrados, solo los de hoy.
     onSnapshot(query(pedidos, where("estado", "in", ["nuevo", "preparando", "listo"])), q => {
-      activos = docs(q);
+      activos = docsDe(q);
       const llegan = activos.filter(p => p.estado === "nuevo" && !conocidos.has(p.id));
       llegan.forEach(p => conocidos.add(p.id));
       if (llegan.length) pitido();
       pintar();
-    }, fallo),
-    onSnapshot(query(pedidos, where("dia", "==", hoy())), q => { cerrados = docs(q); pintar(); }, fallo)
+    }, fallo)
   ];
+  escucharHoy();
 });
 pintar();
