@@ -68,8 +68,11 @@ function tarjeta(p) {
   if (rechazo && rechazo.id === p.id) {
     const sel = el("select", { ariaLabel: "Motivo", onchange: e => { rechazo.motivo = e.target.value; } },
       ...["Algo se ha agotado", "Hay demasiado trabajo", "El local está cerrado", "No podemos atenderlo"].map(m => el("option", { textContent: m, selected: m === rechazo.motivo })));
-    botones.push(sel, boton("✓ Rechazar", () => { const motivo = rechazo.motivo; rechazo = null; mover(p, { estado: "cancelado", motivoCancel: motivo }); }),
-      boton("✕ No", () => { rechazo = null; pintar(); }));
+    const si = boton("✓", () => { const motivo = rechazo.motivo; rechazo = null; mover(p, { estado: "cancelado", motivoCancel: motivo }); });
+    const no = boton("✕", () => { rechazo = null; pintar(); });
+    si.title = si.ariaLabel = "Confirmar";
+    no.title = no.ariaLabel = "No anular";
+    botones.push(sel, si, no);
   } else if (p.estado === "nuevo") {
     const extra = modo === "ajetreado" ? 15 : 0;
     [10, 15, 20, 30].forEach(n => botones.push(boton(n + extra + " min", () =>
@@ -91,7 +94,7 @@ function tarjeta(p) {
     el("p", {}, el("b", { textContent: "Total " + eur(total) })),
     ...(p.estado === "preparando" && listoA ? [el("p", { textContent: (tarde ? "Con retraso. " : "") + "Previsto a las " + hora(listoA) })] : []),
     ...(estado ? [el("p", { className: "suave", textContent: estado })] : []),
-    el("div", { className: "fila" }, ...botones));
+    el("div", { className: "fila" + (rechazo && rechazo.id === p.id ? " motivo" : "") }, ...botones));
 }
 
 // Por orden de llegada: las tarjetas no cambian de sitio al actualizarse.
