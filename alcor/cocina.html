@@ -53,13 +53,14 @@
   @media (max-width:1040px) {
     .cabecera, #barra { flex-wrap:nowrap; }
     .cabecera { gap:8px; }
-    .marca span { display:none; }
     #barra { flex:1; min-width:0; justify-content:flex-end; gap:4px; }
     #barra button { flex:none; display:inline-flex; align-items:center; justify-content:center; width:42px; min-height:42px; padding:0; }
     #barra button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     #barra [data-modo] svg, #b-avisos svg { display:block; width:20px; height:20px; margin:0; }
     #volumen { flex:0 1 140px; min-width:44px; width:auto; }
   }
+  /* El nombre junto al emblema solo se quita en el móvil. */
+  @media (max-width:640px) { .marca span { display:none; } }
   @media (max-width:420px) { header { padding-inline:8px; } .cabecera { gap:6px; } #barra { gap:3px; } #barra button { width:34px; min-height:38px; } .cuenta { width:34px; height:34px; } }
   .sin { display:block; color:var(--almagra); font-weight:900; }
   .motivo { flex-wrap:nowrap; }
