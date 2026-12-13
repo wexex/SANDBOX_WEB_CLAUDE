@@ -115,12 +115,19 @@ function pintar() {
 // Avisos: el navegador solo deja sonar después de un toque.
 let audio = null, pantalla = null, conocidos = new Set();
 const hayNuevos = () => activos.some(p => p.estado === "nuevo");
+// El navegador recuerda si los avisos estaban puestos y a qué volumen.
+const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let avisos = leer("alcor_avisos") === "1", volumen = Number(leer("alcor_volumen")) || 40;
+const sonando = () => !!audio && audio.state === "running";
+
 function pitido() {
-  if (!audio) return;
+  if (!avisos || !sonando()) return;
   [880, 1175].forEach((f, i) => {
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.25;
+    if (volumen > 70) o.type = "square";  // en lo alto de la barra, un tono que se oye más
     o.frequency.value = f;
-    g.gain.setValueAtTime(0.4, t);
+    g.gain.setValueAtTime(volumen / 100, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
     o.connect(g).connect(audio.destination);
     o.start(t);
@@ -132,14 +139,38 @@ async function despierta() {
   try { pantalla = await navigator.wakeLock.request("screen"); aviso.hidden = true; }
   catch (e) { aviso.textContent = "Este equipo no permite dejar la pantalla encendida: ajústalo en sus opciones."; aviso.hidden = false; }
 }
-$("b-avisos").onclick = () => {
-  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-  audio.resume();
-  pitido();
+function pintarAvisos() {
+  const b = $("b-avisos");
+  b.classList.toggle("principal", avisos);
+  b.querySelector("span").textContent = !avisos ? "Avisos apagados" : sonando() ? "Avisos activados" : "Toca para oír los avisos";
+  $("volumen").hidden = !avisos;
+}
+async function encender() {
+  if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.onstatechange = pintarAvisos; }
   despierta();
-  $("b-avisos").querySelector("span").textContent = "Avisos activados";
+  try { await audio.resume(); } catch (e) {}
+  pintarAvisos();
+}
+$("b-avisos").onclick = async () => {
+  if (avisos && sonando()) {  // apagar
+    avisos = false;
+    if (pantalla) pantalla.release().catch(() => {});
+  } else {
+    avisos = true;
+    await encender();
+    pitido();
+  }
+  guardar("alcor_avisos", avisos ? "1" : "0");
+  pintarAvisos();
 };
-document.addEventListener("visibilitychange", () => { if (audio && document.visibilityState === "visible") { audio.resume(); despierta(); } });
+$("volumen").value = volumen;
+$("volumen").oninput = e => { volumen = Number(e.target.value); guardar("alcor_volumen", volumen); };
+$("volumen").onchange = pitido;
+// Tras recargar, el sonido necesita un toque en la pantalla (cualquiera).
+document.addEventListener("pointerdown", e => { if (avisos && !sonando() && !e.target.closest("#b-avisos")) encender(); });
+document.addEventListener("visibilitychange", () => { if (avisos && audio && document.visibilityState === "visible") encender(); });
+pintarAvisos();
+if (avisos) encender();
 setInterval(() => { if (hayNuevos()) pitido(); }, 15000);
 setInterval(() => { if (pararHoy && diaHoy !== hoy()) escucharHoy(); if (!rechazo) pintar(); }, 30000);
 
