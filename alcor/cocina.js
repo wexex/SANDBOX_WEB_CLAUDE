@@ -102,6 +102,7 @@ function pintar() {
   listas.hoy = cerrados.filter(p => !listas[p.estado]).sort(porHora);
   for (const [n, l] of Object.entries(listas)) {
     $("n-" + n).textContent = l.length;
+    if (n === "nuevo") document.querySelector("[data-grupo=nuevo]").classList.toggle("hay", !!l.length);
     $("l-" + n).replaceChildren(...(l.length ? l.map(tarjeta) : [el("p", { className: "vacio", textContent: "Nada por ahora." })]));
   }
   document.title = (listas.nuevo.length ? `(${listas.nuevo.length}) ` : "") + "Cocina · La Alcorería";
@@ -141,6 +142,14 @@ setInterval(() => { if (pararHoy && diaHoy !== hoy()) escucharHoy(); if (!rechaz
 
 document.querySelectorAll("[data-modo]").forEach(b => {
   b.onclick = () => setDoc(cocinaDoc, { modo: b.dataset.modo, actualizado: serverTimestamp() }).catch(fallo);
+});
+// Cada botón enseña u oculta su grupo.
+document.querySelectorAll("[data-grupo]").forEach(b => {
+  b.onclick = () => {
+    const ver = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", ver);
+    $("g-" + b.dataset.grupo).hidden = !ver;
+  };
 });
 $("b-entrar").onclick = () => (auth.currentUser && !esDueno(auth.currentUser) ? signOut(auth).then(entrar) : entrar()).catch(fallo);
 
