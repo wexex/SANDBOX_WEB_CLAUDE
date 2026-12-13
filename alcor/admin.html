@@ -58,9 +58,8 @@
   #buscador { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
   #buscador .ordenar { flex-basis:100%; margin:4px 0 0; }
   #buscador button { flex:none; }
-  .orden-clientes { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
-  .orden-clientes button { padding:5px 12px; font-size:13px; border-radius:99px; }
-  .orden-clientes button.activo { background:var(--almagra); color:#fff; border-color:var(--almagra); }
+
+
   .ordenar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
   .ordenar button { font-size:13px; padding:6px 12px; }
   .ordenar button.activo { background:var(--albero); color:var(--tinta); border-color:var(--albero); }
@@ -179,11 +178,6 @@
             <button type="button" class="claro" data-orden="gratis">Por gratis</button>
           </div>
         </form>
-        <div class="orden-clientes" id="orden-clientes" role="group" aria-label="Ordenar clientes">
-          <button type="button" class="claro" id="ord-az" data-orden="az" aria-pressed="false">A–Z</button>
-          <button type="button" class="claro" id="ord-sellos" data-orden="sellos" aria-pressed="false">Por sellos</button>
-          <button type="button" class="claro" id="ord-gratis" data-orden="gratis" aria-pressed="false">Gratis</button>
-        </div>
         <div id="clientes"></div>
       </section>
       <section class="caja">
