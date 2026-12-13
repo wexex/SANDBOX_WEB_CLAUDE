@@ -141,9 +141,11 @@ async function enviar() {
   pintar();
   try {
     const u = usuario || (await entrar()).user;
+    // Mientras elegía la cuenta ha podido pausarse la cocina o agotarse algo: el aviso ya lo explica.
+    if (!lineas().length || modo === "pausado" || lineas().some(([id]) => dato(id).agotado)) { enviando = false; return pintar(); }
     const codigo = codigoNuevo(), pedido = doc(collection(db, "alcor_pedidos")), lote = writeBatch(db);
     lote.set(pedido, {
-      uid: u.uid, clienteNombre: (u.displayName || "Cliente").split(" ")[0].slice(0, 60), codigo, dia: hoy(),
+      uid: u.uid, clienteNombre: (u.displayName || "").trim().split(/\s+/)[0].slice(0, 60) || "Cliente", codigo, dia: hoy(),
       items: lineas().map(([id, cant]) => ({ id, cant })), nota: $("p-nota").value.trim().slice(0, 160),
       pago: dialogo.querySelector("[name=p-pago]:checked").value, tipo: "recoger", estado: "nuevo",
       creado: serverTimestamp(), pagaCon: null, repartidorId: null
@@ -156,8 +158,11 @@ async function enviar() {
     guardar();
     $("p-nota").value = "";
   } catch (e) {
-    $("p-error").textContent = e && e.code === "permission-denied"
-      ? "No se ha podido enviar. Si ya tienes un pedido en marcha, recógelo antes de hacer otro."
+    const c = (e && e.code) || "";
+    $("p-error").textContent = c === "permission-denied"
+      ? "No se ha podido enviar. Si ya tienes un pedido en marcha, recógelo antes; si acabas de anular uno, espera un par de minutos."
+      : c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request"
+      ? "No has entrado con Google: el pedido no se ha enviado."
       : "No se ha podido enviar. Revisa la conexión e inténtalo de nuevo.";
   }
   enviando = false;
