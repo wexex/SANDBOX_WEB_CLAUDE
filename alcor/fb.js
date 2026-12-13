@@ -17,6 +17,12 @@ export const auth = getAuth(app), db = getFirestore(app);
 // "select_account": Google pregunta siempre con qué cuenta entrar.
 export const entrar = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return signInWithPopup(auth, p); };
 export const esDueno = u => !!(u && u.email === NEGOCIO && u.emailVerified);
+// Roles de La Alcorería: admin (todo), subadmin (todo en solo lectura) y cocina. El dueño es admin siempre.
+export const rolDoc = uid => doc(db, "alcor_roles", uid);
+export const seguirRol = (u, f) => {
+  if (!u || esDueno(u)) { f(u ? "admin" : null); return () => {}; }
+  return onSnapshot(rolDoc(u.uid), d => f((d.data() || {}).rol || null), () => f(null));
+};
 export const sub = (uid, n) => collection(db, "alcor_tarjetas", uid, n);
 export const delMes = (uid, n) => { const d = new Date(); return query(sub(uid, n), where("creado", ">=", Timestamp.fromDate(new Date(d.getFullYear(), d.getMonth(), 1)))); };
 export const cartaDoc = doc(db, "alcor_carta", "estado");

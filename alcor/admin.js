@@ -1,10 +1,17 @@
 // Panel del dueño. Lo que protege los datos son las reglas de Firestore, no esta página.
-import { auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js?v=2";
+import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js?v=3";
 
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
 const nodo = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto || "", className: clase || "" });
 let clientes = [], pararCarta = null, busqueda = "", orden = "sellos", reordenar = true, ordenIds = [];
+let rol = null, paraRol = () => {}, pararEstado = null, roles = {}, asignar = "";
+const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
+// El subadmin lo ve todo, pero no toca nada.
+function soloLectura() {
+  if (rol !== "subadmin") return;
+  document.querySelectorAll("#estados button, #roles button, #clientes button, #carta button, #carta input, #guardar").forEach(x => { x.disabled = true; });
+}
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
   sellos: (a, b) => b.sellos - a.sellos,
@@ -14,6 +21,9 @@ document.querySelectorAll(".ordenar button").forEach(b => b.onclick = () => { or
 
 async function cargarClientes() {
   const q = await getDocs(collection(db, "alcor_tarjetas"));
+  // Sin las reglas nuevas publicadas no se pueden leer los roles: la lista sale igual.
+  try { roles = Object.fromEntries((await getDocs(collection(db, "alcor_roles"))).docs.map(d => [d.id, d.data().rol])); }
+  catch (e) { roles = {}; }
   clientes = await Promise.all(q.docs.map(async d => {
     const [s, c] = await Promise.all([getDocs(delMes(d.id, "sellos")), getDocs(delMes(d.id, "canjes"))]);
     return { uid: d.id, nombre: d.data().nombre, correo: d.data().correo || "", codigo: d.data().codigo, sellos: s.size, libres: premios(s.size, c.size) };
@@ -73,7 +83,24 @@ function pintarClientes() {
   // Los nombres los escribe el cliente: se insertan siempre como texto, nunca como HTML.
   $("clientes").replaceChildren(...lista.map(c => {
     const fila = nodo("div", "", "fila cliente"), datos = nodo("span", ""), nombre = nodo("b", c.nombre);
-    if (auth.currentUser && c.uid === auth.currentUser.uid) nombre.append(nodo("em", "admin", "etiqueta"));
+    const dueno = esDueno(auth.currentUser) && c.uid === auth.currentUser.uid;
+    const suRol = dueno ? "admin" : NOMBRES_ROL[roles[c.uid]];
+    if (suRol) nombre.append(nodo("em", suRol, "etiqueta"));
+    // Con un rol elegido arriba, tocar la cuenta se lo pone (o se lo quita si ya lo tenía).
+    if (asignar && !dueno && rol === "admin") {
+      datos.style.cursor = "pointer";
+      datos.tabIndex = 0;
+      datos.setAttribute("role", "button");
+      datos.onclick = async () => {
+        $("aviso").textContent = "";
+        try {
+          if (roles[c.uid] === asignar) await deleteDoc(rolDoc(c.uid));
+          else await setDoc(rolDoc(c.uid), { rol: asignar, actualizado: serverTimestamp() });
+          await cargarClientes();
+        } catch (e) { fallo(e); }
+      };
+      datos.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); datos.onclick(); } };
+    }
     datos.append(nombre);
     datos.append(nodo("small", c.correo || "Correo: aparecerá cuando vuelva a entrar"));
     const resumen = nodo("small", "", "resumen");
@@ -113,13 +140,14 @@ function pintarClientes() {
     const acciones = nodo("div", "", "acciones"), gestion = nodo("div", "", "gestion");
     gestion.append(
       conConfirmacion("reiniciar", `Reiniciar sellos y canjes de ${c.nombre} (${c.codigo})`, () => vaciar(c.uid)),
-      conConfirmacion("eliminar", `Eliminar a ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); await deleteDoc(doc(db, "alcor_tarjetas", c.uid)); })
+      conConfirmacion("eliminar", `Eliminar a ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); await deleteDoc(doc(db, "alcor_tarjetas", c.uid)); if (roles[c.uid]) await deleteDoc(rolDoc(c.uid)); })
     );
     acciones.append(grupo, gestion);
     fila.append(acciones);
     return fila;
   }));
   if (!lista.length) $("clientes").append(nodo("p", clientes.length ? "Nadie coincide." : "Todavía no hay clientes con cartón."));
+  soloLectura();
 }
 
 // Menús (ofertas) y platos, cada uno con su categoría.
@@ -275,6 +303,7 @@ function pintarCarta(cambios) {
     return caja;
   }));
   $("carta").oninput = sinGuardar;
+  soloLectura();
 }
 
 $("guardar").onclick = async () => {
@@ -328,6 +357,16 @@ function pintarFoto(u) {
   }
   if (!u) menu(false);
 }
+// Roles: se elige uno y después se toca la cuenta.
+document.querySelectorAll("#roles button").forEach(b => b.onclick = () => {
+  asignar = asignar === b.dataset.rol ? "" : b.dataset.rol;
+  document.querySelectorAll("#roles button").forEach(x => x.setAttribute("aria-pressed", x.dataset.rol === asignar));
+  pintarClientes();
+});
+// Abrir y cerrar el local.
+document.querySelectorAll("#estados button").forEach(b => b.onclick = () => {
+  setDoc(cocinaDoc, { modo: b.dataset.modo, actualizado: serverTimestamp() }).catch(fallo);
+});
 // Se busca al pulsar «Buscar» o Enter; al vaciar la caja vuelven todos.
 const buscar = () => { busqueda = $("codigo").value.trim().toLowerCase(); reordenar = true; pintarClientes(); };
 $("buscador").onsubmit = e => { e.preventDefault(); buscar(); };
@@ -335,16 +374,30 @@ $("codigo").oninput = () => { if (!$("codigo").value.trim()) buscar(); };
 $("recargar").onclick = () => cargarClientes().catch(fallo);
 
 onAuthStateChanged(auth, u => {
-  const dueno = esDueno(u);
+  paraRol();
+  paraRol = seguirRol(u, r => abrirPanel(u, r));
+});
+function abrirPanel(u, nuevoRol) {
+  rol = nuevoRol;
+  const dueno = rol === "admin" || rol === "subadmin";
+  if (pararEstado) { pararEstado(); pararEstado = null; }
   $("puerta").hidden = dueno;
   $("panel").hidden = !dueno;
   pintarFoto(u);
   $("pista").hidden = !!u;
   $("aviso").textContent = "";
   $("correo").textContent = u ? u.email : "";
-  $("quien").textContent = u && !dueno ? `Has entrado como ${u.email}, que no es la cuenta del local.` : "Solo para la cuenta del local.";
+  $("quien").textContent = u && !dueno ? `Has entrado como ${u.email}, que no tiene acceso al panel.` : "Solo para la administración del local.";
   if (pararCarta) { pararCarta(); pararCarta = null; }
   if (!dueno) { clientes = []; $("clientes").replaceChildren(); return; }
+  $("guardar").disabled = false;
+  document.querySelectorAll("#estados button, #roles button").forEach(x => { x.disabled = false; });
+  $("roles").hidden = rol !== "admin";
   cargarClientes().catch(fallo);
   pararCarta = onSnapshot(cartaDoc, d => pintarCarta((d.data() || {}).platos || {}), e => { pintarCarta({}); fallo(e); });
-});
+  pararEstado = onSnapshot(cocinaDoc, d => {
+    const cerrado = (d.data() || {}).modo === "cerrado";
+    document.querySelectorAll("#estados button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.modo === "cerrado") === cerrado));
+  }, fallo);
+  soloLectura();
+}

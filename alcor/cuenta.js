@@ -1,5 +1,5 @@
 // Cuenta de cliente y cartón de sellos. Los sellos y canjes solo los escribe el negocio (lo imponen las reglas de Firestore).
-import { SELLOS_POR_PREMIO, auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, doc, setDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js?v=2";
+import { SELLOS_POR_PREMIO, auth, db, entrar, esDueno, seguirRol, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, doc, setDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js?v=3";
 
 const $ = id => document.getElementById(id);
 const tarjeta = uid => doc(db, "alcor_tarjetas", uid);
@@ -41,16 +41,21 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") menu(false);
 $("m-entrar").onclick = $("m-cambiar").onclick = acceder;
 $("m-salir").onclick = () => signOut(auth);
 function pintarMenu(u) {
-  const dueno = esDueno(u);
   $("m-correo").textContent = u ? u.email : "No has entrado";
   $("m-entrar").hidden = !!u;
   $("m-carton").textContent = u ? "Mi cartón de sellos" : "Ventajas de tener cuenta";
   $("m-panel").hidden = !!u;  // con sesión, el dueño lo tiene en la barra
   $("m-panel").textContent = "Acceso del local";
-  $("b-panel").hidden = !dueno;
   $("m-cambiar").hidden = $("m-salir").hidden = !u;
 }
 pintarMenu(null);
+// Los botones de la barra según el rol de la cuenta.
+let paraRol = () => {};
+function pintarRol(rol) {
+  const panel = rol === "admin" || rol === "subadmin";
+  $("b-panel").hidden = $("ir-panel").hidden = !panel;
+  $("b-cocina").hidden = rol !== "cocina";
+}
 // Marco redondo como el del panel: foto de la cuenta, o rojo y vacío sin sesión.
 const ICONO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.7-8 6v1h16v-1c0-3.3-3.6-6-8-6z"/></svg>';
 const GOOGLE = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1C42.7 36.700 45 31.100 45 24.500z"/><path fill="#34A853" d="M24 46c5.9 0 10.900-2 14.500-5.400l-7.100-5.500c-2 1.300-4.500 2.100-7.400 2.100-5.700 0-10.500-3.800-12.200-9H4.500v5.700C8.100 41 15.500 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.200a13.200 13.200 0 0 1 0-8.4v-5.700H4.500a22 22 0 0 0 0 19.800z"/><path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300C34.900 4.200 29.900 2 24 2 15.500 2 8.100 7 4.500 14.100l7.300 5.700c1.700-5.200 6.500-9 12.200-9z"/></svg>';
@@ -70,10 +75,11 @@ onAuthStateChanged(auth, async u => {
   parar();
   $("sin-sesion").hidden = !!u;
   $("con-sesion").hidden = !u;
-  $("ir-panel").hidden = !esDueno(u);
+  paraRol();
+  pintarRol(null);
+  paraRol = seguirRol(u, pintarRol);
   $("correo").textContent = u ? "Cuenta: " + u.email : "";
   // El dueño también tiene cartón, para probarlo consigo mismo.
-  const dueno = esDueno(u);
   $("datos-cliente").hidden = !u;
   muestra(!!u);
   $("cuenta-error").textContent = "";

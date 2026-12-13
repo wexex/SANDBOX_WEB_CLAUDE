@@ -1,5 +1,5 @@
 // Pantalla de cocina (solo la cuenta del local). Los precios se calculan aquí: el cliente no envía ninguno.
-import { auth, db, entrar, esDueno, signOut, onAuthStateChanged, cartaDoc, cocinaDoc, collection, doc, setDoc, query, where, onSnapshot, runTransaction, serverTimestamp, mensajeError } from "./fb.js?v=2";
+import { auth, db, entrar, seguirRol, signOut, onAuthStateChanged, cartaDoc, cocinaDoc, collection, doc, setDoc, query, where, onSnapshot, runTransaction, serverTimestamp, mensajeError } from "./fb.js?v=3";
 import { tocar } from "./sonidos.js?v=1";
 
 const $ = id => document.getElementById(id);
@@ -13,6 +13,8 @@ const fallo = e => { $("error").textContent = mensajeError(e); };
 let cambios = {}, activos = [], cerrados = [], paradas = [], rechazo = null, modo = "normal";
 const ocupados = new Set();
 let diaHoy = "", pararHoy = null;
+let rol = null, paraRol = () => {};
+const EN_COCINA = ["admin", "subadmin", "cocina"];
 
 // Los cerrados de hoy; si la tablet pasa de un día a otro, se vuelve a escuchar.
 function escucharHoy() {
@@ -67,7 +69,7 @@ async function mover(p, datos, conSello) {
 const enMinutos = n => new Date(Date.now() + n * 60000);
 
 function tarjeta(p) {
-  const boton = (texto, onclick, clase = "", apagado = false) => el("button", { type: "button", textContent: texto, className: clase, onclick, disabled: apagado || ocupados.has(p.id) });
+  const boton = (texto, onclick, clase = "", apagado = false) => el("button", { type: "button", textContent: texto, className: clase, onclick, disabled: apagado || rol === "subadmin" || ocupados.has(p.id) });
   const lineas = Array.isArray(p.itemsSnap) ? p.itemsSnap : (p.items || []).map(linea);
   const mal = !lineas.length || lineas.includes(null);
   const total = typeof p.totalReal === "number" ? p.totalReal : lineas.reduce((s, l) => s + (l ? l.precio * l.cant : 0), 0);
@@ -119,7 +121,11 @@ function pintar() {
     $("l-" + n).replaceChildren(...(l.length ? l.map(tarjeta) : [el("p", { className: "vacio", textContent: "Nada por ahora." })]));
   }
   document.title = (listas.nuevo.length ? `(${listas.nuevo.length}) ` : "") + "Cocina · La Alcorería";
-  document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === modo));
+  // Con el local cerrado solo se reabre desde el panel.
+  document.querySelectorAll("[data-modo]").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.modo === modo);
+    b.disabled = modo === "cerrado" || rol === "subadmin";
+  });
 }
 
 // Avisos: el navegador solo deja sonar después de un toque.
@@ -185,7 +191,8 @@ setInterval(() => { if (hayNuevos()) pitido(); else mirarRetrasos(); }, 15000);
 setInterval(() => { if (pararHoy && diaHoy !== hoy()) escucharHoy(); if (!rechazo) pintar(); }, 30000);
 
 document.querySelectorAll("[data-modo]").forEach(b => {
-  b.onclick = () => setDoc(cocinaDoc, { modo: b.dataset.modo, actualizado: serverTimestamp() }).catch(fallo);
+  // Pulsar el que está puesto lo quita: se vuelve a «Abierto».
+  b.onclick = () => setDoc(cocinaDoc, { modo: modo === b.dataset.modo ? "normal" : b.dataset.modo, actualizado: serverTimestamp() }).catch(fallo);
 });
 // Cada botón enseña u oculta su grupo.
 document.querySelectorAll("[data-grupo]").forEach(b => {
@@ -195,7 +202,7 @@ document.querySelectorAll("[data-grupo]").forEach(b => {
     $("g-" + b.dataset.grupo).hidden = !ver;
   };
 });
-$("b-entrar").onclick = () => (auth.currentUser && !esDueno(auth.currentUser) ? signOut(auth).then(entrar) : entrar()).catch(fallo);
+$("b-entrar").onclick = () => (auth.currentUser && !rol ? signOut(auth).then(entrar) : entrar()).catch(fallo);
 
 // Cuenta de Google en la cabecera, igual que en las demás páginas.
 const G = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1C42.7 36.700 45 31.100 45 24.500z"/><path fill="#34A853" d="M24 46c5.9 0 10.900-2 14.500-5.400l-7.100-5.500c-2 1.300-4.500 2.100-7.400 2.100-5.700 0-10.500-3.800-12.200-9H4.500v5.700C8.100 41 15.500 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.200a13.200 13.200 0 0 1 0-8.4v-5.700H4.500a22 22 0 0 0 0 19.800z"/><path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300C34.900 4.200 29.900 2 24 2 15.500 2 8.100 7 4.500 14.100l7.300 5.700c1.700-5.200 6.500-9 12.200-9z"/></svg>';
@@ -224,16 +231,24 @@ function pintarCuenta(u) {
 
 onAuthStateChanged(auth, u => {
   pintarCuenta(u);
+  paraRol();
+  rol = null;
+  $("fuera-texto").textContent = "Solo para el personal del local.";
+  paraRol = seguirRol(u, r => abrir(u, r));
+});
+function abrir(u, nuevoRol) {
+  rol = nuevoRol;
   paradas.forEach(f => f());
   paradas = [];
   if (pararHoy) pararHoy();
   pararHoy = null;
   activos = []; cerrados = []; conocidos = new Set(); rechazo = null;
-  const dueno = esDueno(u);
-  $("fuera").hidden = dueno;
-  $("dentro").hidden = $("barra").hidden = !dueno;
-  $("fuera-texto").textContent = u && !dueno ? "Esta cuenta no es la del local." : "Solo para la cuenta del local.";
-  if (!dueno) return;
+  const dentro = EN_COCINA.includes(rol);
+  $("fuera").hidden = dentro;
+  $("dentro").hidden = $("barra").hidden = !dentro;
+  $("b-panel").hidden = !(rol === "admin" || rol === "subadmin");
+  $("fuera-texto").textContent = u && !dentro ? "Esta cuenta no tiene acceso a la cocina." : "Solo para el personal del local.";
+  if (!dentro) return pintar();
   const pedidos = collection(db, "alcor_pedidos");
   paradas = [
     onSnapshot(cartaDoc, d => { cambios = (d.data() || {}).platos || {}; pintar(); }, fallo),
@@ -248,5 +263,6 @@ onAuthStateChanged(auth, u => {
     }, fallo)
   ];
   escucharHoy();
-});
+  pintar();
+}
 pintar();

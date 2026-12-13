@@ -60,6 +60,15 @@
   #buscador button { flex:none; }
 
 
+  #estados { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  #estados button { display:inline-flex; align-items:center; gap:6px; background:#fff; border:2px solid var(--c); color:var(--t); padding:8px 16px; }
+  #estados button[data-modo="normal"] { --c:#2f7d46; --t:#2f6b3a; }
+  #estados button[data-modo="cerrado"] { --c:#6f6f6f; --t:#5f5f5f; }
+  #estados button[aria-pressed="true"] { background:var(--c); color:#fff; }
+  #roles[hidden] { display:none; }
+  #roles { display:flex; flex-wrap:wrap; gap:6px; flex:1 1 100%; }
+  #roles button { font-size:13px; padding:6px 12px; }
+  #roles button[aria-pressed="true"], #roles button.activo { background:var(--tinta); color:#fff; border-color:var(--tinta); }
   .ordenar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
   .ordenar button { font-size:13px; padding:6px 12px; flex:1 1 0; min-width:0; white-space:nowrap; }  /* mismo ancho aunque cambie el activo: no se mueve al pulsar */
   .ordenar button.activo { background:var(--albero); color:var(--tinta); border-color:var(--albero); }
@@ -178,6 +187,13 @@
         <div><b id="n-premios">0</b>platos gratis pendientes</div>
       </div>
       <section class="caja">
+        <h2>Estado del local</h2>
+        <div id="estados" role="group" aria-label="Estado del local">
+          <button type="button" data-modo="normal" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Abierto</button>
+          <button type="button" data-modo="cerrado" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Cerrado</button>
+        </div>
+      </section>
+      <section class="caja">
         <h2>Clientes</h2>
         <form id="buscador" role="search">
           <input id="codigo" maxlength="30" placeholder="Buscar cliente" aria-label="Buscar por código, nombre o correo">
@@ -187,6 +203,11 @@
             <button type="button" class="claro" data-orden="nombre">Alfabético</button>
             <button type="button" class="claro" data-orden="sellos">Por sellos</button>
             <button type="button" class="claro" data-orden="gratis">Por gratis</button>
+          </div>
+          <div id="roles" role="group" aria-label="Asignar rol">
+            <button type="button" class="claro" data-rol="admin" aria-pressed="false">Admin</button>
+            <button type="button" class="claro" data-rol="subadmin" aria-pressed="false">Subadmin</button>
+            <button type="button" class="claro" data-rol="cocina" aria-pressed="false">Cocina</button>
           </div>
         </form>
         <div id="clientes"></div>
@@ -201,6 +222,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=27"></script>
+<script type="module" src="admin.js?v=28"></script>
 </body>
 </html>
