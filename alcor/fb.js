@@ -1,8 +1,8 @@
 // Conexión con Firebase y ayudas comunes de la web y del panel del local.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, deleteUser, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
-export { signOut, deleteUser, onAuthStateChanged, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, writeBatch, runTransaction };
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as salir, deleteUser, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp, writeBatch, runTransaction, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+export { orderBy, limit, deleteUser, onAuthStateChanged, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, writeBatch, runTransaction };
 
 export const SELLOS_POR_PREMIO = 8;                 // sellos en el mismo mes para un plato gratis
 export const NEGOCIO = "wexex.automation@gmail.com"; // cuenta del dueño (igual que en las reglas)
@@ -15,7 +15,24 @@ const app = initializeApp({
 });
 export const auth = getAuth(app), db = getFirestore(app);
 // "select_account": Google pregunta siempre con qué cuenta entrar.
-export const entrar = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return signInWithPopup(auth, p); };
+// Registro de accesos y de movimientos de sellos: se apunta y ya no se puede cambiar. Si falla, no estorba.
+export const registrar = datos => {
+  const u = auth.currentUser;
+  if (!u) return Promise.resolve();
+  return addDoc(collection(db, "alcor_registros"), { ...datos, uid: u.uid, correo: u.email, nombre: (u.displayName || "").split(" ")[0].slice(0, 60), creado: serverTimestamp() }).catch(() => {});
+};
+export const entrar = async () => {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt: "select_account" });
+  const r = await signInWithPopup(auth, p);
+  registrar({ tipo: "entrada" });
+  return r;
+};
+// La salida se apunta antes de salir (sin esperar más de 2 segundos).
+export const signOut = async a => {
+  await Promise.race([registrar({ tipo: "salida" }), new Promise(r => setTimeout(r, 2000))]);
+  return salir(a);
+};
 export const esDueno = u => !!(u && u.email === NEGOCIO && u.emailVerified);
 // Roles de La Alcorería: admin (todo), subadmin (todo en solo lectura) y cocina. El dueño es admin siempre.
 export const rolDoc = uid => doc(db, "alcor_roles", uid);

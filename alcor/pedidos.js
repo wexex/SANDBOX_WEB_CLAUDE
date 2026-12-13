@@ -1,6 +1,6 @@
 // Tarjetas de pedidos, comunes a la cocina (nuevos y en cocina) y al panel (listos y cerrados de hoy).
 // Cada página pinta solo las listas que tiene. Los precios se calculan aquí: el cliente no envía ninguno.
-import { db, cartaDoc, collection, doc, query, where, onSnapshot, runTransaction, serverTimestamp, mensajeError } from "./fb.js?v=3";
+import { auth, db, cartaDoc, collection, doc, query, where, onSnapshot, runTransaction, serverTimestamp, mensajeError } from "./fb.js?v=4";
 
 const $ = id => document.getElementById(id);
 const el = (etiqueta, props = {}, ...hijos) => { const e = Object.assign(document.createElement(etiqueta), props); e.append(...hijos); return e; };
@@ -9,6 +9,8 @@ const hora = d => d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-di
 const fecha = t => t && t.toDate ? t.toDate() : new Date();
 const hoy = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-"); };
 const enMinutos = n => new Date(Date.now() + n * 60000);
+// Quién hace cada paso y a qué hora (las reglas exigen que sea la propia cuenta).
+const firma = paso => ({ [paso + "Por"]: auth.currentUser.email, [paso + "En"]: serverTimestamp() });
 const docsDe = q => q.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id }));
 
 export function tablero({ bloqueado = () => false, ajetreado = () => false, fuera, alPintar = () => {}, alLlegar = () => {}, alAnular = () => {}, alEntregar = () => {} }) {
@@ -62,7 +64,7 @@ function tarjeta(p) {
   if (rechazo && rechazo.id === p.id) {
     const sel = el("select", { ariaLabel: "Motivo", onchange: e => { rechazo.motivo = e.target.value; } },
       ...["Algo se ha agotado", "Hay demasiado trabajo", "El local está cerrado", "No podemos atenderlo"].map(m => el("option", { textContent: m, selected: m === rechazo.motivo })));
-    const si = boton("✓", () => { const motivo = rechazo.motivo; rechazo = null; mover(p, { estado: "cancelado", motivoCancel: motivo }); });
+    const si = boton("✓", () => { const motivo = rechazo.motivo; rechazo = null; mover(p, { estado: "cancelado", motivoCancel: motivo, ...firma("anulado") }); });
     const no = boton("✕", () => { rechazo = null; pintar(); });
     si.title = si.ariaLabel = "Confirmar";
     no.title = no.ariaLabel = "No anular";
@@ -70,12 +72,12 @@ function tarjeta(p) {
   } else if (p.estado === "nuevo") {
     const extra = ajetreado() ? 15 : 0;
     [10, 15, 20, 30].forEach(n => botones.push(boton(n + extra + " min", () =>
-      mover(p, { estado: "preparando", tiempoEst: n + extra, listoAprox: enMinutos(n + extra), totalReal: total, itemsSnap: lineas }), "principal", mal)));
+      mover(p, { estado: "preparando", tiempoEst: n + extra, listoAprox: enMinutos(n + extra), totalReal: total, itemsSnap: lineas, ...firma("aceptado") }), "principal", mal)));
   } else if (p.estado === "preparando") {
-    botones.push(boton("Listo", () => mover(p, { estado: "listo" }), "principal"),
+    botones.push(boton("Listo", () => mover(p, { estado: "listo", ...firma("listo") }), "principal"),
       boton("+5 min", () => mover(p, d => ({ tiempoEst: (d.tiempoEst || 0) + 5, retraso: (d.retraso || 0) + 5, listoAprox: new Date(Math.max(fecha(d.listoAprox).getTime(), Date.now()) + 300000) }))));
   } else if (p.estado === "listo") {
-    botones.push(boton("Entregado y cobrado", () => mover(p, { estado: "entregado" }, true), "principal"));
+    botones.push(boton("Entregado y cobrado", () => mover(p, { estado: "entregado", ...firma("entregado") }, true), "principal"));
   }
   if (["nuevo", "preparando", "listo"].includes(p.estado) && !(rechazo && rechazo.id === p.id))
     botones.push(boton(p.estado === "nuevo" ? "Rechazar" : "Anular", () => { rechazo = { id: p.id, motivo: "Algo se ha agotado" }; pintar(); }));
@@ -101,7 +103,8 @@ function pintar() {
   for (const [n, l] of Object.entries(listas)) {
     if (!$("l-" + n)) continue;
     $("n-" + n).textContent = l.length;
-    if (n === "nuevo") document.querySelector("[data-grupo=nuevo]").classList.toggle("hay", !!l.length);
+    // Con pedidos, el botón del grupo se pinta de su color.
+    document.querySelector(`[data-grupo=${n}]`).classList.toggle("hay", !!l.length);
     $("l-" + n).replaceChildren(...(l.length ? l.map(tarjeta) : [el("p", { className: "vacio", textContent: "Nada por ahora." })]));
   }
   alPintar(listas);

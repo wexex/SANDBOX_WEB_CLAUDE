@@ -1,6 +1,6 @@
 // Panel del dueño. Lo que protege los datos son las reglas de Firestore, no esta página.
-import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js?v=3";
-import { tablero } from "./pedidos.js?v=1";
+import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp, query, orderBy, limit, registrar, NEGOCIO } from "./fb.js?v=4";
+import { tablero } from "./pedidos.js?v=2";
 
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
@@ -129,7 +129,7 @@ function pintarClientes() {
       b.type = "button";
       b.onclick = async () => {
         b.disabled = true;
-        try { await addDoc(sub(c.uid, coleccion), { creado: serverTimestamp() }); await cargarClientes(); }
+        try { await addDoc(sub(c.uid, coleccion), { creado: serverTimestamp() }); apuntar("canje", c); await cargarClientes(); }
         catch (e) { fallo(e); b.disabled = false; }
       };
       return b;
@@ -141,12 +141,12 @@ function pintarClientes() {
       try { await accion(); await cargarClientes(); }
       catch (e) { fallo(e); marcar.disabled = desmarcar.disabled = false; }
     };
-    marcar.onclick = () => sellar(() => addDoc(sub(c.uid, "sellos"), { creado: serverTimestamp() }));
+    marcar.onclick = () => sellar(async () => { await addDoc(sub(c.uid, "sellos"), { creado: serverTimestamp() }); apuntar("sello", c); });
     desmarcar.onclick = () => sellar(async () => {
       // Quita el último sello puesto este mes.
       const hora = d => d.data().creado ? d.data().creado.toMillis() : Infinity;
       const ultimo = (await getDocs(delMes(c.uid, "sellos"))).docs.sort((a, b) => hora(b) - hora(a))[0];
-      if (ultimo) await deleteDoc(ultimo.ref);
+      if (ultimo) { await deleteDoc(ultimo.ref); apuntar("quita-sello", c); }
     });
     desmarcar.disabled = !c.sellos;
     const grupo = nodo("div", "", "grupo");
@@ -155,8 +155,8 @@ function pintarClientes() {
     if (c.libres) grupo.append(boton("Canjear", "canjes", "claro"));  // detrás de «Desmarcar», en la misma línea de sellos
     const acciones = nodo("div", "", "acciones"), gestion = nodo("div", "", "gestion");
     gestion.append(
-      conConfirmacion("reiniciar", `Reiniciar sellos y canjes de ${c.nombre} (${c.codigo})`, () => vaciar(c.uid)),
-      conConfirmacion("eliminar", `Eliminar a ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); await deleteDoc(doc(db, "alcor_tarjetas", c.uid)); if (roles[c.uid]) await deleteDoc(rolDoc(c.uid)); })
+      conConfirmacion("reiniciar", `Reiniciar sellos y canjes de ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); apuntar("reinicio", c); }),
+      conConfirmacion("eliminar", `Eliminar a ${c.nombre} (${c.codigo})`, async () => { await vaciar(c.uid); await deleteDoc(doc(db, "alcor_tarjetas", c.uid)); if (roles[c.uid]) await deleteDoc(rolDoc(c.uid)); apuntar("elimina", c); })
     );
     acciones.append(grupo, gestion);
     fila.append(acciones);
@@ -382,6 +382,65 @@ document.querySelectorAll("#roles button").forEach(b => b.onclick = () => {
 });
 // Interruptor de abrir y cerrar el local.
 $("b-abierto").onclick = () => setDoc(cocinaDoc, { modo: modo === "cerrado" ? "normal" : "cerrado", actualizado: serverTimestamp() }).catch(fallo);
+// Registros: accesos de trabajadores y clientes, y la historia de cada pedido.
+const apuntar = (tipo, c) => registrar({ tipo, cliente: String(c.nombre || "").slice(0, 60), codigo: String(c.codigo || "").slice(0, 10) });
+let registro = "pedidos";
+const cuando = t => t && t.toDate ? t.toDate().toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+const MOVIMIENTOS = { sello: "puso un sello a", "quita-sello": "quitó un sello a", canje: "canjeó un plato gratis de", reinicio: "reinició los sellos de", elimina: "eliminó a" };
+const esTrabajador = r => r.correo === NEGOCIO || !!roles[r.uid];
+const ultimos = (coleccion, n) => getDocs(query(collection(db, coleccion), orderBy("creado", "desc"), limit(n))).then(q => q.docs.map(d => ({ id: d.id, ...d.data() })));
+function entradaReg(titulo, detalle, pasos) {
+  const caja = nodo("div", "", "reg");
+  caja.append(nodo("b", titulo), nodo("small", detalle));
+  if (pasos) {
+    const lista = nodo("ul", "", "pasos");
+    lista.append(...pasos.map(p => nodo("li", p)));
+    caja.append(lista);
+  }
+  return caja;
+}
+function historia(p) {
+  const nombres = id => (OFERTAS[id] || PLATOS[id] || [])[1] || id;
+  const lineas = Array.isArray(p.itemsSnap) ? p.itemsSnap : (p.items || []).map(l => ({ ...l, nombre: nombres(l.id) }));
+  const platos = lineas.filter(Boolean).map(l => `${l.cant} × ${l.nombre}` + (l.sin && l.sin.length ? ` (sin ${l.sin.join(", ")})` : "")).join(", ");
+  const paso = (texto, hora, quien) => texto + (hora ? " · " + cuando(hora) : "") + (quien ? " · " + quien : "");
+  const pasos = [paso("Pedido", p.creado, p.clienteNombre)];
+  if (p.aceptadoPor) pasos.push(paso("En cocina", p.aceptadoEn, p.aceptadoPor));
+  if (p.listoPor) pasos.push(paso("Listo", p.listoEn, p.listoPor));
+  if (p.estado === "entregado") pasos.push(paso(`Entregado y cobrado (${p.pago}${typeof p.totalReal === "number" ? ", " + p.totalReal.toFixed(2).replace(".", ",") + " €" : ""}) · sumó 1 sello`, p.entregadoEn, p.entregadoPor));
+  if (p.estado === "cancelado") pasos.push(paso("Anulado" + (p.motivoCancel ? ": " + p.motivoCancel : " por el cliente"), p.anuladoEn, p.anuladoPor));
+  const estado = { nuevo: "Nuevo", preparando: "En cocina", listo: "Listo", entregado: "Entregado", cancelado: "Anulado" }[p.estado] || p.estado;
+  return entradaReg(`${p.codigo} · ${p.clienteNombre} · ${estado}`, platos + (p.nota ? " · Nota: " + p.nota : ""), pasos);
+}
+async function cargarRegistros() {
+  const donde = registro, caja = $("l-registros");
+  if (!$("registros").open) return;
+  caja.replaceChildren(nodo("p", "Cargando…"));
+  try {
+    const apuntes = await ultimos("alcor_registros", 150);
+    let filas;
+    if (donde === "pedidos") {
+      const pedidos = await ultimos("alcor_pedidos", 50);
+      filas = [...pedidos.map(p => ({ t: p.creado, nodo: historia(p) })),
+        ...apuntes.filter(r => MOVIMIENTOS[r.tipo]).map(r => ({ t: r.creado, nodo: entradaReg(`Sellos · ${r.correo} ${MOVIMIENTOS[r.tipo]} ${r.cliente} (${r.codigo})`, cuando(r.creado)) }))]
+        .sort((a, b) => (b.t ? b.t.toMillis() : 0) - (a.t ? a.t.toMillis() : 0)).map(x => x.nodo);
+    } else {
+      filas = apuntes.filter(r => (r.tipo === "entrada" || r.tipo === "salida") && esTrabajador(r) === (donde === "trabajadores"))
+        .map(r => entradaReg(`${r.nombre || r.correo} · ${r.tipo === "entrada" ? "Inició sesión" : "Cerró sesión"}`,
+          cuando(r.creado) + " · " + r.correo + (donde === "trabajadores" ? " · " + (r.correo === NEGOCIO ? "admin" : roles[r.uid]) : "")));
+    }
+    if (donde !== registro) return;
+    caja.replaceChildren(...(filas.length ? filas : [nodo("p", "Todavía no hay nada apuntado.")]));
+  } catch (e) {
+    caja.replaceChildren(nodo("p", mensajeError(e)));
+  }
+}
+$("registros").ontoggle = cargarRegistros;
+document.querySelectorAll("[data-reg]").forEach(b => b.onclick = () => {
+  registro = b.dataset.reg;
+  document.querySelectorAll("[data-reg]").forEach(x => { x.setAttribute("aria-pressed", x === b); x.classList.toggle("activo", x === b); });
+  cargarRegistros();
+});
 // Se busca al pulsar «Buscar» o Enter; al vaciar la caja vuelven todos.
 const buscar = () => { busqueda = $("codigo").value.trim().toLowerCase(); reordenar = true; pintarClientes(); };
 $("buscador").onsubmit = e => { e.preventDefault(); buscar(); };

@@ -68,6 +68,15 @@
   #b-abierto.pausado { border-color:#ff8a80; background:#b71c1c; }
   button.grupo { display:block; width:100%; text-align:left; font-size:17px; margin-bottom:10px; border:2px solid var(--tinta); background:#fff; color:var(--tinta); padding:8px 14px; min-height:42px; }
   button.grupo[aria-pressed="true"] { background:var(--tinta); color:#fff; }
+  button.grupo[data-grupo="listo"].hay { background:#2f7d46; border-color:#2f7d46; color:#fff; }
+  .reg-filtros { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .reg-filtros button { font-size:13px; padding:6px 12px; flex:1 1 0; min-width:0; white-space:nowrap; }
+  .reg-filtros button[aria-pressed="true"], .reg-filtros button.activo { background:var(--albero); color:var(--tinta); border-color:var(--albero); }
+  .reg { padding:10px 0; border-bottom:1px solid #f0e4cf; font-size:14px; overflow-wrap:anywhere; }
+  .reg:last-child { border-bottom:0; }
+  .reg b { color:var(--tinta); }
+  .reg small { display:block; color:var(--suave); font-size:12.5px; margin-top:2px; }
+  .reg .pasos { margin:6px 0 0; padding-left:18px; font-size:13px; color:var(--tinta); }
   .lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
   .pedido { background:#fff; border-radius:16px; border:3px solid #e8d8bd; padding:14px; }
   .pedido.listo { border-color:#2f6b3a; }
@@ -253,10 +262,19 @@
         <div id="carta"></div>
         <div class="pie-carta"><button type="button" id="guardar">Guardar carta</button><p id="guardado" role="status"></p></div>
       </details>
+      <details class="caja" id="registros">
+        <summary><h2>Registros</h2></summary>
+        <div class="reg-filtros" role="group" aria-label="Tipo de registro">
+          <button type="button" class="claro" data-reg="trabajadores" aria-pressed="false">Trabajadores</button>
+          <button type="button" class="claro" data-reg="clientes" aria-pressed="false">Clientes</button>
+          <button type="button" class="claro activo" data-reg="pedidos" aria-pressed="true">Pedidos</button>
+        </div>
+        <div id="l-registros"></div>
+      </details>
     </main>
   </div>
 </main>
 <script src="platos.js?v=4"></script>
-<script type="module" src="admin.js?v=31"></script>
+<script type="module" src="admin.js?v=32"></script>
 </body>
 </html>
