@@ -1,6 +1,6 @@
 // Comandas para recoger: carrito y envío del pedido. Solo se carga con ?comandas en la dirección.
 // Al local viajan únicamente [{id, cant}]: nunca precios. El total que se ve aquí es orientativo.
-import { auth, db, entrar, cocinaDoc, activoDoc, collection, doc, writeBatch, onSnapshot, serverTimestamp, onAuthStateChanged } from "./fb.js";
+import { auth, db, entrar, cocinaDoc, activoDoc, collection, doc, setDoc, writeBatch, onSnapshot, serverTimestamp, onAuthStateChanged } from "./fb.js";
 
 const MAX_CANT = 20, MAX_LINEAS = 20, CLAVE = "alcor_carrito";
 const eur = n => n.toFixed(2).replace(".", ",") + " €";
@@ -83,7 +83,78 @@ document.head.append(el("style", { textContent: `
   .pie-pedido .boton { flex:1; }
   .pie-pedido .boton:disabled { opacity:.45; cursor:default; transform:none; }
   .cerrar-pedido { border:2px solid var(--tinta); border-radius:99px; background:none; font-weight:800; padding:10px 18px; }
+  #seguimiento { padding-top:18px; scroll-margin-top:80px; }
+  #seguimiento .caja { border:3px solid var(--albero); text-align:center; }
+  #seguimiento.listo .caja { border-color:var(--oliva); }
+  #seguimiento h2 { font-size:24px; margin-bottom:4px; }
+  #seguimiento .codigo { display:block; font-size:40px; }
+  #seguimiento p { margin:6px 0; }
+  #seguimiento .botones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
 ` }));
+
+// Seguimiento: alcor_activo apunta al último pedido de la cuenta y se escucha ese documento.
+const HORAS12 = 12 * 3600 * 1000, VISTO = "alcor_visto";
+const ABIERTOS = ["nuevo", "preparando", "listo"];
+const TITULOS = { nuevo: "Pedido enviado", preparando: "En cocina", listo: "Listo: pasa por barra", entregado: "Pedido entregado", cancelado: "Pedido anulado" };
+let pedido = null, confirmando = false, falloAnular = "", pararActivo = null, pararPedido = null;
+const milis = t => t && t.toMillis ? t.toMillis() : Date.now();
+const reciente = () => !!pedido && Date.now() - milis(pedido.creado) < HORAS12;
+const enMarcha = () => reciente() && ABIERTOS.includes(pedido.estado);
+const visto = () => { try { return localStorage.getItem(VISTO); } catch (e) { return null; } };
+
+const seguimiento = el("section", { id: "seguimiento", hidden: true });
+document.querySelector("header").after(seguimiento);
+
+function pintarSeguimiento() {
+  const p = pedido;
+  seguimiento.hidden = !p || !TITULOS[p.estado] || !reciente() || (!ABIERTOS.includes(p.estado) && visto() === p.id);
+  if (seguimiento.hidden) return;
+  seguimiento.className = p.estado;
+  const hora = p.listoAprox && p.listoAprox.toDate ? p.listoAprox.toDate().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
+  const texto = { nuevo: "Esperando a que el local lo acepte.", preparando: hora ? "Estará listo hacia las " + hora + "." : "Lo están preparando.",
+    listo: "Di tu código al recogerlo.", entregado: "Que aproveche.", cancelado: p.motivo || "" }[p.estado];
+  const resumen = (p.items || []).map(i => i.cant + " × " + (dato(i.id) ? dato(i.id).nombre : i.id)).join(", ");
+  const boton = (texto, clase, onclick) => el("button", { type: "button", className: clase, textContent: texto, onclick });
+  const botones = !ABIERTOS.includes(p.estado)
+    ? [boton("Cerrar", "cerrar-pedido", () => { try { localStorage.setItem(VISTO, p.id); } catch (e) {} seguimiento.hidden = true; })]
+    : p.estado !== "nuevo" ? []
+    : confirmando ? [el("b", { textContent: "¿Anular el pedido?" }), boton("✓ Sí", "cerrar-pedido", anular), boton("✕ No", "cerrar-pedido", () => { confirmando = false; pintar(); })]
+    : [boton("Anular pedido", "cerrar-pedido", () => { confirmando = true; falloAnular = ""; pintar(); })];
+  seguimiento.replaceChildren(el("div", { className: "caja", role: "status" },
+    el("h2", { textContent: TITULOS[p.estado] }),
+    el("b", { className: "codigo", textContent: p.codigo }),
+    el("p", { textContent: texto }),
+    el("p", { className: "nota", textContent: resumen + (typeof p.totalReal === "number" ? " · Total " + eur(p.totalReal) : "") }),
+    el("p", { className: "nota", textContent: ABIERTOS.includes(p.estado) ? "Puedes cerrar esta página y volver para ver cómo va." : "" }),
+    el("p", { className: "nota", textContent: falloAnular }),
+    el("div", { className: "botones" }, ...botones)));
+}
+
+async function anular() {
+  const id = pedido.id;
+  confirmando = false;
+  try { await setDoc(doc(db, "alcor_pedidos", id), { estado: "cancelado" }, { merge: true }); }
+  catch (e) { falloAnular = "No se ha podido anular: puede que ya esté en cocina."; }
+  pintar();
+}
+
+function seguir(u) {
+  if (pararActivo) pararActivo();
+  if (pararPedido) pararPedido();
+  pararActivo = pararPedido = pedido = null;
+  confirmando = false; falloAnular = "";
+  if (!u) return;
+  pararActivo = onSnapshot(activoDoc(u.uid), a => {
+    const id = (a.data() || {}).pedido;
+    if (pararPedido) pararPedido();
+    pararPedido = null;
+    if (!id) { pedido = null; return pintar(); }
+    pararPedido = onSnapshot(doc(db, "alcor_pedidos", id), d => {
+      pedido = d.data() ? { ...d.data(), id } : null;
+      pintar();
+    }, () => { pedido = null; pintar(); });
+  }, () => {});
+}
 
 const barra = el("button", { type: "button", id: "barra-pedido", hidden: true });
 const dialogo = el("dialog", { id: "pedido" });
@@ -106,15 +177,18 @@ let enviado = "";  // código del último pedido enviado, mientras se enseña la
 function pintar() {
   tarjetas();
   const n = unidades();
-  barra.hidden = !n;
-  document.body.classList.toggle("con-pedido", !!n);
-  barra.textContent = `Ver pedido (${n}) · ${eur(total())}`;
+  const marcha = enMarcha();
+  barra.hidden = !n && !marcha;
+  document.body.classList.toggle("con-pedido", !barra.hidden);
+  barra.textContent = n ? `Ver pedido (${n}) · ${eur(total())}` : marcha ? `${pedido.codigo} · ${TITULOS[pedido.estado]}` : "";
+  pintarSeguimiento();
   $("p-cuerpo").hidden = !!enviado || !n;
   $("p-enviar").hidden = !!enviado || !n;
   $("p-total").textContent = eur(total());
   const agotado = lineas().some(([id]) => dato(id).agotado);
   $("p-aviso").textContent = enviado ? `Pedido enviado. Tu código es ${enviado}: dilo al recoger.`
     : !n ? "Tu pedido está vacío."
+    : marcha ? `Ya tienes un pedido en marcha (${pedido.codigo}). Recógelo o anúlalo antes de enviar otro.`
     : modo === "pausado" ? "Ahora mismo no se admiten pedidos. Prueba en un rato."
     : agotado ? "Hay algo agotado hoy: quítalo para poder enviar."
     : modo === "ajetreado" ? "Cocina muy ocupada: puede tardar unos 15 minutos más." : "";
@@ -125,7 +199,7 @@ function pintar() {
       el("small", { textContent: (d.agotado ? "Agotado hoy. " : "") + (d.alergenos.length ? "Contiene: " + d.alergenos.join(", ") : "Sin alérgenos declarados") }),
       el("span", { className: "cant" }, ...selector(id)));
   }));
-  $("p-enviar").disabled = enviando || agotado || modo === "pausado";
+  $("p-enviar").disabled = enviando || agotado || marcha || modo === "pausado";
   $("p-enviar").textContent = enviando ? "Enviando…" : usuario ? "Enviar pedido" : "Entrar con Google y enviar";
 }
 
@@ -169,13 +243,13 @@ async function enviar() {
   pintar();
 }
 
-barra.onclick = () => { enviado = ""; $("p-error").textContent = ""; pintar(); dialogo.showModal(); };
+barra.onclick = () => { if (!unidades()) return seguimiento.scrollIntoView(); enviado = ""; $("p-error").textContent = ""; pintar(); dialogo.showModal(); };
 $("p-cerrar").onclick = () => dialogo.close();
 dialogo.addEventListener("close", () => { enviado = ""; });
 $("p-enviar").onclick = enviar;
 
 onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; pintar(); }, () => {});
-onAuthStateChanged(auth, u => { usuario = u; pintar(); });
+onAuthStateChanged(auth, u => { usuario = u; seguir(u); pintar(); });
 const vigia = new MutationObserver(pintar);
 ["ofertas-lista", "carta-lista"].forEach(id => vigia.observe($(id), { childList: true }));
 pintar();
