@@ -135,6 +135,14 @@
   @media (max-width:600px) { .foto-col { width:100%; } }
   @media (max-width:760px) { .donde { display:none; } main { padding-top:8px; } }
   @media (max-width:600px) { .venta { width:100%; } .fila .venta .cifra { align-self:stretch; justify-content:space-between; } .fila .venta .agotado { align-self:stretch; flex-direction:row-reverse; justify-content:space-between; } .agotado input { width:22px; height:22px; margin:0; accent-color:var(--almagra); } .fila .cifra small { flex:none; } }
+  /* Móvil, compacto: búsqueda en una fila, orden en otra y los botones de cada cliente en una sola */
+  @media (max-width:600px) {
+    #codigo { flex:1 1 0; width:0; }
+    #buscador .ordenar { flex:1 1 100%; flex-wrap:nowrap; }
+    .acciones, .acciones .grupo, .gestion { gap:6px; }
+    .gestion button.icono.oculto { display:none; }  /* el hueco del ✓ solo se ocupa al pedir confirmación */
+    .ordenar button { padding:6px 4px; }
+  }
 </style>
 </head>
 <body>
@@ -191,6 +199,6 @@
   </div>
 </main>
 <script src="platos.js?v=2"></script>
-<script type="module" src="admin.js?v=25"></script>
+<script type="module" src="admin.js?v=26"></script>
 </body>
 </html>
