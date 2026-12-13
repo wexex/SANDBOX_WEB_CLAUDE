@@ -91,6 +91,8 @@ document.head.append(el("style", { textContent: `
   #seguimiento { padding:18px 20px; scroll-margin-top:80px; }
   #seguimiento .caja { border:3px solid var(--albero); text-align:center; }
   #seguimiento.listo .caja { border-color:var(--oliva); }
+  #seguimiento.cancelado .caja { border-color:var(--almagra); }
+  #seguimiento .motivo-anulado { background:#fde8e6; border:3px solid var(--almagra); border-radius:14px; padding:12px; font-size:18px; font-weight:800; }
   #seguimiento h2 { font-size:24px; margin-bottom:4px; }
   #seguimiento .codigo { display:block; font-size:40px; }
   #cuenta-atras { font:900 34px ui-monospace,monospace; color:var(--almagra); }
@@ -152,7 +154,7 @@ function pintarSeguimiento() {
     el("h2", { textContent: TITULOS[p.estado] }),
     el("b", { className: "codigo", textContent: p.codigo }),
     ...(quedan() === null ? [] : [el("p", { id: "cuenta-atras", ariaLive: "off" })]),
-    el("p", { textContent: texto }),
+    el("p", { textContent: texto, className: p.estado === "cancelado" && texto ? "motivo-anulado" : "" }),
     el("p", { className: "nota", textContent: resumen + (typeof p.totalReal === "number" ? " · Total " + eur(p.totalReal) : "") }),
     el("p", { className: "nota", textContent: ABIERTOS.includes(p.estado) ? "Puedes cerrar esta página y volver para ver cómo va." : "" }),
     el("p", { className: "nota", textContent: falloAnular }),
