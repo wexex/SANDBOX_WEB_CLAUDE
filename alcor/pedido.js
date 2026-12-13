@@ -92,6 +92,8 @@ document.head.append(el("style", { textContent: `
   #cuenta-atras.tarde { font:800 18px system-ui,sans-serif; }
   #seguimiento p { margin:6px 0; }
   #seguimiento .botones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+  #seguimiento .botones b { flex:1 1 100%; }
+  #seguimiento .botones button { min-width:110px; }
 ` }));
 
 // Seguimiento: alcor_activo apunta al último pedido de la cuenta y se escucha ese documento.
