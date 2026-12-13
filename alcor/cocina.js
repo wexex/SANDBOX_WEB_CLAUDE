@@ -142,7 +142,8 @@ async function despierta() {
 function pintarAvisos() {
   const b = $("b-avisos");
   b.classList.toggle("principal", avisos);
-  b.querySelector("span").textContent = !avisos ? "Avisos apagados" : sonando() ? "Avisos activados" : "Toca para oír los avisos";
+  b.querySelector("span").textContent = avisos ? "Avisos activados" : "Avisos apagados";
+  $("aviso-sonido").hidden = !avisos || sonando();
   $("volumen").hidden = !avisos;
 }
 async function encender() {
