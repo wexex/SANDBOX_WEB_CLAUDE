@@ -22,6 +22,7 @@ function pintarEstado() {
   sw.querySelector("span").textContent = texto;
   sw.title = sw.ariaLabel = "Local " + texto.toLowerCase() + (modo === "cerrado" ? ": pulsa para abrir" : ": pulsa para cerrar");
 }
+const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
