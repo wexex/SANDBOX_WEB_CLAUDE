@@ -249,7 +249,7 @@
 
 <div class="visor" id="visor" hidden role="dialog" aria-label="Foto ampliada"><figure><img alt=""><figcaption></figcaption></figure></div>
 
-<script src="platos.js?v=2"></script>
+<script src="platos.js?v=3"></script>
 <script>
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const $ = id => document.getElementById(id);
@@ -266,7 +266,7 @@ function ofertas(cambios) {
     const c = cambios[id] || {}, p = typeof c.precio === 'number' ? c.precio : base;
     const previo = typeof c.antes === 'number' ? c.antes : antes;
     const foto = c.foto ? fotoDe(c, plato) : c.sinOriginal ? SIN_FOTO : `img/${plato}.jpg`;
-    return `<article class="oferta${c.agotado ? ' agotado' : ''}"><img src="${foto}" alt="" loading="lazy"><div><h3>${esc(c.nombre || t)}</h3><p>${esc(c.descripcion || d)}</p><div class="precio">${previo > p ? `<s>${eur(previo)}</s>` : ''}${eur(p)}${c.agotado ? ' <b>Agotado hoy</b>' : ''}</div></div></article>`;
+    return `<article data-id="${id}" class="oferta${c.agotado ? ' agotado' : ''}"><img src="${foto}" alt="" loading="lazy"><div><h3>${esc(c.nombre || t)}</h3><p>${esc(c.descripcion || d)}</p><div class="precio">${previo > p ? `<s>${eur(previo)}</s>` : ''}${eur(p)}${c.agotado ? ' <b>Agotado hoy</b>' : ''}</div></div></article>`;
   }).join('');
 }
 ofertas({});
@@ -286,7 +286,7 @@ function carta() {
   const lista = Object.entries(PLATOS).filter(([, [c, n, d, , al]]) =>
     (categoria === 'Todo' || c === categoria) && sinTildes(n + ' ' + d).includes(q) && !al.some(a => fuera.includes(a)));
   $('carta-lista').innerHTML = lista.map(([id, [, n, d, p, al]]) =>
-    `<article class="plato${PLATOS[id].agotado ? ' agotado' : ''}"><button type="button" class="foto" data-ver="${id}" aria-label="Ver ${esc(n)}"><img src="${PLATOS[id].foto || `img/${id}.jpg`}" alt="${esc(n)}" loading="lazy"></button><div><h3>${esc(n)}</h3><p>${esc(d)}</p><small>${al.length ? 'Contiene: ' + al.join(', ') : 'Sin alérgenos declarados'}</small><footer><span class="precio">${PLATOS[id].antes > p ? `<s>${eur(PLATOS[id].antes)}</s>` : ''}${eur(p)}</span>${PLATOS[id].agotado ? '<b>Agotado hoy</b>' : ''}</footer></div></article>`).join('')
+    `<article data-id="${id}" class="plato${PLATOS[id].agotado ? ' agotado' : ''}"><button type="button" class="foto" data-ver="${id}" aria-label="Ver ${esc(n)}"><img src="${PLATOS[id].foto || `img/${id}.jpg`}" alt="${esc(n)}" loading="lazy"></button><div><h3>${esc(n)}</h3><p>${esc(d)}</p><small>${al.length ? 'Contiene: ' + al.join(', ') : 'Sin alérgenos declarados'}</small><footer><span class="precio">${PLATOS[id].antes > p ? `<s>${eur(PLATOS[id].antes)}</s>` : ''}${eur(p)}</span>${PLATOS[id].agotado ? '<b>Agotado hoy</b>' : ''}</footer></div></article>`).join('')
     || '<p class="vacio">No hay platos con esos filtros.</p>';
 }
 $('buscar').oninput = carta;
@@ -319,10 +319,13 @@ window.aplicarCarta = cambios => {
     p.antes = typeof c.antes === 'number' ? c.antes : 0;
     p.agotado = !!c.agotado;
   }
+  window.CAMBIOS = cambios;
   ofertas(cambios);
   carta();
 };
 carta();
+// Comandas en pruebas: el carrito solo aparece con ?comandas en la dirección.
+if (new URLSearchParams(location.search).has('comandas')) import('./pedido.js?v=1');
 </script>
 <script type="module" src="cuenta.js?v=13"></script>
 </body>

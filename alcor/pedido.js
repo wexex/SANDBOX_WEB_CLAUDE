@@ -1,0 +1,176 @@
+// Comandas para recoger: carrito y envío del pedido. Solo se carga con ?comandas en la dirección.
+// Al local viajan únicamente [{id, cant}]: nunca precios. El total que se ve aquí es orientativo.
+import { auth, db, entrar, cocinaDoc, activoDoc, collection, doc, writeBatch, onSnapshot, serverTimestamp, onAuthStateChanged } from "./fb.js";
+
+const MAX_CANT = 20, MAX_LINEAS = 20, CLAVE = "alcor_carrito";
+const eur = n => n.toFixed(2).replace(".", ",") + " €";
+const $ = id => document.getElementById(id);
+const el = (etiqueta, props = {}, ...hijos) => { const e = Object.assign(document.createElement(etiqueta), props); e.append(...hijos); return e; };
+
+// Datos al día de un plato o una oferta (con lo que haya cambiado el local), o null si ya no existe.
+function dato(id) {
+  if (Object.prototype.hasOwnProperty.call(PLATOS, id)) {
+    const p = PLATOS[id];
+    return { nombre: p[1], precio: p[3], agotado: !!p.agotado, alergenos: p[4] };
+  }
+  if (!Object.prototype.hasOwnProperty.call(OFERTAS, id)) return null;
+  const [, titulo, , base, , platos] = OFERTAS[id], c = (window.CAMBIOS || {})[id] || {};
+  return { nombre: c.nombre || titulo, precio: typeof c.precio === "number" ? c.precio : base,
+    agotado: !!c.agotado || platos.some(x => PLATOS[x].agotado),
+    alergenos: [...new Set(platos.flatMap(x => PLATOS[x][4]))] };
+}
+
+let carrito = {};
+try {
+  for (const [id, n] of Object.entries(JSON.parse(localStorage.getItem(CLAVE)) || {}))
+    if (dato(id) && Number.isInteger(n) && n > 0) carrito[id] = Math.min(n, MAX_CANT);
+} catch (e) { carrito = {}; }
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(carrito)); } catch (e) {} };
+
+let modo = "normal", usuario = null, enviando = false;
+const lineas = () => Object.entries(carrito).filter(([id]) => dato(id));
+const unidades = () => lineas().reduce((s, [, n]) => s + n, 0);
+const total = () => lineas().reduce((s, [id, n]) => s + dato(id).precio * n, 0);
+
+function cambiar(id, paso) {
+  const n = Math.max(0, Math.min((carrito[id] || 0) + paso, MAX_CANT));
+  if (n && !carrito[id] && lineas().length >= MAX_LINEAS) return;
+  if (n) carrito[id] = n; else delete carrito[id];
+  guardar();
+  pintar();
+}
+
+function selector(id) {
+  const n = carrito[id] || 0, d = dato(id);
+  const boton = (texto, etiqueta, paso, apagado) => el("button", { type: "button", textContent: texto, ariaLabel: etiqueta + " " + d.nombre, disabled: !!apagado, onclick: () => cambiar(id, paso) });
+  if (!n) return d.agotado ? [] : [boton("Añadir", "Añadir", 1)];
+  return [boton("−", "Quitar uno de", -1), el("b", { textContent: n }), boton("+", "Añadir uno de", 1, d.agotado || n >= MAX_CANT)];
+}
+
+// Pone o actualiza el selector de cada tarjeta sin volver a pintar las listas.
+function tarjetas() {
+  document.querySelectorAll("article[data-id]").forEach(a => {
+    let s = a.querySelector(".cant");
+    if (!s) {
+      s = el("span", { className: "cant" });
+      (a.querySelector("footer") || a.querySelector(".precio").parentNode).append(s);
+    }
+    s.replaceChildren(...selector(a.dataset.id));
+  });
+}
+
+document.head.append(el("style", { textContent: `
+  .cant { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+  .cant button { border:0; border-radius:99px; background:var(--almagra); color:#fff; font-weight:800; min-width:34px; height:34px; padding:0 12px; }
+  .cant button:disabled { opacity:.35; cursor:default; }
+  .cant b { min-width:1.4em; text-align:center; }
+  .plato footer { gap:8px; flex-wrap:wrap; }
+  .oferta .cant { margin-top:6px; }
+  @media (max-width:600px) { .oferta .cant { gap:3px; } .oferta .cant button { min-width:28px; height:30px; padding:0 8px; font-size:13px; } }
+  #barra-pedido { position:fixed; left:14px; right:14px; bottom:12px; z-index:16; max-width:520px; margin:auto; border:0; border-radius:99px; background:var(--almagra); color:#fff; font-weight:900; padding:15px 20px; box-shadow:0 6px 20px rgba(52,23,15,.4); }
+  body.con-pedido .flotantes { bottom:80px; }
+  body.con-pedido .pie { padding-bottom:96px; }
+  #pedido { width:min(480px,calc(100% - 20px)); max-height:calc(100% - 20px); border:0; border-radius:20px; padding:18px; background:var(--cal); color:var(--tinta); }
+  #pedido::backdrop { background:rgba(20,8,4,.7); }
+  #pedido h2 { font-size:26px; margin-bottom:8px; }
+  .linea { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:9px 0; border-bottom:1px solid #e8d8bd; }
+  .linea small { grid-column:1; color:var(--suave); font-size:12px; }
+  .linea .cant { grid-column:2; grid-row:1 / span 2; }
+  #pedido textarea { width:100%; box-sizing:border-box; font:inherit; border:2px solid #e8d8bd; border-radius:12px; padding:8px 12px; background:#fff; resize:vertical; }
+  #pedido fieldset { border:0; padding:0; margin:10px 0; display:flex; gap:16px; flex-wrap:wrap; }
+  #pedido legend { font-weight:800; padding:0; }
+  .pie-pedido { display:flex; gap:10px; margin-top:12px; }
+  .pie-pedido .boton { flex:1; }
+  .pie-pedido .boton:disabled { opacity:.45; cursor:default; transform:none; }
+  .cerrar-pedido { border:2px solid var(--tinta); border-radius:99px; background:none; font-weight:800; padding:10px 18px; }
+` }));
+
+const barra = el("button", { type: "button", id: "barra-pedido", hidden: true });
+const dialogo = el("dialog", { id: "pedido" });
+dialogo.innerHTML = `<h2>Tu pedido para recoger</h2>
+  <p class="nota" id="p-aviso" role="status"></p>
+  <div id="p-cuerpo">
+    <div id="p-lineas"></div>
+    <p><b>Total estimado: <span id="p-total"></span></b><br><span class="nota">El precio final lo confirma el local. Se paga al recoger.</span></p>
+    <label for="p-nota"><b>Nota para cocina</b></label>
+    <textarea id="p-nota" maxlength="160" rows="2" placeholder="Por ejemplo: sin huevo en el salmorejo"></textarea>
+    <p class="nota">Si tienes una alergia o intolerancia, confírmala también en barra.</p>
+    <fieldset><legend>Cómo pagarás</legend><label><input type="radio" name="p-pago" value="efectivo" checked> Efectivo</label><label><input type="radio" name="p-pago" value="tarjeta"> Tarjeta</label></fieldset>
+    <p class="nota">Al enviar guardamos tu nombre de pila, el pedido y la nota; los ve el local.</p>
+  </div>
+  <p class="nota" id="p-error" role="alert"></p>
+  <div class="pie-pedido"><button type="button" class="cerrar-pedido" id="p-cerrar">Cerrar</button><button type="button" class="boton" id="p-enviar"></button></div>`;
+document.body.append(barra, dialogo);
+
+let enviado = "";  // código del último pedido enviado, mientras se enseña la confirmación
+function pintar() {
+  tarjetas();
+  const n = unidades();
+  barra.hidden = !n;
+  document.body.classList.toggle("con-pedido", !!n);
+  barra.textContent = `Ver pedido (${n}) · ${eur(total())}`;
+  $("p-cuerpo").hidden = !!enviado || !n;
+  $("p-enviar").hidden = !!enviado || !n;
+  $("p-total").textContent = eur(total());
+  const agotado = lineas().some(([id]) => dato(id).agotado);
+  $("p-aviso").textContent = enviado ? `Pedido enviado. Tu código es ${enviado}: dilo al recoger.`
+    : !n ? "Tu pedido está vacío."
+    : modo === "pausado" ? "Ahora mismo no se admiten pedidos. Prueba en un rato."
+    : agotado ? "Hay algo agotado hoy: quítalo para poder enviar."
+    : modo === "ajetreado" ? "Cocina muy ocupada: puede tardar unos 15 minutos más." : "";
+  $("p-lineas").replaceChildren(...lineas().map(([id, c]) => {
+    const d = dato(id);
+    return el("div", { className: "linea" },
+      el("b", { textContent: d.nombre + " · " + eur(d.precio * c) }),
+      el("small", { textContent: (d.agotado ? "Agotado hoy. " : "") + (d.alergenos.length ? "Contiene: " + d.alergenos.join(", ") : "Sin alérgenos declarados") }),
+      el("span", { className: "cant" }, ...selector(id)));
+  }));
+  $("p-enviar").disabled = enviando || agotado || modo === "pausado";
+  $("p-enviar").textContent = enviando ? "Enviando…" : usuario ? "Enviar pedido" : "Entrar con Google y enviar";
+}
+
+// Código de recogida: 32 letras y números sin los que se confunden (O, 0, I, 1).
+const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const codigoNuevo = () => "R-" + Array.from(crypto.getRandomValues(new Uint8Array(3)), b => LETRAS[b % 32]).join("");
+const hoy = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-"); };
+
+async function enviar() {
+  if (enviando) return;
+  $("p-error").textContent = "";
+  enviando = true;
+  pintar();
+  try {
+    const u = usuario || (await entrar()).user;
+    const codigo = codigoNuevo(), pedido = doc(collection(db, "alcor_pedidos")), lote = writeBatch(db);
+    lote.set(pedido, {
+      uid: u.uid, clienteNombre: (u.displayName || "Cliente").split(" ")[0].slice(0, 60), codigo, dia: hoy(),
+      items: lineas().map(([id, cant]) => ({ id, cant })), nota: $("p-nota").value.trim().slice(0, 160),
+      pago: dialogo.querySelector("[name=p-pago]:checked").value, tipo: "recoger", estado: "nuevo",
+      creado: serverTimestamp(), pagaCon: null, repartidorId: null
+    });
+    // Las reglas solo dejan un pedido en marcha por cuenta: este documento apunta al último.
+    lote.set(activoDoc(u.uid), { pedido: pedido.id, actualizado: serverTimestamp() });
+    await lote.commit();
+    enviado = codigo;
+    carrito = {};
+    guardar();
+    $("p-nota").value = "";
+  } catch (e) {
+    $("p-error").textContent = e && e.code === "permission-denied"
+      ? "No se ha podido enviar. Si ya tienes un pedido en marcha, recógelo antes de hacer otro."
+      : "No se ha podido enviar. Revisa la conexión e inténtalo de nuevo.";
+  }
+  enviando = false;
+  pintar();
+}
+
+barra.onclick = () => { enviado = ""; $("p-error").textContent = ""; pintar(); dialogo.showModal(); };
+$("p-cerrar").onclick = () => dialogo.close();
+dialogo.addEventListener("close", () => { enviado = ""; });
+$("p-enviar").onclick = enviar;
+
+onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; pintar(); }, () => {});
+onAuthStateChanged(auth, u => { usuario = u; pintar(); });
+const vigia = new MutationObserver(pintar);
+["ofertas-lista", "carta-lista"].forEach(id => vigia.observe($(id), { childList: true }));
+pintar();

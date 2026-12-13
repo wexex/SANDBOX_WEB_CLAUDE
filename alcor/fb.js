@@ -1,8 +1,8 @@
 // Conexión con Firebase y ayudas comunes de la web y del panel del local.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, deleteUser, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
-export { signOut, deleteUser, onAuthStateChanged, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp };
+import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp, writeBatch } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+export { signOut, deleteUser, onAuthStateChanged, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, writeBatch };
 
 export const SELLOS_POR_PREMIO = 8;                 // sellos en el mismo mes para un plato gratis
 export const NEGOCIO = "wexex.automation@gmail.com"; // cuenta del dueño (igual que en las reglas)
@@ -20,6 +20,9 @@ export const esDueno = u => !!(u && u.email === NEGOCIO && u.emailVerified);
 export const sub = (uid, n) => collection(db, "alcor_tarjetas", uid, n);
 export const delMes = (uid, n) => { const d = new Date(); return query(sub(uid, n), where("creado", ">=", Timestamp.fromDate(new Date(d.getFullYear(), d.getMonth(), 1)))); };
 export const cartaDoc = doc(db, "alcor_carta", "estado");
+// Comandas: estado de la cocina y último pedido de cada cliente.
+export const cocinaDoc = doc(db, "alcor_cocina", "estado");
+export const activoDoc = uid => doc(db, "alcor_activo", uid);
 export const mes = new Intl.DateTimeFormat("es-ES", { month: "long" }).format(new Date());
 export const premios = (sellos, canjes) => Math.max(Math.floor(sellos / SELLOS_POR_PREMIO) - canjes, 0);
 export const mensajeError = e => e && e.code === "permission-denied"

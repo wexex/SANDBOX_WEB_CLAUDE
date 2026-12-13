@@ -13,9 +13,9 @@ const PLATOS = {
   torrija:['Dulces','Torrija con helado','Caramelizada, con vainilla',5,['gluten','lácteos','huevo']]
 };
 
-// Menús: id: [plato de la foto, nombre, descripción, precio, precio anterior]
+// Menús: id: [plato de la foto, nombre, descripción, precio, precio anterior, platos que incluye (para alérgenos)]
 const OFERTAS = {
-  'of-domingo':['menudo','Domingo de menudo','2 cazuelas de menudo y 2 gazpachos',19.9,23],
-  'of-tapeo':['pringa','Tapeo para dos','Pringá, croquetas y 2 gazpachos',15.5,18],
-  'of-merienda':['pechugones','Merienda visueña','Pechugones y piececitas',9.5,11]
+  'of-domingo':['menudo','Domingo de menudo','2 cazuelas de menudo y 2 gazpachos',19.9,23,['menudo','gazpacho']],
+  'of-tapeo':['pringa','Tapeo para dos','Pringá, croquetas y 2 gazpachos',15.5,18,['pringa','croquetas','gazpacho']],
+  'of-merienda':['pechugones','Merienda visueña','Pechugones y piececitas',9.5,11,['pechugones','piececitas']]
 };
