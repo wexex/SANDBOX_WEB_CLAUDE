@@ -76,6 +76,11 @@ document.head.append(el("style", { textContent: `
   .linea { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:9px 0; border-bottom:1px solid #e8d8bd; }
   .linea small { grid-column:1; color:var(--suave); font-size:12px; }
   .linea .cant { grid-column:2; grid-row:1 / span 2; }
+  #p-aviso.alerta { display:flex; gap:10px; align-items:center; background:#fff3cf; border:3px solid var(--albero); border-radius:14px; padding:12px 14px; color:var(--tinta); font-size:16px; font-weight:800; }
+  #p-aviso.alerta.grave { background:#fde8e6; border-color:var(--almagra); }
+  #p-aviso.alerta::before { content:"!"; flex:none; width:28px; height:28px; border-radius:50%; background:var(--almagra); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; }
+  #p-aviso.bien { display:block; background:#e6f3e8; border:3px solid var(--oliva); border-radius:14px; padding:12px 14px; color:var(--tinta); font-size:16px; font-weight:800; }
+  #p-aviso:empty { display:none; }
   #pedido textarea { width:100%; box-sizing:border-box; font:inherit; border:2px solid #e8d8bd; border-radius:12px; padding:8px 12px; background:#fff; resize:vertical; }
   #pedido fieldset { border:0; padding:0; margin:10px 0; display:flex; gap:16px; flex-wrap:wrap; }
   #pedido legend { font-weight:800; padding:0; }
@@ -221,6 +226,9 @@ function pintar() {
     : modo === "pausado" ? "Ahora mismo no se admiten pedidos. Prueba en un rato."
     : agotado ? "Hay algo agotado hoy: quítalo para poder enviar."
     : modo === "ajetreado" ? "Cocina muy ocupada: puede tardar unos 15 minutos más." : "";
+  // El aviso tiene que verse: ámbar si hay demora, rojo si no se puede enviar, verde al confirmarse.
+  const grave = !enviado && !!n && (modo === "pausado" || marcha || agotado);
+  $("p-aviso").className = enviado ? "bien" : grave ? "alerta grave" : n && modo === "ajetreado" ? "alerta" : "nota";
   $("p-lineas").replaceChildren(...lineas().map(([id, c]) => {
     const d = dato(id);
     return el("div", { className: "linea" },
