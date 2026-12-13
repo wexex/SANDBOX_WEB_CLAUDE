@@ -4,7 +4,13 @@ import { auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensaje
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
 const nodo = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto || "", className: clase || "" });
-let clientes = [], pararCarta = null, busqueda = "";
+let clientes = [], pararCarta = null, busqueda = "", orden = "sellos";
+const ORDENES = {
+  nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
+  sellos: (a, b) => b.sellos - a.sellos,
+  gratis: (a, b) => b.libres - a.libres || b.sellos - a.sellos,
+};
+document.querySelectorAll(".ordenar button").forEach(b => b.onclick = () => { orden = b.dataset.orden; pintarClientes(); });
 
 async function cargarClientes() {
   const q = await getDocs(collection(db, "alcor_tarjetas"));
@@ -58,7 +64,8 @@ function pintarClientes() {
   $("n-sellos").textContent = clientes.reduce((t, c) => t + c.sellos, 0);
   $("n-premios").textContent = clientes.reduce((t, c) => t + c.libres, 0);
   const q = busqueda;
-  const lista = clientes.filter(c => (c.codigo + " " + c.nombre + " " + c.correo).toLowerCase().includes(q)).sort((a, b) => b.sellos - a.sellos);
+  const lista = clientes.filter(c => (c.codigo + " " + c.nombre + " " + c.correo).toLowerCase().includes(q)).sort(ORDENES[orden]);
+  document.querySelectorAll(".ordenar button").forEach(b => b.classList.toggle("activo", b.dataset.orden === orden));
   // Los nombres los escribe el cliente: se insertan siempre como texto, nunca como HTML.
   $("clientes").replaceChildren(...lista.map(c => {
     const fila = nodo("div", "", "fila cliente"), datos = nodo("span", ""), nombre = nodo("b", c.nombre);
