@@ -183,6 +183,10 @@
     .gestion button.icono.oculto { display:none; }  /* el hueco del ✓ solo se ocupa al pedir confirmación */
     .ordenar button { padding:6px 4px; }
   }
+  /* Cabecera en una fila: el título solo si cabe; los textos pasan a iconos. */
+  header { grid-template-columns:auto 1fr auto; }
+  @media (max-width:1100px) { header { grid-template-columns:auto 1fr; } header .derecha { grid-area:1 / 2; } header .donde { display:none; } .derecha { gap:8px; } }
+  @media (max-width:820px) { header a.ver-web { padding:8px; gap:0; } header a.ver-web span { display:none; } }
 </style>
 </head>
 <body>
