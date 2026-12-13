@@ -105,7 +105,7 @@ function pintarClientes() {
     const grupo = nodo("div", "", "grupo");
     grupo.append(marcar, desmarcar);
     fila.append(datos);
-    if (c.libres) fila.append(boton("Canjear plato", "canjes", "claro"));
+    if (c.libres) grupo.append(boton("Canjear plato", "canjes", "claro"));  // detrás de «Desmarcar», en la misma línea de sellos
     const acciones = nodo("div", "", "acciones"), gestion = nodo("div", "", "gestion");
     gestion.append(
       conConfirmacion("reiniciar", `Reiniciar sellos y canjes de ${c.nombre} (${c.codigo})`, () => vaciar(c.uid)),
