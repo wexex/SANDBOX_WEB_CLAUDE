@@ -60,7 +60,7 @@
   #buscador button { flex:none; }
 
 
-  #b-abierto { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:99px; border:2px solid #8a8a8a; background:#4a4442; color:#fff; font-size:13px; font-weight:800; white-space:nowrap; }
+  #b-abierto { display:inline-flex; align-items:center; gap:7px; height:36px; flex:none; padding:0 12px; border-radius:99px; border:2px solid #8a8a8a; background:#4a4442; color:#fff; font-size:13px; font-weight:800; white-space:nowrap; }
   #b-abierto::before { content:""; width:28px; height:16px; border-radius:99px; background:#8a8a8a; box-shadow:inset 12px 0 0 #fff; transition:background .15s, box-shadow .15s; flex:none; }
   #b-abierto[aria-checked="true"] { border-color:#2f8f4e; background:#2f6b3a; }
   #b-abierto[aria-checked="true"]::before { background:#7ee09b; box-shadow:inset -12px 0 0 #fff; }
@@ -140,7 +140,7 @@
   button.icono.marcar svg, button.icono.desmarcar svg { width:24px; height:24px; stroke-width:2; }
   button.icono.reiniciar { color:var(--tinta); }
   button.icono.confirmar { color:#fff; background:#2f6b3a; border-color:#2f6b3a; }
-  @media (max-width:700px) { header .marca span { display:none; } .derecha { gap:6px; } #b-abierto { padding:5px 8px; font-size:12px; } #b-abierto span { display:none; } }
+  @media (max-width:700px) { header .marca span { display:none; } .derecha { gap:6px; } #b-abierto span { display:none; } }
   @media (max-width:520px) { header a.ver-web { padding:8px; } header a.ver-web span { display:none; } }
   @media (max-width:420px) { header a.ver-web { padding:7px; gap:0; } .emblema { width:32px; height:32px; } header .marca { font-size:17px; } header { column-gap:8px; } }
   .pie-carta { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:18px; }
