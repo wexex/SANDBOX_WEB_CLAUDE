@@ -83,7 +83,7 @@ document.head.append(el("style", { textContent: `
   .pie-pedido .boton { flex:1; }
   .pie-pedido .boton:disabled { opacity:.45; cursor:default; transform:none; }
   .cerrar-pedido { border:2px solid var(--tinta); border-radius:99px; background:none; font-weight:800; padding:10px 18px; }
-  #seguimiento { padding-top:18px; scroll-margin-top:80px; }
+  #seguimiento { padding:18px 20px; scroll-margin-top:80px; }
   #seguimiento .caja { border:3px solid var(--albero); text-align:center; }
   #seguimiento.listo .caja { border-color:var(--oliva); }
   #seguimiento h2 { font-size:24px; margin-bottom:4px; }
