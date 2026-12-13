@@ -21,12 +21,9 @@
   button.principal { background:var(--albero); border-color:var(--albero); }
   #b-avisos svg { vertical-align:-3px; margin-right:6px; }
   main { max-width:1140px; margin:auto; padding:12px; }
-  .grupos { margin-bottom:6px; }
-  .grupos button { flex:1 1 0; min-width:max-content; }
-  .grupos button.hay { border-color:var(--almagra); box-shadow:inset 0 0 0 2px var(--almagra); }
   section { margin-bottom:14px; }
-  h2 { font:900 20px Georgia,serif; margin:8px 0; }
-  @media (max-width:600px) { .grupos button { flex:1 1 40%; } }
+  .grupo { min-width:190px; font-size:17px; margin-bottom:10px; }
+  .grupo.hay { border-color:var(--almagra); box-shadow:inset 0 0 0 2px var(--almagra); }
   .lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
   .pedido { background:#fff; border-radius:16px; border:3px solid #e8d8bd; padding:14px; }
   .pedido.nuevo { border-color:var(--almagra); }
@@ -55,19 +52,25 @@
   <p id="error" role="alert"></p>
   <div id="fuera"><p id="fuera-texto">Solo para la cuenta del local.</p><button type="button" class="principal" id="b-entrar">Entrar con Google</button></div>
   <div id="dentro" hidden>
-    <div class="fila grupos">
-      <button type="button" data-grupo="nuevo" aria-pressed="true">Nuevos (<span id="n-nuevo">0</span>)</button>
-      <button type="button" data-grupo="preparando" aria-pressed="true">En cocina (<span id="n-preparando">0</span>)</button>
-      <button type="button" data-grupo="listo" aria-pressed="true">Listos (<span id="n-listo">0</span>)</button>
-      <button type="button" data-grupo="hoy" aria-pressed="false">Hoy, cerrados (<span id="n-hoy">0</span>)</button>
-    </div>
-    <section id="g-nuevo"><h2>Nuevos</h2><div class="lista" id="l-nuevo"></div></section>
-    <section id="g-preparando"><h2>En cocina</h2><div class="lista" id="l-preparando"></div></section>
-    <section id="g-listo"><h2>Listos</h2><div class="lista" id="l-listo"></div></section>
-    <section id="g-hoy" hidden><h2>Hoy, cerrados</h2><div class="lista" id="l-hoy"></div></section>
+    <section>
+      <button type="button" class="grupo" data-grupo="nuevo" aria-pressed="true">Nuevos (<span id="n-nuevo">0</span>)</button>
+      <div id="g-nuevo"><div class="lista" id="l-nuevo"></div></div>
+    </section>
+    <section>
+      <button type="button" class="grupo" data-grupo="preparando" aria-pressed="true">En cocina (<span id="n-preparando">0</span>)</button>
+      <div id="g-preparando"><div class="lista" id="l-preparando"></div></div>
+    </section>
+    <section>
+      <button type="button" class="grupo" data-grupo="listo" aria-pressed="true">Listos (<span id="n-listo">0</span>)</button>
+      <div id="g-listo"><div class="lista" id="l-listo"></div></div>
+    </section>
+    <section>
+      <button type="button" class="grupo" data-grupo="hoy" aria-pressed="false">Hoy, cerrados (<span id="n-hoy">0</span>)</button>
+      <div id="g-hoy" hidden><div class="lista" id="l-hoy"></div></div>
+    </section>
   </div>
 </main>
 <script src="platos.js?v=3"></script>
-<script type="module" src="cocina.js?v=4"></script>
+<script type="module" src="cocina.js?v=5"></script>
 </body>
 </html>
