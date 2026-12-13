@@ -112,7 +112,7 @@ function pintarSeguimiento() {
   seguimiento.className = p.estado;
   const hora = p.listoAprox && p.listoAprox.toDate ? p.listoAprox.toDate().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
   const texto = { nuevo: "Esperando a que el local lo acepte.", preparando: hora ? "Estará listo hacia las " + hora + "." : "Lo están preparando.",
-    listo: "Di tu código al recogerlo.", entregado: "Que aproveche.", cancelado: p.motivo || "" }[p.estado];
+    listo: "Di tu código al recogerlo.", entregado: "Que aproveche.", cancelado: p.motivoCancel || "" }[p.estado];
   const resumen = (p.items || []).map(i => i.cant + " × " + (dato(i.id) ? dato(i.id).nombre : i.id)).join(", ");
   const boton = (texto, clase, onclick) => el("button", { type: "button", className: clase, textContent: texto, onclick });
   const botones = !ABIERTOS.includes(p.estado)
@@ -130,11 +130,15 @@ function pintarSeguimiento() {
     el("div", { className: "botones" }, ...botones)));
 }
 
+let anulando = false;
 async function anular() {
+  if (anulando || !pedido) return;
+  anulando = true;
   const id = pedido.id;
   confirmando = false;
   try { await setDoc(doc(db, "alcor_pedidos", id), { estado: "cancelado" }, { merge: true }); }
   catch (e) { falloAnular = "No se ha podido anular: puede que ya esté en cocina."; }
+  anulando = false;
   pintar();
 }
 

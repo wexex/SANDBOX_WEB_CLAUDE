@@ -1,8 +1,8 @@
 // Conexión con Firebase y ayudas comunes de la web y del panel del local.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, deleteUser, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp, writeBatch } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
-export { signOut, deleteUser, onAuthStateChanged, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, writeBatch };
+import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+export { signOut, deleteUser, onAuthStateChanged, collection, doc, setDoc, addDoc, deleteDoc, getDocs, query, where, onSnapshot, serverTimestamp, writeBatch, runTransaction };
 
 export const SELLOS_POR_PREMIO = 8;                 // sellos en el mismo mes para un plato gratis
 export const NEGOCIO = "wexex.automation@gmail.com"; // cuenta del dueño (igual que en las reglas)
