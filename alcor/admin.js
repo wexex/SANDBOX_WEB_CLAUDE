@@ -154,8 +154,6 @@ function filaDe(a, c) {
   const disparar = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: "Hacer una foto" });
   disparar.setAttribute("aria-label", "Hacer una foto de " + a.nombre);
   disparar.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg>';
-  // La X de cada foto subida pide confirmación antes de quitarla.
-  const confirmar = nodo("div", "", "confirmar-foto");
   const redondo = (titulo, trazo) => { // mismo estilo que los botones de subir y hacer foto
     const b = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: titulo });
     b.setAttribute("aria-label", titulo);
@@ -163,14 +161,7 @@ function filaDe(a, c) {
     return b;
   };
   const recuperar = redondo("Recuperar la foto original", "M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5");
-  const si = redondo("Quitar", "M5 12.5l4.5 4.5L19 7.5"), no = redondo("Cancelar", "M6 6l12 12M18 6L6 18");
-  const respuesta = nodo("div", "", "botones-foto");
-  respuesta.append(si, no);
-  confirmar.append(respuesta);
-  let aQuitar = "";
-  confirmar.hidden = true;
   const pintar = () => {
-    confirmar.hidden = true;
     subir.disabled = disparar.disabled = fila.fotos.length >= MAX_SUBIDAS;
     recuperar.hidden = !fila.sinOriginal;
     if (fila.sinOriginal && !fila.foto) fila.foto = fila.fotos[0] || ""; // se muestra la primera que quede
@@ -188,8 +179,24 @@ function filaDe(a, c) {
         const x = Object.assign(nodo("button", "", "quitar"), { type: "button", title: rotulo });
         x.setAttribute("aria-label", rotulo);
         x.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-        x.onclick = () => { aQuitar = url; confirmar.hidden = false; };
-        caja.append(x);
+        // La X no borra: saca ✓ y ✕ encima de la propia foto.
+        const boton = (clase, titulo, trazo, accion) => {
+          const k = Object.assign(nodo("button", "", clase), { type: "button", title: titulo, onclick: accion });
+          k.setAttribute("aria-label", titulo);
+          k.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg>`;
+          return k;
+        };
+        const sobre = nodo("span", "", "sobre");
+        sobre.append(boton("si", "Quitar", "M5 12.5l4.5 4.5L19 7.5", () => {
+          if (url) fila.fotos = fila.fotos.filter(u => u !== url); else fila.sinOriginal = true;
+          if (fila.foto === url) fila.foto = "";
+          pintar(); sinGuardar();
+        }), boton("no", "Cancelar", "M6 6l12 12M18 6L6 18", () => caja.classList.remove("pidiendo")));
+        x.onclick = () => {
+          galeria.querySelectorAll(".pidiendo").forEach(m => m.classList.remove("pidiendo"));
+          caja.classList.add("pidiendo");
+        };
+        caja.append(x, sobre);
       }
       return caja;
     }));
@@ -209,17 +216,11 @@ function filaDe(a, c) {
   disparar.onclick = () => camara.click();
   elegir.onchange = () => nueva(elegir);
   camara.onchange = () => nueva(camara);
-  si.onclick = () => {
-    if (aQuitar) fila.fotos = fila.fotos.filter(u => u !== aQuitar); else fila.sinOriginal = true;
-    if (fila.foto === aQuitar) fila.foto = "";
-    pintar(); sinGuardar();
-  };
   recuperar.onclick = () => { fila.sinOriginal = false; pintar(); sinGuardar(); };
-  no.onclick = () => { confirmar.hidden = true; };
   const botones = nodo("div", "", "botones-foto");
   botones.append(subir, disparar, recuperar);
   const foto = nodo("div", "", "foto-col");
-  foto.append(galeria, confirmar, botones, elegir, camara);
+  foto.append(galeria, botones, elegir, camara);
   pintar();
 
   const campo = (rotulo, clase, valor, max) => {
