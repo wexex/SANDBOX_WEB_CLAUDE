@@ -116,7 +116,7 @@
   @media (max-width:1100px) { .barra { gap:8px; padding:8px 12px; } nav { gap:10px; font-size:13.5px; } nav a { gap:3px; } nav a svg { width:16px; height:16px; } .boton-panel span { display:none; } }
   @media (max-width:900px) { .marca span { display:none; } }
   @media (max-width:700px) { nav { gap:4px; } nav a { width:34px; height:34px; justify-content:center; border-radius:99px; } nav a svg { width:19px; height:19px; } nav a span { display:none; } nav a:hover { background:var(--cal); } }
-  @media (max-width:820px) { #estado { margin-left:auto; padding:4px 9px; font-size:12px; } .marca { font-size:17px; gap:6px; } .emblema { width:34px; height:34px; } .marca small { font-size:7.500px; letter-spacing:.1em; } .dos { grid-template-columns:1fr; }
+  @media (max-width:820px) { #estado { margin-left:auto; padding:4px 9px; font-size:12px; } .dos { grid-template-columns:1fr; }
     .portada { min-height:320px; align-items:flex-end; background-position:80% center; }
     .portada div { padding:28px 16px 22px; }
     .portada h1 { font-size:32px; margin-bottom:10px; }
@@ -137,10 +137,11 @@
   @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
   @media (max-width:520px) { .barra { gap:6px; } .marca span { display:none; } nav a { width:30px; height:30px; } nav a svg { width:18px; height:18px; } .boton-panel { font-size:0; margin-right:0; padding:7px; } .boton-panel svg { margin:0; vertical-align:middle; } .cuenta { width:36px; height:36px; } }
-  @media (max-width:400px) { .barra { gap:4px; padding:8px 6px; } nav { gap:2px; } }
+  @media (max-width:400px) { .barra { gap:4px; padding:8px 6px; } nav { gap:2px; } .barra nav a { width:28px; } }
   .punto { display:inline-block; width:9px; height:9px; border-radius:50%; flex:none; }
   /* El menú, centrado entre el logo y el bloque de la derecha. */
   .barra nav { margin-inline:auto; } .barra #estado { margin-left:0; }
+  @media (max-width:339px) { .barra { gap:2px; padding-inline:4px; } .barra nav a { width:24px; } .barra #estado { padding-inline:5px; } }
 </style>
 </head>
 <body>
