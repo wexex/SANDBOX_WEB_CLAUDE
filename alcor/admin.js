@@ -4,13 +4,13 @@ import { auth, db, entrar, esDueno, sub, delMes, cartaDoc, mes, premios, mensaje
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
 const nodo = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto || "", className: clase || "" });
-let clientes = [], pararCarta = null, busqueda = "", orden = "sellos";
+let clientes = [], pararCarta = null, busqueda = "", orden = "sellos", reordenar = true, ordenIds = [];
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
   sellos: (a, b) => b.sellos - a.sellos,
   gratis: (a, b) => b.libres - a.libres || b.sellos - a.sellos,
 };
-document.querySelectorAll(".ordenar button").forEach(b => b.onclick = () => { orden = b.dataset.orden; pintarClientes(); });
+document.querySelectorAll(".ordenar button").forEach(b => b.onclick = () => { orden = b.dataset.orden; reordenar = true; pintarClientes(); });
 
 async function cargarClientes() {
   const q = await getDocs(collection(db, "alcor_tarjetas"));
@@ -65,6 +65,10 @@ function pintarClientes() {
   $("n-premios").textContent = clientes.reduce((t, c) => t + c.libres, 0);
   const q = busqueda;
   const lista = clientes.filter(c => (c.codigo + " " + c.nombre + " " + c.correo).toLowerCase().includes(q)).sort(ORDENES[orden]);
+  // Al marcar un sello la lista NO se reordena: solo al pulsar un botón de orden o buscar
+  if (reordenar) ordenIds = lista.map(c => c.uid);
+  else lista.sort((a, b) => { const x = ordenIds.indexOf(a.uid), y = ordenIds.indexOf(b.uid); return (x < 0 ? 1e9 : x) - (y < 0 ? 1e9 : y); });
+  reordenar = false;
   document.querySelectorAll(".ordenar button").forEach(b => b.classList.toggle("activo", b.dataset.orden === orden));
   // Los nombres los escribe el cliente: se insertan siempre como texto, nunca como HTML.
   $("clientes").replaceChildren(...lista.map(c => {
@@ -325,7 +329,7 @@ function pintarFoto(u) {
   if (!u) menu(false);
 }
 // Se busca al pulsar «Buscar» o Enter; al vaciar la caja vuelven todos.
-const buscar = () => { busqueda = $("codigo").value.trim().toLowerCase(); pintarClientes(); };
+const buscar = () => { busqueda = $("codigo").value.trim().toLowerCase(); reordenar = true; pintarClientes(); };
 $("buscador").onsubmit = e => { e.preventDefault(); buscar(); };
 $("codigo").oninput = () => { if (!$("codigo").value.trim()) buscar(); };
 $("recargar").onclick = () => cargarClientes().catch(fallo);
