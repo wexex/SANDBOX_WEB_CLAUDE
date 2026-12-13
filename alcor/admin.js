@@ -1,6 +1,6 @@
 // Panel del dueño. Lo que protege los datos son las reglas de Firestore, no esta página.
 import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp, query, orderBy, limit, registrar, NEGOCIO } from "./fb.js?v=4";
-import { tablero } from "./pedidos.js?v=2";
+import { tablero } from "./pedidos.js?v=3";
 
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };

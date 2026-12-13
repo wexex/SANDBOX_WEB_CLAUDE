@@ -66,9 +66,9 @@
   #b-abierto[aria-checked="true"]::before { background:#7ee09b; box-shadow:inset -12px 0 0 #fff; }
   #b-abierto.ajetreado { border-color:#ef7d00; background:#a85600; }
   #b-abierto.pausado { border-color:#ff8a80; background:#b71c1c; }
-  button.grupo { display:block; width:100%; text-align:left; font-size:17px; margin-bottom:10px; border:2px solid var(--tinta); background:#fff; color:var(--tinta); padding:8px 14px; min-height:42px; }
-  button.grupo[aria-pressed="true"] { background:var(--tinta); color:#fff; }
-  button.grupo[data-grupo="listo"].hay { background:#2f7d46; border-color:#2f7d46; color:#fff; }
+  details.caja[data-grupo="listo"].hay { background:#2f7d46; }
+  details.caja[data-grupo="listo"].hay > summary h2 { color:#fff; }
+  details.caja[data-grupo="listo"].hay > summary::after { border-color:#fff; }
   .reg-filtros { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
   .reg-filtros button { font-size:13px; padding:6px 12px; flex:1 1 0; min-width:0; white-space:nowrap; }
   .reg-filtros button[aria-pressed="true"], .reg-filtros button.activo { background:var(--albero); color:var(--tinta); border-color:var(--albero); }
@@ -231,14 +231,14 @@
         <div><b id="n-sellos">0</b>sellos este mes</div>
         <div><b id="n-premios">0</b>platos gratis pendientes</div>
       </div>
-      <section>
-        <button type="button" class="grupo" data-grupo="listo" aria-pressed="true">Listos (<span id="n-listo">0</span>)</button>
-        <div id="g-listo"><div class="lista" id="l-listo"></div></div>
-      </section>
-      <section>
-        <button type="button" class="grupo" data-grupo="hoy" aria-pressed="false">Hoy, cerrados (<span id="n-hoy">0</span>)</button>
-        <div id="g-hoy" hidden><div class="lista" id="l-hoy"></div></div>
-      </section>
+      <details class="caja" data-grupo="listo">
+        <summary><h2>Listos (<span id="n-listo">0</span>)</h2></summary>
+        <div class="lista" id="l-listo"></div>
+      </details>
+      <details class="caja" data-grupo="hoy">
+        <summary><h2>Hoy, cerrados (<span id="n-hoy">0</span>)</h2></summary>
+        <div class="lista" id="l-hoy"></div>
+      </details>
       <details class="caja">
         <summary><h2>Clientes (<span id="n-lista">0</span>)</h2></summary>
         <form id="buscador" role="search">
@@ -277,6 +277,6 @@
   </div>
 </main>
 <script src="platos.js?v=4"></script>
-<script type="module" src="admin.js?v=32"></script>
+<script type="module" src="admin.js?v=33"></script>
 </body>
 </html>

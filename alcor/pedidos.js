@@ -153,8 +153,8 @@ function empezar() {
   escucharHoy();
 }
 
-// Cada botón enseña u oculta su grupo.
-document.querySelectorAll("[data-grupo]").forEach(b => {
+// En la cocina cada botón enseña u oculta su grupo (el panel usa desplegables).
+document.querySelectorAll("button[data-grupo]").forEach(b => {
   b.onclick = () => {
     const ver = b.getAttribute("aria-pressed") !== "true";
     b.setAttribute("aria-pressed", ver);
