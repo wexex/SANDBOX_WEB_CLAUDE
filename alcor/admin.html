@@ -56,12 +56,12 @@
   input { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; }
   #codigo { flex:0 1 280px; min-width:0; }
   #buscador { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
-  #buscador .ordenar { margin:0; }
+  #buscador .ordenar { margin:0; flex:1 1 220px; min-width:0; }
   #buscador button { flex:none; }
 
 
   .ordenar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-  .ordenar button { font-size:13px; padding:6px 12px; }
+  .ordenar button { font-size:13px; padding:6px 12px; flex:1 1 0; min-width:0; white-space:nowrap; }  /* mismo ancho aunque cambie el activo: no se mueve al pulsar */
   .ordenar button.activo { background:var(--albero); color:var(--tinta); border-color:var(--albero); }
   .fila.cliente { flex-direction:column; align-items:stretch; border:2px solid #f0e4cf; border-radius:16px; padding:12px; margin-top:10px; }
   .fila.cliente > span { flex:none; min-width:0; overflow-wrap:anywhere; }
