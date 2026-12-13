@@ -1,16 +1,33 @@
 // Panel del dueño. Lo que protege los datos son las reglas de Firestore, no esta página.
 import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp } from "./fb.js?v=3";
+import { tablero } from "./pedidos.js?v=1";
 
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
 const nodo = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto || "", className: clase || "" });
 let clientes = [], pararCarta = null, busqueda = "", orden = "sellos", reordenar = true, ordenIds = [];
-let rol = null, paraRol = () => {}, pararEstado = null, roles = {}, asignar = "";
+let rol = null, paraRol = () => {}, pararEstado = null, roles = {}, asignar = "", modo = "normal";
+// Listos y cerrados de hoy: se entrega y se cobra desde el panel.
+const comandas = tablero({
+  bloqueado: () => rol !== "admin",
+  fuera: t => { $("aviso").textContent = t; },
+  alEntregar: () => cargarClientes().catch(fallo)
+});
+const ESTADOS = { normal: ["abierto", "Abierto", "#2f8f4e"], ajetreado: ["ajetreado", "Ajetreado", "#ef7d00"], pausado: ["pausado", "Pausado", "#c62828"], cerrado: ["cerrado", "Cerrado", "#8a8a8a"] };
+function pintarEstado() {
+  const [clase, texto, color] = ESTADOS[modo] || ESTADOS.normal, punto = nodo("i", "", "punto"), sw = $("b-abierto");
+  punto.style.background = color;
+  $("estado").className = clase;
+  $("estado").replaceChildren(punto, texto);
+  sw.setAttribute("aria-checked", modo !== "cerrado");
+  sw.querySelector("span").textContent = modo === "cerrado" ? "Cerrado" : "Abierto";
+  sw.setAttribute("aria-label", modo === "cerrado" ? "Local cerrado: pulsa para abrir" : "Local abierto: pulsa para cerrar");
+}
 const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
-  document.querySelectorAll("#estados button, #roles button, #clientes button, #carta button, #carta input, #guardar").forEach(x => { x.disabled = true; });
+  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #guardar").forEach(x => { x.disabled = true; });
 }
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
@@ -70,7 +87,7 @@ async function vaciar(uid) {
 }
 
 function pintarClientes() {
-  $("n-clientes").textContent = clientes.length;
+  $("n-clientes").textContent = $("n-lista").textContent = clientes.length;
   $("n-sellos").textContent = clientes.reduce((t, c) => t + c.sellos, 0);
   $("n-premios").textContent = clientes.reduce((t, c) => t + c.libres, 0);
   const q = busqueda;
@@ -291,6 +308,7 @@ function pintarCarta(cambios) {
     if (!grupos.has(a.categoria)) grupos.set(a.categoria, []);
     grupos.get(a.categoria).push(filaDe(a, cambios[a.id] || {}));
   }
+  $("n-carta").textContent = articulos().length;
   // Un desplegable por categoría; al repintar se quedan abiertos los que lo estaban.
   const abiertos = new Set([...$("carta").querySelectorAll("details[open]")].map(d => d.dataset.categoria));
   $("carta").replaceChildren(...[...grupos].map(([categoria, filas]) => {
@@ -363,10 +381,8 @@ document.querySelectorAll("#roles button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#roles button").forEach(x => x.setAttribute("aria-pressed", x.dataset.rol === asignar));
   pintarClientes();
 });
-// Abrir y cerrar el local.
-document.querySelectorAll("#estados button").forEach(b => b.onclick = () => {
-  setDoc(cocinaDoc, { modo: b.dataset.modo, actualizado: serverTimestamp() }).catch(fallo);
-});
+// Interruptor de abrir y cerrar el local.
+$("b-abierto").onclick = () => setDoc(cocinaDoc, { modo: modo === "cerrado" ? "normal" : "cerrado", actualizado: serverTimestamp() }).catch(fallo);
 // Se busca al pulsar «Buscar» o Enter; al vaciar la caja vuelven todos.
 const buscar = () => { busqueda = $("codigo").value.trim().toLowerCase(); reordenar = true; pintarClientes(); };
 $("buscador").onsubmit = e => { e.preventDefault(); buscar(); };
@@ -381,6 +397,10 @@ function abrirPanel(u, nuevoRol) {
   rol = nuevoRol;
   const dueno = rol === "admin" || rol === "subadmin";
   if (pararEstado) { pararEstado(); pararEstado = null; }
+  $("b-abierto").hidden = !dueno;
+  $("estado").replaceChildren();
+  $("estado").className = "";
+  if (!dueno) comandas.parar();
   $("puerta").hidden = dueno;
   $("panel").hidden = !dueno;
   pintarFoto(u);
@@ -391,13 +411,14 @@ function abrirPanel(u, nuevoRol) {
   if (pararCarta) { pararCarta(); pararCarta = null; }
   if (!dueno) { clientes = []; $("clientes").replaceChildren(); return; }
   $("guardar").disabled = false;
-  document.querySelectorAll("#estados button, #roles button").forEach(x => { x.disabled = false; });
+  document.querySelectorAll("#b-abierto, #roles button").forEach(x => { x.disabled = false; });
+  comandas.empezar();
   $("roles").hidden = rol !== "admin";
   cargarClientes().catch(fallo);
   pararCarta = onSnapshot(cartaDoc, d => pintarCarta((d.data() || {}).platos || {}), e => { pintarCarta({}); fallo(e); });
   pararEstado = onSnapshot(cocinaDoc, d => {
-    const cerrado = (d.data() || {}).modo === "cerrado";
-    document.querySelectorAll("#estados button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.modo === "cerrado") === cerrado));
+    modo = (d.data() || {}).modo || "normal";
+    pintarEstado();
   }, fallo);
   soloLectura();
 }
