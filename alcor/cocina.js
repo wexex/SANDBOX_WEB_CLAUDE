@@ -76,7 +76,7 @@ function tarjeta(p) {
       mover(p, { estado: "preparando", tiempoEst: n + extra, listoAprox: enMinutos(n + extra), totalReal: total, itemsSnap: lineas }), "principal", mal)));
   } else if (p.estado === "preparando") {
     botones.push(boton("Listo", () => mover(p, { estado: "listo" }), "principal"),
-      boton("+5 min", () => mover(p, d => ({ tiempoEst: (d.tiempoEst || 0) + 5, listoAprox: new Date(Math.max(fecha(d.listoAprox).getTime(), Date.now()) + 300000) }))));
+      boton("+5 min", () => mover(p, d => ({ tiempoEst: (d.tiempoEst || 0) + 5, retraso: (d.retraso || 0) + 5, listoAprox: new Date(Math.max(fecha(d.listoAprox).getTime(), Date.now()) + 300000) }))));
   } else if (p.estado === "listo") {
     botones.push(boton("Entregado y cobrado", () => mover(p, { estado: "entregado" }, true), "principal"));
   }

@@ -88,6 +88,8 @@ document.head.append(el("style", { textContent: `
   #seguimiento.listo .caja { border-color:var(--oliva); }
   #seguimiento h2 { font-size:24px; margin-bottom:4px; }
   #seguimiento .codigo { display:block; font-size:40px; }
+  #cuenta-atras { font:900 34px ui-monospace,monospace; color:var(--almagra); }
+  #cuenta-atras.tarde { font:800 18px system-ui,sans-serif; }
   #seguimiento p { margin:6px 0; }
   #seguimiento .botones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
 ` }));
@@ -105,13 +107,32 @@ const visto = () => { try { return localStorage.getItem(VISTO); } catch (e) { re
 const seguimiento = el("section", { id: "seguimiento", hidden: true });
 document.querySelector("header").after(seguimiento);
 
+// Cuenta atrás hasta la hora que marca la cocina; se mueve sola, sin recargar.
+const quedan = () => pedido && pedido.estado === "preparando" && pedido.listoAprox && pedido.listoAprox.toDate ? pedido.listoAprox.toDate() - Date.now() : null;
+const reloj = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function textoBarra() {
+  const ms = quedan();
+  return pedido.codigo + " · " + (ms === null ? TITULOS[pedido.estado] : ms > 0 ? "En cocina, faltan " + reloj(ms) : "Ya casi está");
+}
+function tic() {
+  const ms = quedan();
+  if (ms === null) return;
+  const c = $("cuenta-atras");
+  if (c) {
+    c.classList.toggle("tarde", ms <= 0);
+    c.textContent = ms > 0 ? reloj(ms) : "Ya casi está: la cocina va un poco más lenta.";
+  }
+  if (!unidades() && enMarcha()) barra.textContent = textoBarra();
+}
+setInterval(tic, 1000);
+
 function pintarSeguimiento() {
   const p = pedido;
   seguimiento.hidden = !p || !TITULOS[p.estado] || !reciente() || (!ABIERTOS.includes(p.estado) && visto() === p.id);
   if (seguimiento.hidden) return;
   seguimiento.className = p.estado;
   const hora = p.listoAprox && p.listoAprox.toDate ? p.listoAprox.toDate().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
-  const texto = { nuevo: "Esperando a que el local lo acepte.", preparando: hora ? "Estará listo hacia las " + hora + "." : "Lo están preparando.",
+  const texto = { nuevo: "Esperando a que el local lo acepte.", preparando: hora ? "Estará listo hacia las " + hora + "." + (p.retraso ? " La cocina ha sumado " + p.retraso + " minutos." : "") : "Lo están preparando.",
     listo: "Di tu código al recogerlo.", entregado: "Que aproveche.", cancelado: p.motivoCancel || "" }[p.estado];
   const resumen = (p.items || []).map(i => i.cant + " × " + (dato(i.id) ? dato(i.id).nombre : i.id)).join(", ");
   const boton = (texto, clase, onclick) => el("button", { type: "button", className: clase, textContent: texto, onclick });
@@ -123,11 +144,13 @@ function pintarSeguimiento() {
   seguimiento.replaceChildren(el("div", { className: "caja", role: "status" },
     el("h2", { textContent: TITULOS[p.estado] }),
     el("b", { className: "codigo", textContent: p.codigo }),
+    ...(quedan() === null ? [] : [el("p", { id: "cuenta-atras", ariaLive: "off" })]),
     el("p", { textContent: texto }),
     el("p", { className: "nota", textContent: resumen + (typeof p.totalReal === "number" ? " · Total " + eur(p.totalReal) : "") }),
     el("p", { className: "nota", textContent: ABIERTOS.includes(p.estado) ? "Puedes cerrar esta página y volver para ver cómo va." : "" }),
     el("p", { className: "nota", textContent: falloAnular }),
     el("div", { className: "botones" }, ...botones)));
+  tic();
 }
 
 let anulando = false;
@@ -184,7 +207,7 @@ function pintar() {
   const marcha = enMarcha();
   barra.hidden = !n && !marcha;
   document.body.classList.toggle("con-pedido", !barra.hidden);
-  barra.textContent = n ? `Ver pedido (${n}) · ${eur(total())}` : marcha ? `${pedido.codigo} · ${TITULOS[pedido.estado]}` : "";
+  barra.textContent = n ? `Ver pedido (${n}) · ${eur(total())}` : marcha ? textoBarra() : "";
   pintarSeguimiento();
   $("p-cuerpo").hidden = !!enviado || !n;
   $("p-enviar").hidden = !!enviado || !n;
