@@ -12,8 +12,10 @@ function carton(sellos, canjes) {
   const libres = premios(sellos, canjes);
   const enCarton = sellos && sellos % SELLOS_POR_PREMIO === 0 && libres ? SELLOS_POR_PREMIO : sellos % SELLOS_POR_PREMIO;
   $("sellos").innerHTML = Array.from({ length: SELLOS_POR_PREMIO }, (_, i) => `<span class="${i < enCarton ? "lleno" : ""}">${i < enCarton ? "✓" : i + 1}</span>`).join("");
+  const canjeado = sellos && sellos % SELLOS_POR_PREMIO === 0 && !libres && canjes;  // ya canjeó el plato de este mes
   $("sellos-texto").textContent = libres
-    ? `¡Enhorabuena! Tienes ${libres} plato${libres > 1 ? "s" : ""} gratis. Enseña tu código al pedirlo.`
+    ? `¡Enhorabuena! Tienes ${libres} plato${libres > 1 ? "s" : ""} gratis. Enseña tu código al pedirlo. Válido hasta el último día de ${mes}; si no lo canjeas, se pierde.`
+    : canjeado ? `Canjeaste tu plato gratis en ${mes}. Los sellos que sumes ahora empiezan de cero.`
     : `Llevas ${sellos} sello${sellos === 1 ? "" : "s"} en ${mes}. Te faltan ${SELLOS_POR_PREMIO - enCarton} para un plato gratis.`;
 }
 // Quien no ha iniciado sesión no tiene sellos: ve un cartón de muestra y la ventaja.
