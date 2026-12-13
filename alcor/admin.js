@@ -13,17 +13,15 @@ const comandas = tablero({
   fuera: t => { $("aviso").textContent = t; },
   alEntregar: () => cargarClientes().catch(fallo)
 });
-const ESTADOS = { normal: ["abierto", "Abierto", "#2f8f4e"], ajetreado: ["ajetreado", "Ajetreado", "#ef7d00"], pausado: ["pausado", "Pausado", "#c62828"], cerrado: ["cerrado", "Cerrado", "#8a8a8a"] };
+// El interruptor enseña el estado del local: también si la cocina pone Ajetreado o Pausado.
+const ESTADOS = { normal: "Abierto", ajetreado: "Ajetreado", pausado: "Pausado", cerrado: "Cerrado" };
 function pintarEstado() {
-  const [clase, texto, color] = ESTADOS[modo] || ESTADOS.normal, punto = nodo("i", "", "punto"), sw = $("b-abierto");
-  punto.style.background = color;
-  $("estado").className = clase;
-  $("estado").replaceChildren(punto, texto);
+  const sw = $("b-abierto"), texto = ESTADOS[modo] || ESTADOS.normal;
+  sw.className = modo;
   sw.setAttribute("aria-checked", modo !== "cerrado");
-  sw.querySelector("span").textContent = modo === "cerrado" ? "Cerrado" : "Abierto";
-  sw.setAttribute("aria-label", modo === "cerrado" ? "Local cerrado: pulsa para abrir" : "Local abierto: pulsa para cerrar");
+  sw.querySelector("span").textContent = texto;
+  sw.title = sw.ariaLabel = "Local " + texto.toLowerCase() + (modo === "cerrado" ? ": pulsa para abrir" : ": pulsa para cerrar");
 }
-const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
@@ -398,8 +396,6 @@ function abrirPanel(u, nuevoRol) {
   const dueno = rol === "admin" || rol === "subadmin";
   if (pararEstado) { pararEstado(); pararEstado = null; }
   $("b-abierto").hidden = !dueno;
-  $("estado").replaceChildren();
-  $("estado").className = "";
   if (!dueno) comandas.parar();
   $("puerta").hidden = dueno;
   $("panel").hidden = !dueno;

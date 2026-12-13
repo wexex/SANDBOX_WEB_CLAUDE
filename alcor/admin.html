@@ -60,17 +60,12 @@
   #buscador button { flex:none; }
 
 
-  #estado { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:99px; border:2px solid #e8d8bd; background:var(--cal); color:var(--tinta); font-size:13px; font-weight:800; white-space:nowrap; cursor:default; user-select:none; }
-  #estado:empty { display:none; }
-  #estado.abierto { border-color:#2f8f4e; background:#edf7ef; color:#2f6b3a; }
-  #estado.ajetreado { border-color:#ef7d00; background:#fff0de; color:#9a4f00; }
-  #estado.pausado { border-color:#c62828; background:#fdecea; color:#b71c1c; }
-  #estado.cerrado { border-color:#8a8a8a; background:#efefef; color:#555; }
-  .punto { display:inline-block; width:9px; height:9px; border-radius:50%; flex:none; }
   #b-abierto { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:99px; border:2px solid #8a8a8a; background:#4a4442; color:#fff; font-size:13px; font-weight:800; white-space:nowrap; }
   #b-abierto::before { content:""; width:28px; height:16px; border-radius:99px; background:#8a8a8a; box-shadow:inset 12px 0 0 #fff; transition:background .15s, box-shadow .15s; flex:none; }
   #b-abierto[aria-checked="true"] { border-color:#2f8f4e; background:#2f6b3a; }
   #b-abierto[aria-checked="true"]::before { background:#7ee09b; box-shadow:inset -12px 0 0 #fff; }
+  #b-abierto.ajetreado { border-color:#ef7d00; background:#a85600; }
+  #b-abierto.pausado { border-color:#ff8a80; background:#b71c1c; }
   button.grupo { display:block; width:100%; text-align:left; font-size:17px; margin-bottom:10px; border:2px solid var(--tinta); background:#fff; color:var(--tinta); padding:8px 14px; min-height:42px; }
   button.grupo[aria-pressed="true"] { background:var(--tinta); color:#fff; }
   .lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
@@ -145,7 +140,7 @@
   button.icono.marcar svg, button.icono.desmarcar svg { width:24px; height:24px; stroke-width:2; }
   button.icono.reiniciar { color:var(--tinta); }
   button.icono.confirmar { color:#fff; background:#2f6b3a; border-color:#2f6b3a; }
-  @media (max-width:700px) { header .marca span { display:none; } .derecha { gap:6px; } #estado { padding:4px 8px; font-size:12px; } #b-abierto { padding:5px 8px; font-size:12px; } #b-abierto span { display:none; } }
+  @media (max-width:700px) { header .marca span { display:none; } .derecha { gap:6px; } #b-abierto { padding:5px 8px; font-size:12px; } #b-abierto span { display:none; } }
   @media (max-width:520px) { header a.ver-web { padding:8px; } header a.ver-web span { display:none; } }
   @media (max-width:420px) { header a.ver-web { padding:7px; gap:0; } .emblema { width:32px; height:32px; } header .marca { font-size:17px; } header { column-gap:8px; } }
   .pie-carta { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:18px; }
@@ -194,7 +189,6 @@
   <span class="marca"><svg class="emblema" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#a3231b" stroke="#f2b21b" stroke-width="3"/><path d="M19 19c-3-3 2-5 0-9M29 19c-3-3 2-5 0-9M24 21c-2-2 1.500-3.500 0-6" fill="none" stroke="#fff7ea" stroke-width="2.200" stroke-linecap="round"/><path d="M11 24h26c0 8-6 13-13 13s-13-5-13-13z" fill="#f2b21b"/><path d="M9 24h30M8 27h4M36 27h4" fill="none" stroke="#fff7ea" stroke-width="2.600" stroke-linecap="round"/></svg><span><b>La Alcorería</b><small>El Viso del Alcor</small></span></span>
   <h1 class="donde"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h1M11 12h9M4 18h9M19 18h1"/><circle cx="16" cy="6" r="2.5"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/></svg>Panel de control</h1>
   <span class="derecha">
-    <span id="estado"></span>
     <button type="button" id="b-abierto" role="switch" aria-checked="false" title="Abrir o cerrar el local" hidden><span>Cerrado</span></button>
     <a href="cocina.html" class="ver-web" aria-label="Cocina" title="Cocina"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 11V8M10 8h4"/></svg><span>Cocina</span></a>
     <a href="./" class="ver-web" aria-label="Ver la web" title="Ver la web"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Ver la web</span></a>
@@ -259,6 +253,6 @@
   </div>
 </main>
 <script src="platos.js?v=4"></script>
-<script type="module" src="admin.js?v=29"></script>
+<script type="module" src="admin.js?v=30"></script>
 </body>
 </html>
