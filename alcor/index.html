@@ -144,6 +144,17 @@
   /* El menú, centrado entre el logo y el bloque de la derecha. */
   .barra nav { margin-inline:auto; } .barra #estado { margin-left:0; }
   @media (max-width:339px) { .barra { gap:2px; padding-inline:4px; } .barra nav a { width:24px; } .barra #estado { padding-inline:5px; } }
+  /* Barra igual de alta que la de cocina y panel: 88px (76 en móvil) */
+  .barra { min-height:84px; padding-block:6px; } .barra .emblema, .barra .cuenta { width:56px; height:56px; }
+  .barra nav a { min-height:72px; } .barra #estado { height:56px; box-sizing:border-box; }
+  .barra .boton-panel { display:inline-flex; align-items:center; justify-content:center; height:72px; min-width:72px; border-radius:22px; } .barra .boton-panel span { white-space:pre; }
+  section { scroll-margin-top:92px; }
+  @media (max-width:1100px) { .barra nav a svg { width:22px; height:22px; } .barra .boton-panel svg { width:28px; height:28px; margin:0; } }
+  @media (max-width:700px) { .barra nav a svg { width:26px; height:26px; } }
+  @media (max-width:560px) { .barra { min-height:72px; padding-block:4px; } .barra .emblema, .barra .cuenta { width:44px; height:44px; } .barra nav a { min-height:64px; width:40px; justify-content:center; border-radius:18px; } .barra #estado { height:48px; } .barra .boton-panel { height:64px; min-width:52px; width:52px; border-radius:18px; } section { scroll-margin-top:80px; } }
+  @media (max-width:440px) { .barra nav a { width:32px; } .barra .boton-panel { min-width:44px; width:44px; } }
+  @media (max-width:399px) { .barra { gap:3px; padding-inline:4px; } .barra nav { gap:0; } .barra nav a { width:28px; } .barra .boton-panel { min-width:38px; width:38px; padding:0; } .barra .cuenta { width:40px; height:40px; } .barra #estado { padding-inline:5px; } }
+  @media (max-width:339px) { .barra nav a { width:24px; } }
 </style>
 </head>
 <body>
