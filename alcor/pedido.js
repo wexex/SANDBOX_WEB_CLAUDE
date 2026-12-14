@@ -24,7 +24,7 @@ function dato(id) {
 let carrito = {};
 try {
   for (const [id, n] of Object.entries(JSON.parse(localStorage.getItem(CLAVE)) || {}))
-    if (dato(id) && Number.isInteger(n) && n > 0) carrito[id] = Math.min(n, MAX_CANT);
+    if ((dato(id) || /^n-[a-z0-9]+$/.test(id)) && Number.isInteger(n) && n > 0) carrito[id] = Math.min(n, MAX_CANT);
 } catch (e) { carrito = {}; }
 // Lo que se quita de cada línea (vale para todas sus unidades).
 let sin = {};

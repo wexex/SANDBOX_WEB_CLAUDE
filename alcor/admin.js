@@ -1,6 +1,6 @@
 // Panel del dueño. Lo que protege los datos son las reglas de Firestore, no esta página.
 import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp, query, orderBy, limit, registrar, NEGOCIO } from "./fb.js?v=4";
-import { tablero } from "./pedidos.js?v=3";
+import { tablero } from "./pedidos.js?v=4";
 
 const $ = id => document.getElementById(id);
 const fallo = e => { $("aviso").textContent = mensajeError(e); };
@@ -26,7 +26,7 @@ const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
-  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #guardar").forEach(x => { x.disabled = true; });
+  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #nuevo-plato button, #nuevo-plato select, #guardar").forEach(x => { x.disabled = true; });
 }
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
@@ -169,7 +169,7 @@ function pintarClientes() {
 // Menús (ofertas) y platos, cada uno con su categoría.
 const articulos = () => [
   ...Object.entries(OFERTAS).map(([id, [plato, nombre, desc, precio, antes]]) => ({ id, categoria: "Menús", nombre, desc, precio, antes, original: `img/${plato}.jpg` })),
-  ...Object.entries(PLATOS).map(([id, [categoria, nombre, desc, precio]]) => ({ id, categoria, nombre, desc, precio, antes: 0, original: `img/${id}.jpg` }))
+  ...Object.entries(PLATOS).map(([id, p]) => ({ id, categoria: p[0], nombre: p[1], desc: p[2], precio: p[3], antes: 0, original: `img/${id}.jpg`, nuevo: !!p.nuevo }))
 ];
 const MAX_FOTO = 40000, MAX_CARTA = 950000, MAX_SUBIDAS = 3; // Firestore admite 1 MB por documento
 
@@ -198,7 +198,9 @@ function filaDe(a, c) {
   // «foto» es la que se ve en la web (vacía: la original); «otras», las subidas que se guardan sin mostrar.
   fila.foto = c.foto || "";
   fila.fotos = [fila.foto, ...(c.otras || [])].filter(Boolean);
-  fila.sinOriginal = !!c.sinOriginal; // el local ha quitado la foto que venía de fábrica
+  fila.sinOriginal = !!c.sinOriginal || !!a.nuevo; // sin foto de fábrica (quitada, o plato añadido por el local)
+  fila.nuevo = !!a.nuevo;
+  fila.categoria = a.categoria;
   const galeria = nodo("div", "", "galeria");
   const elegir = nodo("input"), camara = nodo("input");
   for (const i of [elegir, camara]) Object.assign(i, { type: "file", accept: "image/*", hidden: true });
@@ -218,7 +220,7 @@ function filaDe(a, c) {
   const recuperar = redondo("Recuperar la foto original", "M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5");
   const pintar = () => {
     subir.disabled = disparar.disabled = fila.fotos.length >= MAX_SUBIDAS;
-    recuperar.hidden = !fila.sinOriginal;
+    recuperar.hidden = !fila.sinOriginal || fila.nuevo;
     if (fila.sinOriginal && !fila.foto) fila.foto = fila.fotos[0] || ""; // se muestra la primera que quede
     galeria.replaceChildren(...[...(fila.sinOriginal ? [] : [""]), ...fila.fotos].map(url => {
       const n = url ? fila.fotos.indexOf(url) + 1 : 0;
@@ -297,16 +299,58 @@ function filaDe(a, c) {
   const venta = nodo("div", "", "venta");
   venta.append(cifra("Antes (tachado) €", antes), cifra("Precio €", precio), etiqueta);
 
-  fila.append(foto, textos, venta);
+  // Barra de la fila: subir, bajar y, en los platos añadidos, quitar.
+  const barra = nodo("div", "", "orden-col");
+  const mover = (titulo, trazo, paso) => {
+    const b = redondo(titulo, trazo);
+    b.onclick = () => {
+      const otra = paso < 0 ? fila.previousElementSibling : fila.nextElementSibling;
+      if (!otra || !otra.classList.contains("fila")) return;
+      if (paso < 0) otra.before(fila); else otra.after(fila);
+      b.focus();
+      sinGuardar();
+    };
+    return b;
+  };
+  barra.append(mover("Subir en la carta", "M12 19V5M6 11l6-6 6 6", -1), mover("Bajar en la carta", "M12 5v14M6 13l6 6 6-6", 1));
+  if (a.nuevo) {
+    const quitar = redondo("Quitar este plato", "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13");
+    const si = redondo("Confirmar: quitar el plato", "M5 12.5l4.5 4.5L19 7.5"), no = redondo("No quitar", "M6 6l12 12M18 6L6 18");
+    const pedir = ver => { quitar.hidden = ver; si.hidden = no.hidden = !ver; };
+    quitar.onclick = () => pedir(true);
+    no.onclick = () => pedir(false);
+    si.onclick = () => { const caja = fila.parentNode; fila.remove(); contar(caja); sinGuardar(); };
+    pedir(false);
+    barra.append(quitar, si, no);
+    const alergenos = nodo("fieldset", "", "alergenos-plato");
+    alergenos.append(nodo("legend", "Alérgenos"), ...ALERGENOS.map(x => {
+      const e = nodo("label"), i = Object.assign(nodo("input"), { type: "checkbox", value: x, checked: (c.alergenos || []).includes(x) });
+      e.append(i, x);
+      return e;
+    }));
+    textos.append(alergenos);
+  }
+
+  fila.append(barra, foto, textos, venta);
   return fila;
 }
 
+// Número de platos de una categoría y del total.
+function contar(caja) {
+  const n = caja.querySelectorAll(".fila").length;
+  caja.querySelector("summary small").textContent = n === 1 ? "1 plato" : `${n} platos`;
+  $("n-carta").textContent = $("carta").querySelectorAll(".fila").length;
+}
+
 function pintarCarta(cambios) {
+  sumarPlatos(cambios);
   const grupos = new Map();
   for (const a of articulos()) {
     if (!grupos.has(a.categoria)) grupos.set(a.categoria, []);
-    grupos.get(a.categoria).push(filaDe(a, cambios[a.id] || {}));
+    grupos.get(a.categoria).push(a);
   }
+  for (const [categoria, lista] of grupos)
+    grupos.set(categoria, ordenar(lista.map(a => [a.id, [a.categoria, a]]), cambios).map(([id, [, a]]) => filaDe(a, cambios[id] || {})));
   $("n-carta").textContent = articulos().length;
   // Un desplegable por categoría; al repintar se quedan abiertos los que lo estaban.
   const abiertos = new Set([...$("carta").querySelectorAll("details[open]")].map(d => d.dataset.categoria));
@@ -323,10 +367,25 @@ function pintarCarta(cambios) {
   soloLectura();
 }
 
+// Plato nuevo: una fila vacía al final de su categoría; se publica al pulsar «Guardar carta».
+$("np-categoria").append(...CATEGORIAS.map(c => nodo("option", c)));
+$("np-anadir").onclick = () => {
+  const categoria = $("np-categoria").value, caja = $("carta").querySelector(`details[data-categoria="${categoria}"]`);
+  if (!caja) return;
+  const fila = filaDe({ id: "n-" + Date.now().toString(36), categoria, nombre: "", desc: "", precio: "", antes: 0, original: "", nuevo: true }, { precio: "" });
+  caja.append(fila);
+  caja.open = true;
+  contar(caja);
+  soloLectura();
+  sinGuardar();
+  fila.querySelector(".nombre").focus();
+  fila.scrollIntoView({ block: "nearest" });
+};
+
 $("guardar").onclick = async () => {
   const platos = {}, base = new Map(articulos().map(a => [a.id, a]));
   for (const fila of $("carta").querySelectorAll(".fila")) {
-    const a = base.get(fila.dataset.id);
+    const a = base.get(fila.dataset.id) || { id: fila.dataset.id, nombre: "este plato nuevo", desc: "", antes: 0 };
     const precio = parseFloat(fila.querySelector(".precio").value);
     const nombre = fila.querySelector(".nombre").value.trim(), descripcion = fila.querySelector(".descripcion").value.trim();
     if (!(precio >= 0)) { $("guardado").textContent = `Revisa el precio de ${a.nombre}: está vacío o es negativo.`; return; }
@@ -342,6 +401,8 @@ $("guardar").onclick = async () => {
     const otras = fila.fotos.filter(u => u !== fila.foto);
     if (otras.length) cambio.otras = otras;
     if (fila.sinOriginal) cambio.sinOriginal = true;
+    cambio.orden = [...fila.parentNode.querySelectorAll(".fila")].indexOf(fila);
+    if (fila.nuevo) Object.assign(cambio, { nuevo: true, categoria: fila.categoria, nombre, descripcion, alergenos: [...fila.querySelectorAll(".alergenos-plato input:checked")].map(i => i.value) });
   }
   if (JSON.stringify(platos).length > MAX_CARTA) { $("guardado").textContent = "Hay demasiadas fotos subidas: vuelve alguna a la original."; return; }
   $("guardado").textContent = "Guardando…";

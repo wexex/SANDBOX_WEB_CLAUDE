@@ -129,6 +129,13 @@
   #carta summary small { color:var(--suave); }
   #carta summary::after { content:""; margin-left:auto; margin-right:4px; width:9px; height:9px; border:solid var(--almagra); border-width:0 3px 3px 0; transform:rotate(45deg); transition:transform .15s; }
   #carta details[open] summary::after { transform:rotate(225deg); }
+  #nuevo-plato { display:flex; gap:8px; flex-wrap:wrap; }
+  #nuevo-plato select { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; font:inherit; min-width:0; }
+  .fila .orden-col { display:flex; justify-content:flex-end; gap:8px; width:100%; }
+  .orden-col .camara { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:50%; flex:none; }
+  .orden-col [hidden] { display:none; }
+  .alergenos-plato { border:0; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; }
+  .alergenos-plato legend { font-size:13px; color:var(--suave); padding:0; }
   .foto-col { display:flex; flex-direction:column; align-items:center; gap:8px; width:320px; }
   .foto-col button { font-size:12px; padding:5px 10px; }
   .textos { flex:1 1 240px; display:grid; gap:8px; }
@@ -261,6 +268,10 @@
       <details class="caja">
         <summary><h2>Carta (<span id="n-carta">0</span>)</h2></summary>
         <p>Cambia fotos, títulos, descripciones y precios, marca lo agotado y pulsa Guardar. Los clientes lo ven al momento.</p>
+        <div id="nuevo-plato">
+          <select id="np-categoria" aria-label="Categoría del plato nuevo"></select>
+          <button type="button" id="np-anadir">Añadir plato</button>
+        </div>
         <div id="carta"></div>
         <div class="pie-carta"><button type="button" id="guardar">Guardar carta</button><p id="guardado" role="status"></p></div>
       </details>
@@ -276,7 +287,7 @@
     </main>
   </div>
 </main>
-<script src="platos.js?v=4"></script>
-<script type="module" src="admin.js?v=33"></script>
+<script src="platos.js?v=5"></script>
+<script type="module" src="admin.js?v=34"></script>
 </body>
 </html>

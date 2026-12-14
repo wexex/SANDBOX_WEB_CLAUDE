@@ -140,7 +140,7 @@ function empezar() {
   abierto = true;
   const fallo = e => fuera(mensajeError(e));
   paradas = [
-    onSnapshot(cartaDoc, d => { cambios = (d.data() || {}).platos || {}; pintar(); }, fallo),
+    onSnapshot(cartaDoc, d => { cambios = (d.data() || {}).platos || {}; sumarPlatos(cambios); pintar(); }, fallo),
     // Los pendientes se escuchan por estado (sin mirar la fecha) y los cerrados, solo los de hoy.
     onSnapshot(query(collection(db, "alcor_pedidos"), where("estado", "in", ["nuevo", "preparando", "listo"])), q => {
       activos = docsDe(q);

@@ -1,7 +1,7 @@
 // Pantalla de cocina (solo la cuenta del local). Los precios se calculan aquí: el cliente no envía ninguno.
 import { auth, db, entrar, seguirRol, signOut, onAuthStateChanged, cocinaDoc, setDoc, onSnapshot, serverTimestamp, mensajeError } from "./fb.js?v=4";
 import { tocar } from "./sonidos.js?v=1";
-import { tablero } from "./pedidos.js?v=3";
+import { tablero } from "./pedidos.js?v=4";
 
 const $ = id => document.getElementById(id);
 const fecha = t => t && t.toDate ? t.toDate() : new Date();

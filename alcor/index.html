@@ -265,7 +265,7 @@
 
 <div class="visor" id="visor" hidden role="dialog" aria-label="Foto ampliada"><figure><img alt=""><figcaption></figcaption></figure></div>
 
-<script src="platos.js?v=4"></script>
+<script src="platos.js?v=5"></script>
 <script>
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const $ = id => document.getElementById(id);
@@ -278,7 +278,7 @@ const fotoDe = (cambio, id) => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test
 // Si el local quita la foto original y no sube otra, sale un hueco con un plato dibujado.
 const SIN_FOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#f0e4cf"/><g fill="none" stroke="#b08d6a" stroke-width="2"><circle cx="60" cy="45" r="22"/><circle cx="60" cy="45" r="13"/></g></svg>');
 function ofertas(cambios) {
-  $('ofertas-lista').innerHTML = Object.entries(OFERTAS).map(([id, [plato, t, d, base, antes]]) => {
+  $('ofertas-lista').innerHTML = ordenar(Object.entries(OFERTAS), cambios).map(([id, [plato, t, d, base, antes]]) => {
     const c = cambios[id] || {}, p = typeof c.precio === 'number' ? c.precio : base;
     const previo = typeof c.antes === 'number' ? c.antes : antes;
     const foto = c.foto ? fotoDe(c, plato) : c.sinOriginal ? SIN_FOTO : `img/${plato}.jpg`;
@@ -293,13 +293,18 @@ ofertas({});
   b.onclick = () => { categoria = c; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); carta(); };
   $('filtros').insertBefore(b, $('buscar'));
 });
-$('alergenos').innerHTML = [...new Set(Object.values(PLATOS).flatMap(p => p[4]))].map(a => `<label><input type="checkbox" value="${a}">${a}</label>`).join('');
+// El filtro lista los alérgenos que hay en la carta, sin perder lo marcado.
+function filtroAlergenos() {
+  const marcados = [...document.querySelectorAll('#alergenos input:checked')].map(i => i.value);
+  $('alergenos').innerHTML = [...new Set(Object.values(PLATOS).flatMap(p => p[4]))].map(a => `<label><input type="checkbox" value="${a}"${marcados.includes(a) ? ' checked' : ''}>${a}</label>`).join('');
+}
+filtroAlergenos();
 
 const sinTildes = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function carta() {
   const q = sinTildes($('buscar').value.trim());
   const fuera = [...document.querySelectorAll('#alergenos input:checked')].map(i => i.value);
-  const lista = Object.entries(PLATOS).filter(([, [c, n, d, , al]]) =>
+  const lista = ordenar(Object.entries(PLATOS), window.CAMBIOS || {}).filter(([, [c, n, d, , al]]) =>
     (categoria === 'Todo' || c === categoria) && sinTildes(n + ' ' + d).includes(q) && !al.some(a => fuera.includes(a)));
   $('carta-lista').innerHTML = lista.map(([id, [, n, d, p, al]]) =>
     `<article data-id="${id}" class="plato${PLATOS[id].agotado ? ' agotado' : ''}"><button type="button" class="foto" data-ver="${id}" aria-label="Ver ${esc(n)}"><img src="${PLATOS[id].foto || `img/${id}.jpg`}" alt="${esc(n)}" loading="lazy"></button><div><h3>${esc(n)}</h3><p>${esc(d)}</p><small>${al.length ? 'Contiene: ' + al.join(', ') : 'Sin alérgenos declarados'}</small><footer><span class="precio">${PLATOS[id].antes > p ? `<s>${eur(PLATOS[id].antes)}</s>` : ''}${eur(p)}</span>${PLATOS[id].agotado ? '<b>Agotado hoy</b>' : ''}</footer></div></article>`).join('')
@@ -331,23 +336,25 @@ window.pintarEstado = modo => {
 };
 pintarEstado();
 window.aplicarCarta = cambios => {
+  sumarPlatos(cambios);
   for (const [id, p] of Object.entries(PLATOS)) {
     if (p.base === undefined) { p.base = p[3]; p.nombreBase = p[1]; p.descBase = p[2]; }
     const c = cambios[id] || {};
     p[1] = c.nombre || p.nombreBase;
     p[2] = c.descripcion || p.descBase;
     p[3] = typeof c.precio === 'number' ? c.precio : p.base;
-    p.foto = c.foto ? fotoDe(c, id) : c.sinOriginal ? SIN_FOTO : '';
+    p.foto = c.foto ? fotoDe(c, id) : c.sinOriginal || p.nuevo ? SIN_FOTO : '';
     p.antes = typeof c.antes === 'number' ? c.antes : 0;
     p.agotado = !!c.agotado;
   }
   window.CAMBIOS = cambios;
+  filtroAlergenos();
   ofertas(cambios);
   carta();
 };
 carta();
 // Comandas para recoger.
-import('./pedido.js?v=15');
+import('./pedido.js?v=16');
 </script>
 <script type="module" src="cuenta.js?v=16"></script>
 </body>

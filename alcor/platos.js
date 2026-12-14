@@ -37,3 +37,22 @@ const INGREDIENTES = {
 // Los de un menú son los de los platos que incluye.
 const ingredientesDe = id => Object.prototype.hasOwnProperty.call(INGREDIENTES, id) ? INGREDIENTES[id]
   : Object.prototype.hasOwnProperty.call(OFERTAS, id) ? [...new Set(OFERTAS[id][5].flatMap(x => INGREDIENTES[x]))] : [];
+
+// Platos que añade el local: viven en la carta (platos[id].nuevo) y se suman a PLATOS.
+const CATEGORIAS = [...new Set(Object.values(PLATOS).map(p => p[0]))];
+const ALERGENOS = ['gluten','crustáceos','huevo','pescado','cacahuetes','soja','lácteos','frutos secos','apio','mostaza','sésamo','sulfitos','altramuces','moluscos'];
+function sumarPlatos(cambios) {
+  for (const id of Object.keys(PLATOS)) if (PLATOS[id].nuevo) delete PLATOS[id];
+  for (const [id, c] of Object.entries(cambios || {})) {
+    if (!c || !c.nuevo || !/^n-[a-z0-9]+$/.test(id)) continue;
+    const p = [CATEGORIAS.includes(c.categoria) ? c.categoria : CATEGORIAS[0], String(c.nombre || 'Plato'), String(c.descripcion || ''),
+      Number(c.precio) || 0, Array.isArray(c.alergenos) ? c.alergenos.filter(a => ALERGENOS.includes(a)) : []];
+    p.nuevo = true;
+    PLATOS[id] = p;
+  }
+}
+// Orden manual dentro de cada categoría; lo que no lo tiene se queda como venía.
+function ordenar(entradas, cambios) {
+  const clave = ([id, p], i) => [CATEGORIAS.indexOf(p[0]), typeof (cambios[id] || {}).orden === 'number' ? cambios[id].orden : 1000 + i];
+  return entradas.map((e, i) => [clave(e, i), e]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
+}
