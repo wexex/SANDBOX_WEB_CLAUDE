@@ -51,8 +51,14 @@ function sumarPlatos(cambios) {
     PLATOS[id] = p;
   }
 }
-// Orden manual dentro de cada categoría; lo que no lo tiene se queda como venía.
-function ordenar(entradas, cambios) {
-  const clave = ([id, p], i) => [CATEGORIAS.indexOf(p[0]), typeof (cambios[id] || {}).orden === 'number' ? cambios[id].orden : 1000 + i];
-  return entradas.map((e, i) => [clave(e, i), e]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
+// Secciones de la carta. «Ofertas» es la franja de la web; el local puede mover cada plato de sección (cambios[id].categoria).
+const SECCIONES = ['Ofertas', ...CATEGORIAS];
+function seccionDe(id, cambios) {
+  const c = (cambios[id] || {}).categoria;
+  return SECCIONES.includes(c) ? c : Object.prototype.hasOwnProperty.call(OFERTAS, id) ? 'Ofertas' : PLATOS[id][0];
+}
+// Orden manual dentro de cada sección; lo que no lo tiene se queda como venía.
+function ordenar(ids, cambios) {
+  const clave = (id, i) => [SECCIONES.indexOf(seccionDe(id, cambios)), typeof (cambios[id] || {}).orden === 'number' ? cambios[id].orden : 1000 + i];
+  return ids.map((id, i) => [clave(id, i), id]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
 }

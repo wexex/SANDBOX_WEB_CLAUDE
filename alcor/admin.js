@@ -26,7 +26,7 @@ const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
-  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #nuevo-plato button, #nuevo-plato select, #guardar").forEach(x => { x.disabled = true; });
+  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #carta select, #nuevo-plato button, #nuevo-plato select, #guardar").forEach(x => { x.disabled = true; });
 }
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
@@ -168,7 +168,7 @@ function pintarClientes() {
 
 // Menús (ofertas) y platos, cada uno con su categoría.
 const articulos = () => [
-  ...Object.entries(OFERTAS).map(([id, [plato, nombre, desc, precio, antes]]) => ({ id, categoria: "Menús", nombre, desc, precio, antes, original: `img/${plato}.jpg` })),
+  ...Object.entries(OFERTAS).map(([id, [plato, nombre, desc, precio, antes]]) => ({ id, categoria: "Ofertas", nombre, desc, precio, antes, original: `img/${plato}.jpg` })),
   ...Object.entries(PLATOS).map(([id, p]) => ({ id, categoria: p[0], nombre: p[1], desc: p[2], precio: p[3], antes: 0, original: `img/${id}.jpg`, nuevo: !!p.nuevo }))
 ];
 const MAX_FOTO = 40000, MAX_CARTA = 950000, MAX_SUBIDAS = 3; // Firestore admite 1 MB por documento
@@ -200,7 +200,7 @@ function filaDe(a, c) {
   fila.fotos = [fila.foto, ...(c.otras || [])].filter(Boolean);
   fila.sinOriginal = !!c.sinOriginal || !!a.nuevo; // sin foto de fábrica (quitada, o plato añadido por el local)
   fila.nuevo = !!a.nuevo;
-  fila.categoria = a.categoria;
+  fila.categoria = SECCIONES.includes(c.categoria) ? c.categoria : a.categoria;
   const galeria = nodo("div", "", "galeria");
   const elegir = nodo("input"), camara = nodo("input");
   for (const i of [elegir, camara]) Object.assign(i, { type: "file", accept: "image/*", hidden: true });
@@ -312,7 +312,22 @@ function filaDe(a, c) {
     };
     return b;
   };
-  barra.append(mover("Subir en la carta", "M12 19V5M6 11l6-6 6 6", -1), mover("Bajar en la carta", "M12 5v14M6 13l6 6 6-6", 1));
+  const seccion = nodo("select");
+  seccion.setAttribute("aria-label", "Sección de " + (a.nombre || "este plato"));
+  seccion.append(...SECCIONES.map(x => nodo("option", x)));
+  seccion.value = fila.categoria;
+  seccion.onchange = () => {
+    const origen = fila.parentNode, destino = $("carta").querySelector(`details[data-categoria="${seccion.value}"]`);
+    fila.categoria = seccion.value;
+    destino.append(fila);
+    destino.open = true;
+    contar(origen);
+    contar(destino);
+    sinGuardar();
+    seccion.focus();
+    fila.scrollIntoView({ block: "nearest" });
+  };
+  barra.append(seccion, mover("Subir en la carta", "M12 19V5M6 11l6-6 6 6", -1), mover("Bajar en la carta", "M12 5v14M6 13l6 6 6-6", 1));
   if (a.nuevo) {
     const quitar = redondo("Quitar este plato", "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13");
     const si = redondo("Confirmar: quitar el plato", "M5 12.5l4.5 4.5L19 7.5"), no = redondo("No quitar", "M6 6l12 12M18 6L6 18");
@@ -344,13 +359,11 @@ function contar(caja) {
 
 function pintarCarta(cambios) {
   sumarPlatos(cambios);
-  const grupos = new Map();
-  for (const a of articulos()) {
-    if (!grupos.has(a.categoria)) grupos.set(a.categoria, []);
-    grupos.get(a.categoria).push(a);
-  }
-  for (const [categoria, lista] of grupos)
-    grupos.set(categoria, ordenar(lista.map(a => [a.id, [a.categoria, a]]), cambios).map(([id, [, a]]) => filaDe(a, cambios[id] || {})));
+  // Todas las secciones salen, también vacías, para poder mover platos a ellas.
+  const grupos = new Map(SECCIONES.map(s => [s, []]));
+  const porId = new Map(articulos().map(a => [a.id, a]));
+  for (const id of ordenar([...porId.keys()], cambios))
+    grupos.get(seccionDe(id, cambios)).push(filaDe(porId.get(id), cambios[id] || {}));
   $("n-carta").textContent = articulos().length;
   // Un desplegable por categoría; al repintar se quedan abiertos los que lo estaban.
   const abiertos = new Set([...$("carta").querySelectorAll("details[open]")].map(d => d.dataset.categoria));
@@ -368,7 +381,7 @@ function pintarCarta(cambios) {
 }
 
 // Plato nuevo: una fila vacía al final de su categoría; se publica al pulsar «Guardar carta».
-$("np-categoria").append(...CATEGORIAS.map(c => nodo("option", c)));
+$("np-categoria").append(...SECCIONES.map(c => nodo("option", c)));
 $("np-anadir").onclick = () => {
   const categoria = $("np-categoria").value, caja = $("carta").querySelector(`details[data-categoria="${categoria}"]`);
   if (!caja) return;
@@ -411,6 +424,7 @@ $("guardar").onclick = async () => {
     if (otras.length) cambio.otras = otras;
     if (fila.sinOriginal) cambio.sinOriginal = true;
     cambio.orden = [...fila.parentNode.querySelectorAll(".fila")].indexOf(fila);
+    if (fila.categoria !== a.categoria) cambio.categoria = fila.categoria;
     if (fila.nuevo) Object.assign(cambio, { nuevo: true, categoria: fila.categoria, nombre, descripcion, alergenos: [...fila.querySelectorAll(".alergenos-plato input:checked")].map(i => i.value) });
   }
   if (JSON.stringify(platos).length > MAX_CARTA) { $("guardado").textContent = "Hay demasiadas fotos subidas: vuelve alguna a la original."; return; }
