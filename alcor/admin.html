@@ -31,7 +31,7 @@
   .emblema { width:44px; height:44px; flex:none; }
   .marca span { display:flex; flex-direction:column; line-height:1.05; }
   .marca small { font:800 9.500px system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--albero); }
-  @media (max-width:420px) { header { padding:10px 12px; } .derecha { gap:8px; } header .marca { font-size:18px; gap:6px; } .emblema { width:34px; height:34px; } .marca small { font-size:7.500px; letter-spacing:.1em; } }
+  @media (max-width:420px) { header { padding:10px 12px; } .derecha { gap:8px; } header .marca { font-size:18px; gap:6px; } .marca small { font-size:7.500px; letter-spacing:.1em; } }
   header a { color:var(--albero); font-weight:700; }
   header a.ver-web { white-space:nowrap; display:inline-flex; align-items:center; gap:8px; background:var(--albero); color:var(--tinta); text-decoration:none; font-weight:800; border-radius:99px; padding:9px 18px; box-shadow:0 3px 0 rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s, background .12s; }
   header a.ver-web:hover, header a.ver-web:focus-visible { background:#ffc53d; transform:translateY(-1px); box-shadow:0 5px 0 rgba(0,0,0,.35); }
@@ -159,7 +159,7 @@
   button.icono.confirmar { color:#fff; background:#2f6b3a; border-color:#2f6b3a; }
   @media (max-width:700px) { header .marca span { display:none; } .derecha { gap:6px; } #b-abierto span { display:none; } }
   @media (max-width:520px) { header a.ver-web { padding:8px; } header a.ver-web span { display:none; } }
-  @media (max-width:420px) { header a.ver-web { padding:7px; gap:0; } .emblema { width:32px; height:32px; } header .marca { font-size:17px; } header { column-gap:8px; } }
+  @media (max-width:420px) { header a.ver-web { padding:7px; gap:0; } header .marca { font-size:17px; } header { column-gap:8px; } }
   .pie-carta { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:18px; }
   #guardar { padding:12px 28px; }
   #guardado { margin:0; align-self:stretch; text-align:center; background:var(--cal); border:2px solid var(--albero); border-radius:12px; padding:10px 14px; font-weight:700; font-size:14.5px; }
@@ -205,6 +205,10 @@
   @media (max-width:420px) { header { padding-inline:8px; column-gap:4px; } .derecha { gap:4px; } header a.ver-web { padding:7px; } }
   /* Registros: alto fijo, se desplaza por dentro. */
   #l-registros { height:420px; overflow-y:auto; overscroll-behavior:contain; padding-right:6px; }
+  /* Barra superior: mismas medidas que la web */
+  @media (max-width:1100px) { header { padding:8px 12px; } }
+  @media (max-width:520px) { #foto { width:36px; height:36px; } }
+  @media (max-width:400px) { header { padding:8px 6px; } }
 </style>
 </head>
 <body>
