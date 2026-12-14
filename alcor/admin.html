@@ -209,6 +209,11 @@
   @media (max-width:1100px) { header { padding:8px 12px; } }
   @media (max-width:520px) { #foto { width:36px; height:36px; } }
   @media (max-width:400px) { header { padding:8px 6px; } }
+  /* Pantalla de trabajo: barra alta y botones grandes */
+  header { min-height:88px; padding-block:6px; } header .emblema, #foto { width:56px; height:56px; }
+  header #b-abierto, header a.ver-web { height:72px; min-width:72px; justify-content:center; font-size:17px; }
+  header a.ver-web svg { width:28px; height:28px; }
+  @media (max-width:560px) { header { min-height:76px; padding-block:4px; } header .emblema, #foto { width:44px; height:44px; } header #b-abierto, header a.ver-web { height:64px; min-width:52px; border-radius:18px; } header a.ver-web { width:52px; } }
 </style>
 </head>
 <body>
