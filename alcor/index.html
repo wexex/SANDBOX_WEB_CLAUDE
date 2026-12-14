@@ -62,9 +62,8 @@
   #carta-lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:20px; }
   .plato { background:#fff; border-radius:22px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 2px 10px rgba(52,23,15,.08); transition:transform .25s, box-shadow .25s; }
   .plato:hover { transform:translateY(-5px); box-shadow:0 14px 30px rgba(52,23,15,.18); }
-  .plato .foto { border:0; padding:0; cursor:zoom-in; aspect-ratio:4/3; overflow:hidden; background:#eee; }
-  .plato .foto img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s; }
-  .plato:hover .foto img { transform:scale(1.07); }
+  .plato .foto { border:0; padding:0; aspect-ratio:4/3; overflow:hidden; background:#eee; }
+  .plato .foto img { width:100%; height:100%; object-fit:cover; display:block; }
   .plato div { padding:14px 16px; display:flex; flex-direction:column; flex:1; }
   .plato h3 { margin:0; font-size:18px; }
   .plato p { margin:4px 0; color:var(--suave); font-size:14px; }
@@ -109,9 +108,6 @@
   .codigo { font:900 28px ui-monospace,monospace; letter-spacing:.12em; }
   .pie { margin-top:54px; background:var(--tinta); color:#f0ddc4; text-align:center; padding:24px 74px; font-size:14px; }
   [hidden] { display:none !important; }
-  .visor { position:fixed; inset:0; background:rgba(20,8,4,.93); z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; cursor:zoom-out; }
-  .visor figure { margin:0; max-width:900px; color:#fff; text-align:center; font-weight:800; }
-  .visor img { max-width:100%; max-height:80vh; border-radius:18px; display:block; margin:0 auto 10px; }
   /* Menú con icono y texto; en el móvil, solo el icono. Todo en una fila. */
   @media (max-width:1100px) { .barra { gap:8px; padding:8px 12px; } nav { gap:10px; font-size:13.5px; } nav a { gap:3px; } nav a svg { width:16px; height:16px; } .boton-panel span { display:none; } }
   @media (max-width:900px) { .marca span { display:none; } }
@@ -272,7 +268,6 @@
 
 <div class="pie">La Alcorería · Demostración · Sin publicidad · La cuenta es opcional · <a href="privacidad.html">Privacidad</a> · <a href="admin.html">Acceso del local</a></div>
 
-<div class="visor" id="visor" hidden role="dialog" aria-label="Foto ampliada"><figure><img alt=""><figcaption></figcaption></figure></div>
 
 <script src="platos.js?v=6"></script>
 <script>
@@ -343,22 +338,11 @@ function carta() {
   });
   $('carta-lista').innerHTML = lista.map(id => {
     const v = vista(id);
-    return `<article data-id="${id}" class="plato${v.agotado ? ' agotado' : ''}"><button type="button" class="foto" data-ver="${id}" aria-label="Ver ${esc(v.n)}"><img src="${v.foto}" alt="${esc(v.n)}" loading="lazy"></button><div><h3>${esc(v.n)}</h3><p>${esc(v.d)}</p><small>${v.al.length ? 'Contiene: ' + v.al.join(', ') : 'Sin alérgenos declarados'}</small><footer><span class="precio">${v.antes > v.precio ? `<s>${eur(v.antes)}</s>` : ''}${eur(v.precio)}</span>${v.agotado ? '<b>Agotado hoy</b>' : ''}</footer></div></article>`;
+    return `<article data-id="${id}" class="plato${v.agotado ? ' agotado' : ''}"><div class="foto"><img src="${v.foto}" alt="${esc(v.n)}" loading="lazy"></div><div><h3>${esc(v.n)}</h3><p>${esc(v.d)}</p><small>${v.al.length ? 'Contiene: ' + v.al.join(', ') : 'Sin alérgenos declarados'}</small><footer><span class="precio">${v.antes > v.precio ? `<s>${eur(v.antes)}</s>` : ''}${eur(v.precio)}</span>${v.agotado ? '<b>Agotado hoy</b>' : ''}</footer></div></article>`;
   }).join('') || '<p class="vacio">No hay platos con esos filtros.</p>';
 }
 $('buscar').oninput = carta;
 $('alergenos').onchange = carta;
-
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ver]');
-  if (!b) return;
-  const ver = b.dataset.ver, img = $('visor').querySelector('img');
-  img.src = vista(ver).foto; img.alt = vista(ver).n;
-  $('visor').querySelector('figcaption').textContent = vista(ver).n;
-  $('visor').hidden = false;
-});
-$('visor').onclick = () => $('visor').hidden = true;
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('visor').hidden = true; });
 
 // Estado del local: manda la cocina; el horario solo si la cocina no ha puesto ninguno.
 window.pintarEstado = modo => {
