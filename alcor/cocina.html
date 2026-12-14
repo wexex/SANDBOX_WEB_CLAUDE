@@ -89,6 +89,14 @@
   @media (max-width:1100px) { header { padding:8px 12px; } }
   @media (max-width:520px) { .cuenta { width:36px; height:36px; } }
   @media (max-width:400px) { header { padding:8px 6px; } }
+  /* Botones grandes para tocar trabajando; la barra mide igual que las demás */
+  header { padding:4px 20px; } .cabecera { min-height:56px; }
+  #barra button, #b-panel { height:56px; min-height:56px; min-width:56px; justify-content:center; }
+  @media (max-width:1100px) { header { padding:2px 12px; } }
+  @media (max-width:700px) { #b-panel svg { width:26px; height:26px; } }
+  @media (max-width:1040px) { #barra button { width:56px; } #barra [data-modo] svg, #b-avisos svg { width:26px; height:26px; } }
+  @media (max-width:560px) { #barra button, #b-panel { width:52px; height:52px; min-width:52px; min-height:52px; } #volumen { display:none; } }
+  @media (max-width:400px) { header { padding:2px 6px; } }
 </style>
 </head>
 <body>
