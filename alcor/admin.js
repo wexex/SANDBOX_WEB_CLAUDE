@@ -288,13 +288,13 @@ function filaDe(a, c) {
   const textos = nodo("div", "", "textos");
   textos.append(campo("Título", "nombre", c.nombre || a.nombre, 60), campo("Descripción", "descripcion", c.descripcion || a.desc, 140));
 
-  const precio = Object.assign(nodo("input", "", "precio"), { type: "number", min: "0", step: "0.1", value: typeof c.precio === "number" ? c.precio : a.precio });
+  const precio = Object.assign(nodo("input", "", "precio"), { type: "number", min: "0", step: "0.01", value: typeof c.precio === "number" ? c.precio : a.precio });
   precio.setAttribute("aria-label", "Precio de " + a.nombre);
   const agotado = Object.assign(nodo("input"), { type: "checkbox", checked: !!c.agotado });
   const etiqueta = nodo("label", "", "agotado");
   etiqueta.append(agotado, "Agotado");
   // Precio anterior: si es mayor que el precio, la web lo muestra tachado.
-  const antes = Object.assign(nodo("input", "", "antes"), { type: "number", min: "0", step: "0.1", placeholder: "Sin oferta", value: (typeof c.antes === "number" ? c.antes : a.antes) || "" });
+  const antes = Object.assign(nodo("input", "", "antes"), { type: "number", min: "0", step: "0.01", placeholder: "Sin oferta", value: (typeof c.antes === "number" ? c.antes : a.antes) || "" });
   const cifra = (rotulo, input) => { const e = nodo("label", "", "cifra"); e.append(nodo("small", rotulo), input); return e; };
   const venta = nodo("div", "", "venta");
   venta.append(cifra("Antes (tachado) €", antes), cifra("Precio €", precio), etiqueta);
@@ -386,12 +386,21 @@ $("guardar").onclick = async () => {
   const platos = {}, base = new Map(articulos().map(a => [a.id, a]));
   for (const fila of $("carta").querySelectorAll(".fila")) {
     const a = base.get(fila.dataset.id) || { id: fila.dataset.id, nombre: "este plato nuevo", desc: "", antes: 0 };
+    // Si algo no vale, se abre su categoría y el aviso sale en la propia casilla.
+    const fallaEn = (clase, texto) => {
+      const i = fila.querySelector(clase);
+      $("guardado").textContent = texto;
+      fila.closest("details").open = true;
+      i.setCustomValidity(texto);
+      i.addEventListener("input", () => i.setCustomValidity(""), { once: true });
+      i.reportValidity();
+    };
     const precio = parseFloat(fila.querySelector(".precio").value);
     const nombre = fila.querySelector(".nombre").value.trim(), descripcion = fila.querySelector(".descripcion").value.trim();
-    if (!(precio >= 0)) { $("guardado").textContent = `Revisa el precio de ${a.nombre}: está vacío o es negativo.`; return; }
-    if (!nombre) { $("guardado").textContent = `Falta el título de ${a.nombre}.`; return; }
+    if (!(precio >= 0)) return fallaEn(".precio", `Revisa el precio de ${a.nombre}: está vacío o es negativo.`);
+    if (!nombre) return fallaEn(".nombre", `Falta el título de ${a.nombre}.`);
     const antes = parseFloat(fila.querySelector(".antes").value) || 0;
-    if (antes && antes <= precio) { $("guardado").textContent = `En ${nombre}, el precio tachado debe ser mayor que el precio (o déjalo vacío).`; return; }
+    if (antes && antes <= precio) return fallaEn(".antes", `En ${nombre}, el precio tachado debe ser mayor que el precio (o déjalo vacío).`);
     const cambio = platos[a.id] = { precio, agotado: fila.querySelector(".agotado input").checked };
     // Solo se guarda lo que cambia respecto a la carta original.
     if (nombre !== a.nombre) cambio.nombre = nombre;
