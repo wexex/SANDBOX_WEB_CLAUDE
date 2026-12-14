@@ -93,6 +93,7 @@ document.head.append(el("style", { textContent: `
   body.con-pedido .flotantes { bottom:80px; }
   body.con-pedido .pie { padding-bottom:96px; }
   #pedido { width:min(480px,calc(100% - 20px)); max-height:calc(100% - 20px); border:0; border-radius:20px; padding:18px; background:var(--cal); color:var(--tinta); }
+  #pedido { overscroll-behavior:contain; } html:has(#pedido[open]), html:has(#pedido[open]) body { overflow:hidden; }
   #pedido::backdrop { background:rgba(20,8,4,.7); }
   #pedido h2 { font-size:26px; margin-bottom:8px; }
   .linea { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:9px 0; border-bottom:1px solid #e8d8bd; }
@@ -266,7 +267,6 @@ dialogo.innerHTML = `<h2>Tu pedido para recoger</h2>
   <div class="pie-pedido"><button type="button" class="cerrar-pedido" id="p-cerrar">Cerrar</button><button type="button" class="boton" id="p-enviar"></button></div>`;
 document.body.append(barra, dialogo);
 
-let enviado = "";  // código del último pedido enviado, mientras se enseña la confirmación
 function pintar() {
   tarjetas();
   const n = unidades();
@@ -275,21 +275,20 @@ function pintar() {
   document.body.classList.toggle("con-pedido", !barra.hidden);
   barra.textContent = n ? `Ver pedido (${n}) · ${eur(total())}` : marcha ? textoBarra() : "";
   pintarSeguimiento();
-  $("p-cuerpo").hidden = !!enviado || !n;
-  $("p-enviar").hidden = !!enviado || !n;
+  $("p-cuerpo").hidden = !n;
+  $("p-enviar").hidden = !n;
   $("p-total").textContent = eur(total());
   const sinPedidos = modo === "pausado" || modo === "cerrado";
   const agotado = lineas().some(([id]) => dato(id).agotado);
-  $("p-aviso").textContent = enviado ? `Pedido enviado. Tu código es ${enviado}: dilo al recoger.`
-    : !n ? "Tu pedido está vacío."
+  $("p-aviso").textContent = !n ? "Tu pedido está vacío."
     : marcha ? `Ya tienes un pedido en marcha (${pedido.codigo}). Recógelo o anúlalo antes de enviar otro.`
     : modo === "cerrado" ? "Ahora mismo estamos cerrados: no se admiten pedidos."
     : modo === "pausado" ? "Ahora mismo no se admiten pedidos. Prueba en un rato."
     : agotado ? "Hay algo agotado hoy: quítalo para poder enviar."
     : modo === "ajetreado" ? "Cocina muy ocupada: puede tardar unos 15 minutos más." : "";
   // El aviso tiene que verse: ámbar si hay demora, rojo si no se puede enviar, verde al confirmarse.
-  const grave = !enviado && !!n && (sinPedidos || marcha || agotado);
-  $("p-aviso").className = enviado ? "bien" : grave ? "alerta grave" : n && modo === "ajetreado" ? "alerta" : "nota";
+  const grave = !!n && (sinPedidos || marcha || agotado);
+  $("p-aviso").className = grave ? "alerta grave" : n && modo === "ajetreado" ? "alerta" : "nota";
   $("p-lineas").replaceChildren(...lineas().map(([id, c]) => {
     const d = dato(id);
     return el("div", { className: "linea" },
@@ -326,13 +325,15 @@ async function enviar() {
     // Las reglas solo dejan un pedido en marcha por cuenta: este documento apunta al último.
     lote.set(activoDoc(u.uid), { pedido: pedido.id, actualizado: serverTimestamp() });
     await lote.commit();
-    enviado = codigo;
     sonar("enviado");
     carrito = {};
     sin = {};
     abiertas.clear();
     guardar();
     $("p-nota").value = "";
+    // Sin pantalla de confirmación: se cierra y se salta arriba, donde sale el pedido con su código.
+    dialogo.close();
+    scrollTo({ top: 0, behavior: "instant" });
   } catch (e) {
     const c = (e && e.code) || "";
     $("p-error").textContent = c === "permission-denied"
@@ -345,9 +346,8 @@ async function enviar() {
   pintar();
 }
 
-barra.onclick = () => { if (!unidades()) return seguimiento.scrollIntoView(); enviado = ""; $("p-error").textContent = ""; pintar(); dialogo.showModal(); };
+barra.onclick = () => { if (!unidades()) return seguimiento.scrollIntoView(); $("p-error").textContent = ""; pintar(); dialogo.showModal(); };
 $("p-cerrar").onclick = () => dialogo.close();
-dialogo.addEventListener("close", () => { enviado = ""; });
 $("p-enviar").onclick = enviar;
 
 onSnapshot(cocinaDoc, d => { modo = (d.data() || {}).modo || "normal"; window.pintarEstado((d.data() || {}).modo); pintar(); }, () => {});
