@@ -133,6 +133,11 @@
   @media (max-width:600px) { .sellos { grid-template-columns:repeat(4,1fr); } .sellos span { width:100%; height:auto; aspect-ratio:1; font-size:20px; } .sellos span.premio { font-size:14px; } }
   .ofertas { scrollbar-width:none; }
   .ofertas::-webkit-scrollbar { display:none; }
+  .carrusel { position:relative; }
+  .flecha { position:absolute; top:85px; z-index:5; display:flex; align-items:center; justify-content:center; width:42px; height:42px; padding:0; border-radius:50%; border:2px solid var(--almagra); background:#fff; color:var(--almagra); box-shadow:0 3px 10px rgba(52,23,15,.3); cursor:pointer; }
+  .flecha.izq { left:-8px; } .flecha.der { right:-8px; }
+  .flecha:disabled { opacity:.35; cursor:default; }
+  @media (max-width:600px) { .flecha { top:36px; width:34px; height:34px; } .flecha.izq { left:-10px; } .flecha.der { right:-10px; } }
   @media (max-width:600px) { .ofertas { margin:0 -12px; gap:8px; padding:4px 0 14px; } .oferta { flex:0 0 calc((100% - 16px) / 3); min-width:0; flex-direction:column; gap:6px; padding:6px; text-align:center; border-radius:16px; } .oferta img { width:100%; height:auto; aspect-ratio:1; border-radius:11px; } .oferta > div { flex:1; display:flex; flex-direction:column; } .oferta p { display:none; } .oferta h3 { margin-bottom:4px; font-size:14px; line-height:1.25; overflow-wrap:anywhere; } .oferta .precio { margin-top:auto; font-size:17px; } .oferta .precio s { display:block; margin:0; } }
   @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
@@ -176,7 +181,11 @@
 
 <section id="ofertas">
   <h2>Ofertas del pueblo</h2>
-  <div class="ofertas" id="ofertas-lista"></div>
+  <div class="carrusel">
+    <button type="button" class="flecha izq" aria-label="Ofertas anteriores" title="Ofertas anteriores" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ofertas" id="ofertas-lista"></div>
+    <button type="button" class="flecha der" aria-label="Más ofertas" title="Más ofertas" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
 </section>
 
 <section id="carta">
@@ -276,6 +285,16 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fotoDe = (cambio, id) => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(cambio.foto || '') ? cambio.foto : `img/${id}.jpg`;
 // Si el local quita la foto original y no sube otra, sale un hueco con un plato dibujado.
 const SIN_FOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#f0e4cf"/><g fill="none" stroke="#b08d6a" stroke-width="2"><circle cx="60" cy="45" r="22"/><circle cx="60" cy="45" r="13"/></g></svg>');
+// Flechas de la franja de ofertas: salen solo si no caben todas.
+function flechas() {
+  const l = $('ofertas-lista'), max = l.scrollWidth - l.clientWidth, [izq, der] = document.querySelectorAll('.carrusel .flecha');
+  izq.hidden = der.hidden = max <= 4;
+  izq.disabled = l.scrollLeft <= 4;
+  der.disabled = l.scrollLeft >= max - 4;
+}
+document.querySelectorAll('.carrusel .flecha').forEach(b => b.onclick = () => $('ofertas-lista').scrollBy({ left: (b.classList.contains('izq') ? -0.8 : 0.8) * $('ofertas-lista').clientWidth, behavior: 'smooth' }));
+$('ofertas-lista').addEventListener('scroll', flechas);
+new ResizeObserver(flechas).observe($('ofertas-lista'));
 // Datos a la vista de un plato o un menú, esté en la sección que esté.
 function vista(id) {
   if (Object.prototype.hasOwnProperty.call(PLATOS, id)) {
@@ -296,6 +315,7 @@ function ofertas() {
     const v = vista(id);
     return `<article data-id="${id}" class="oferta${v.agotado ? ' agotado' : ''}"><img src="${v.foto}" alt="" loading="lazy"><div><h3>${esc(v.n)}</h3><p>${esc(v.d)}</p><div class="precio">${v.antes > v.precio ? `<s>${eur(v.antes)}</s>` : ''}${eur(v.precio)}${v.agotado ? ' <b>Agotado hoy</b>' : ''}</div></div></article>`;
   }).join('');
+  flechas();
 }
 ofertas();
 
