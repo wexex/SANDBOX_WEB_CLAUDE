@@ -392,7 +392,7 @@ $("guardar").onclick = async () => {
     if (!nombre) { $("guardado").textContent = `Falta el título de ${a.nombre}.`; return; }
     const antes = parseFloat(fila.querySelector(".antes").value) || 0;
     if (antes && antes <= precio) { $("guardado").textContent = `En ${nombre}, el precio tachado debe ser mayor que el precio (o déjalo vacío).`; return; }
-    const cambio = platos[a.id] = { precio, agotado: fila.querySelector("[type=checkbox]").checked };
+    const cambio = platos[a.id] = { precio, agotado: fila.querySelector(".agotado input").checked };
     // Solo se guarda lo que cambia respecto a la carta original.
     if (nombre !== a.nombre) cambio.nombre = nombre;
     if (descripcion && descripcion !== a.desc) cambio.descripcion = descripcion;
