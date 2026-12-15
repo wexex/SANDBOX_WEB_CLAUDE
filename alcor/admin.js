@@ -637,8 +637,10 @@ async function limpiarViejos() {
   } catch (e) { console.warn("Limpieza de registros:", e && e.code); }
 }
 // Copia de seguridad: descarga todos los registros y pedidos en un fichero, por si se quiere guardar antes de que se borren.
-$("b-copia").onclick = async () => {
-  const b = $("b-copia"); b.disabled = true;
+$("b-copia").onclick = () => { $("copia-aviso").hidden = !$("copia-aviso").hidden; };
+$("copia-no").onclick = () => { $("copia-aviso").hidden = true; };
+$("copia-si").onclick = async () => {
+  const b = $("copia-si"); b.disabled = true;
   try {
     const hoy = new Date().toISOString().slice(0, 10);
     const todo = async c => (await getDocs(query(collection(db, c), orderBy("creado")))).docs.map(d => JSON.parse(JSON.stringify({ id: d.id, ...d.data() }, (k, v) => v && typeof v.toDate === "function" ? v.toDate().toISOString() : v)));
@@ -650,6 +652,7 @@ $("b-copia").onclick = async () => {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   } catch (e) { $("l-registros").replaceChildren(nodo("p", mensajeError(e))); }
   b.disabled = false;
+  $("copia-aviso").hidden = true;
 };
 $("registros").ontoggle = cargarRegistros;
 document.querySelectorAll("[data-reg]").forEach(b => b.onclick = () => {
