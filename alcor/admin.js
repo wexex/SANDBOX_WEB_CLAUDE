@@ -832,15 +832,10 @@ const btnPers = document.createElement("button");
 btnPers.type = "button";
 btnPers.className = "claro";
 btnPers.textContent = "Personalizado…";
-const btnCerrarPal = document.createElement("button");
-btnCerrarPal.type = "button";
-btnCerrarPal.className = "claro";
-btnCerrarPal.textContent = "Cerrar";
-paletaPie.append(btnPers, btnCerrarPal);
+paletaPie.append(btnPers);
 paleta.append(paletaGrid, paletaPie);
 let paletaInp = null, nativoPendiente = null;
 function cerrarPaleta() { paleta.hidden = true; paletaInp = null; }
-btnCerrarPal.onclick = cerrarPaleta;
 btnPers.onclick = () => {
   if (!paletaInp) return;
   const objetivo = paletaInp;
