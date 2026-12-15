@@ -37,12 +37,19 @@ onSnapshot(doc(db, "alcor_local", "estilo"), s => {
   const d = s.data() || {};
   poner("--titulo", FUENTES[d.fuente] && d.fuente !== "clasica" ? FUENTES[d.fuente] : "");
   poner("--cuerpo", FUENTES[d.fuenteTexto] && d.fuenteTexto !== "moderna" ? FUENTES[d.fuenteTexto] : "");
-  poner("--almagra", HEX.test(d.cTitulos || "") ? d.cTitulos : "");
-  poner("--albero", HEX.test(d.cApoyo || "") ? d.cApoyo : "");
-  poner("--boton", HEX.test(d.cBoton || "") ? d.cBoton : "");
-  poner("--cal", HEX.test(d.cFondo || "") && luz(d.cFondo) >= 0.6 ? d.cFondo : "");
-  poner("--barra", HEX.test(d.cBarra || "") ? d.cBarra : "");
-  poner("--barra-texto", HEX.test(d.cBarra || "") && luz(d.cBarra) < 0.5 ? "#ffffff" : "");
+  // Un color igual al de fábrica no se aplica: así cada elemento conserva su aspecto original.
+  const color = (k, base) => HEX.test(d[k] || "") && d[k].toLowerCase() !== base ? d[k] : "";
+  poner("--almagra", color("cTitulos", "#a3231b"));
+  poner("--albero", color("cApoyo", "#f2b21b"));
+  const boton = color("cBoton", "#a3231b");
+  poner("--boton", boton);
+  poner("--boton-texto", boton ? (luz(boton) < 0.6 ? "#ffffff" : "#34170f") : "");
+  poner("--cal", luz(color("cFondo", "#fff7ea") || "#000000") >= 0.6 ? color("cFondo", "#fff7ea") : "");
+  const barra = color("cBarra", "#ffffff");
+  poner("--barra", barra);
+  poner("--barra-texto", barra && luz(barra) < 0.5 ? "#ffffff" : "");
+  poner("--barra-pie", barra);
+  poner("--barra-pie-texto", barra ? (luz(barra) < 0.5 ? "#ffffff" : "#34170f") : "");
   const img = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/;
   const actual = document.querySelector(".marca .emblema");
   if (typeof d.logo === "string" && img.test(d.logo)) {

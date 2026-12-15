@@ -55,13 +55,18 @@
   .logo-fila img { border-radius:12px; border:2px solid #e8d8bd; background:#fff; object-fit:contain; }
   .logo-fila img.cuadros { background:#fff repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0/16px 16px; }
   .logo-fila button[aria-pressed="true"] { background:var(--almagra); color:#fff; }
-  .logo-fila input[type=color] { width:44px; height:36px; padding:2px; cursor:pointer; }
   h3.sub { margin:10px 0 0; font:900 17px Georgia,serif; color:var(--almagra); }
   #e-ajustes[hidden] { display:none; }
   .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
   .campos-local select { border:2px solid #e8d8bd; border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
   .muestra { font-size:28px; font-weight:900; color:var(--almagra); margin:0; }
-  .colores-local input { width:64px; height:44px; padding:2px; cursor:pointer; }
+  .colores-local { display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:14px 10px; }
+  .colores-local label { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; font-size:13px; }
+  .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c, 0 3px 8px rgba(52,23,15,.25); transition:transform .12s, box-shadow .12s; }
+  .colores-local input[type=color]:hover, .logo-fila input[type=color]:hover { transform:scale(1.08); box-shadow:0 0 0 3px var(--almagra), 0 4px 10px rgba(52,23,15,.3); }
+  .colores-local input[type=color]::-webkit-color-swatch-wrapper, .logo-fila input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+  .colores-local input[type=color]::-webkit-color-swatch, .logo-fila input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
+  .colores-local input[type=color]::-moz-color-swatch, .logo-fila input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
   @media (max-width:420px) { main { padding:14px 10px; } .caja { padding:16px 12px; } }
   .caja { background:#fff; border-radius:20px; padding:20px; }
   h2 { font:900 24px Georgia,serif; color:var(--almagra); margin:0 0 12px; }
@@ -397,6 +402,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=47"></script>
+<script type="module" src="admin.js?v=48"></script>
 </body>
 </html>

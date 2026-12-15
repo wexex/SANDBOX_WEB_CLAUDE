@@ -83,13 +83,13 @@ function tarjetas() {
 
 document.head.append(el("style", { textContent: `
   .cant { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-  .cant button { border:0; border-radius:99px; background:var(--almagra); color:#fff; font-weight:800; min-width:34px; height:34px; padding:0 12px; }
+  .cant button { border:0; border-radius:99px; background:var(--boton,var(--almagra)); color:var(--boton-texto,#fff); font-weight:800; min-width:34px; height:34px; padding:0 12px; }
   .cant button:disabled { opacity:.35; cursor:default; }
   .cant b { min-width:1.4em; text-align:center; }
   .plato footer { gap:8px; flex-wrap:wrap; }
   .oferta .cant { margin-top:6px; }
   @media (max-width:600px) { .oferta .cant { gap:3px; } .oferta .cant button { min-width:28px; height:30px; padding:0 8px; font-size:13px; } }
-  #barra-pedido { position:fixed; left:14px; right:14px; bottom:12px; z-index:16; max-width:520px; margin:auto; border:0; border-radius:99px; background:var(--almagra); color:#fff; font-weight:900; padding:15px 20px; box-shadow:0 6px 20px rgba(52,23,15,.4); }
+  #barra-pedido { position:fixed; left:14px; right:14px; bottom:12px; z-index:16; max-width:520px; margin:auto; border:0; border-radius:99px; background:var(--boton,var(--almagra)); color:var(--boton-texto,#fff); font-weight:900; padding:15px 20px; box-shadow:0 6px 20px rgba(52,23,15,.4); }
   body.con-pedido .flotantes { bottom:80px; }
   body.con-pedido .pie { padding-bottom:96px; }
   #pedido { width:min(480px,calc(100% - 20px)); max-height:calc(100% - 20px); border:0; border-radius:20px; padding:18px; background:var(--cal); color:var(--tinta); }
