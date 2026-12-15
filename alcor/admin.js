@@ -700,7 +700,45 @@ const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Ro
 const COLORES = { cBarra: "#ffffff", cFondo: "#fff7ea", cBoton: "#a3231b", cTitulos: "#a3231b", cApoyo: "#f2b21b", cTarjeta: "#ffffff" };
 const MAX_LOGO = 60000, MAX_PORTADA = 160000;
 let pararEstilo = null, logo = "", portada = "", logoBmp = null, logoModo = "orig";
-for (const id of ["e-fuente", "e-fuenteTexto"]) for (const [k, t] of [["clasica", "Clásica"], ["moderna", "Moderna"], ["elegante", "Elegante"], ["redondeada", "Redondeada"]]) $(id).append(new Option(t, k));
+const NOMBRES_FUENTE = { clasica: "Clásica", moderna: "Moderna", elegante: "Elegante", redondeada: "Redondeada" };
+const listasFuente = [];
+for (const id of ["e-fuente", "e-fuenteTexto"]) {
+  const sel = $(id);
+  for (const [k, t] of Object.entries(NOMBRES_FUENTE)) sel.append(new Option(t, k));
+  const wrap = document.createElement("div");
+  wrap.className = "fuente-wrap";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fuente-btn";
+  const lista = document.createElement("div");
+  lista.className = "fuente-lista";
+  lista.hidden = true;
+  for (const [k, t] of Object.entries(NOMBRES_FUENTE)) {
+    const op = document.createElement("button");
+    op.type = "button";
+    op.className = "fuente-op";
+    op.dataset.valor = k;
+    op.style.fontFamily = FUENTES[k];
+    op.innerHTML = `<span>${t} · La Alcorería</span><small>Aa Bb</small>`;
+    op.onclick = () => {
+      sel.value = k;
+      lista.hidden = true;
+      sel.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    lista.append(op);
+  }
+  btn.onclick = () => {
+    const abrir = lista.hidden;
+    listasFuente.forEach(x => { x.lista.hidden = true; });
+    lista.hidden = !abrir;
+  };
+  wrap.append(btn, lista);
+  sel.after(wrap);
+  listasFuente.push({ sel, btn, lista });
+}
+document.addEventListener("click", ev => {
+  if (!ev.target.closest(".fuente-wrap")) listasFuente.forEach(x => { x.lista.hidden = true; });
+});
 $("e-fuente").value = "clasica"; $("e-fuenteTexto").value = "moderna";
 const luz = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const cambiado = () => { $("e-estado").textContent = "Hay cambios sin guardar."; };
@@ -715,6 +753,11 @@ function pintarEstilo() {
   $("e-portada-quitar").hidden = !portada;
   $("e-muestra").style.fontFamily = FUENTES[$("e-fuente").value];
   $("e-muestra2").style.fontFamily = FUENTES[$("e-fuenteTexto").value];
+  listasFuente.forEach(({ sel, btn, lista }) => {
+    btn.textContent = NOMBRES_FUENTE[sel.value] || sel.value;
+    btn.style.fontFamily = FUENTES[sel.value] || "";
+    lista.querySelectorAll(".fuente-op").forEach(op => op.setAttribute("aria-pressed", op.dataset.valor === sel.value));
+  });
   const nCol = Object.keys(COLORES).filter(k => $("e-" + k).value !== COLORES[k]).length;
   $("n-estilo").textContent = (logo ? 1 : 0) + (portada ? 1 : 0) + nCol + ($("e-fuente").value !== "clasica" ? 1 : 0) + ($("e-fuenteTexto").value !== "moderna" ? 1 : 0);
 }
