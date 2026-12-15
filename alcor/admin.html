@@ -62,6 +62,7 @@
   .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
   .campos-local select { border:2px solid #e8d8bd; border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
   .muestra { font-size:28px; font-weight:900; color:var(--almagra); margin:0; }
+  .muestras { display:grid; gap:12px; }
   .colores-local { display:flex; flex-direction:column; gap:8px; }
   .colores-local label { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:14px; font-size:16px; font-weight:700; padding:6px 10px; border-radius:14px; background:#faf5ec; }
   .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c, 0 3px 8px rgba(52,23,15,.25); transition:transform .12s, box-shadow .12s; }
@@ -385,8 +386,10 @@
           <label>Descripciones y textos
             <select id="e-fuenteTexto" class="fuente"></select>
           </label>
-          <p id="e-muestra" class="muestra">La Alcorería</p>
-          <p id="e-muestra2">Así se verán las descripciones de los platos.</p>
+          <div class="muestras" id="e-muestras">
+            <p id="e-muestra" class="muestra">La Alcorería</p>
+            <p id="e-muestra2">Así se verán las descripciones de los platos.</p>
+          </div>
           </div>
         </div>
         <div class="pie-carta"><button type="button" id="e-guardar">Guardar personalización</button><p id="e-estado" role="status"></p></div>
