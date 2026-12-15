@@ -108,13 +108,13 @@ document.head.append(el("style", { textContent: `
   #p-aviso.alerta::before { content:"!"; flex:none; width:28px; height:28px; border-radius:50%; background:var(--almagra); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; }
   #p-aviso.bien { display:block; background:#e6f3e8; border:3px solid var(--oliva); border-radius:14px; padding:12px 14px; color:var(--tinta); font-size:16px; font-weight:800; }
   #p-aviso:empty { display:none; }
-  #pedido textarea { width:100%; box-sizing:border-box; font:inherit; border:2px solid #e8d8bd; border-radius:12px; padding:8px 12px; background:#fff; resize:vertical; }
+  #pedido textarea { color:var(--tinta); width:100%; box-sizing:border-box; font:inherit; border:2px solid #e8d8bd; border-radius:12px; padding:8px 12px; background:#fff; resize:vertical; }
   #pedido fieldset { border:0; padding:0; margin:10px 0; display:flex; gap:16px; flex-wrap:wrap; }
   #pedido legend { font-weight:800; padding:0; }
   .pie-pedido { display:flex; gap:10px; margin-top:12px; }
   .pie-pedido .boton { flex:1; }
   .pie-pedido .boton:disabled { opacity:.45; cursor:default; transform:none; }
-  .cerrar-pedido { border:2px solid var(--tinta); border-radius:99px; background:none; font-weight:800; padding:10px 18px; }
+  .cerrar-pedido { border:2px solid currentColor; border-radius:99px; background:none; font-weight:800; padding:10px 18px; }
   #seguimiento { padding:18px 20px; scroll-margin-top:80px; }
   #seguimiento .caja { border:3px solid var(--albero); text-align:center; }
   #seguimiento.listo .caja { border-color:var(--oliva); }
