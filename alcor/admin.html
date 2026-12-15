@@ -49,6 +49,7 @@
   #panel, .caja { min-width:0; }
   .campos-local { display:grid; gap:12px; }
   .sec-estilo { display:grid; gap:12px; }
+  .ayuda-img { margin:-6px 0 0; font-size:13px; color:#7c6258; line-height:1.4; }
   .campos-local label { display:grid; gap:4px; font-weight:800; font-size:14px; }
   .campos-local input[type=text], .campos-local input[type=tel] { width:100%; box-sizing:border-box; }
   .colores-local { display:flex; gap:16px; flex-wrap:wrap; }
@@ -341,6 +342,7 @@
         <div class="campos-local">
           <div class="sec-estilo" id="e-sec-imagenes">
           <h3 class="sub">Logo</h3>
+          <p class="ayuda-img">Imagen cuadrada o casi (mejor 192 × 192 px). PNG, JPG, WebP, GIF, BMP o AVIF, sin SVG. La web la reduce sola a 192 px y menos de 60 KB; con PNG o WebP se conserva el fondo transparente.</p>
           <div class="logo-fila">
             <img id="e-vista" class="cuadros" alt="" width="72" height="72" hidden>
             <button type="button" class="claro" id="e-elegir">Elegir logo</button>
@@ -355,6 +357,7 @@
             <input type="color" id="e-logo-color" value="#ffffff" aria-label="Color de fondo del logo">
           </div>
           <h3 class="sub">Portada</h3>
+          <p class="ayuda-img">Imagen apaisada (mejor 1600 × 900 px, 16:9). PNG, JPG, WebP, GIF, BMP o AVIF. La web la reduce sola a 1200 px de ancho como JPG, de menos de 160 KB.</p>
           <div class="logo-fila">
             <img id="e-portada-vista" alt="" width="120" height="68" hidden>
             <button type="button" class="claro" id="e-portada-elegir">Elegir portada</button>
@@ -410,6 +413,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=53"></script>
+<script type="module" src="admin.js?v=54"></script>
 </body>
 </html>
