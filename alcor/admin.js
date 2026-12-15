@@ -27,7 +27,7 @@ const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
-  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #carta select, #nuevo-plato input, #nuevo-plato button, #nuevo-plato select, #guardar").forEach(x => { x.disabled = true; });
+  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #carta select, #nuevo-plato input, #nuevo-plato button, #nuevo-plato select, #guardar, #local input, #l-guardar").forEach(x => { x.disabled = true; });
 }
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
@@ -711,7 +711,7 @@ function abrirPanel(u, nuevoRol) {
   if (pararLocal) { pararLocal(); pararLocal = null; }
   if (!dueno) { clientes = []; $("clientes").replaceChildren(); return; }
   $("guardar").disabled = false;
-  document.querySelectorAll("#b-abierto, #roles button").forEach(x => { x.disabled = false; });
+  document.querySelectorAll("#b-abierto, #roles button, #local input, #l-guardar").forEach(x => { x.disabled = false; });
   comandas.empezar();
   $("roles").hidden = rol !== "admin";
   cargarClientes().catch(fallo);

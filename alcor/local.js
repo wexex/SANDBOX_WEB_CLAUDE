@@ -10,7 +10,7 @@ onSnapshot(doc(db, "alcor_local", "datos"), s => {
     document.querySelector(".marca").setAttribute("aria-label", d.nombre + ", inicio");
     document.title = d.nombre + (d.lema ? " · " + d.lema : "");
     const pie = document.querySelector(".pie");
-    if (pie) pie.firstChild.textContent = pie.firstChild.textContent.replace("La Alcorería", d.nombre);
+    if (pie) pie.firstChild.textContent = pie.firstChild.textContent.replace(/^[^·]*/, d.nombre + " ");
   }
   if (d.lema) $("l-lema").textContent = d.lema;
   if (d.dir) {
