@@ -1,5 +1,6 @@
 // Panel del dueño. Lo que protege los datos son las reglas de Firestore, no esta página.
-import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp, query, orderBy, limit, registrar, NEGOCIO } from "./fb.js?v=4";
+import { auth, db, entrar, esDueno, seguirRol, rolDoc, cocinaDoc, sub, delMes, cartaDoc, mes, premios, mensajeError, signOut, onAuthStateChanged, collection, doc, addDoc, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp, query, orderBy, limit, where, registrar, NEGOCIO } from "./fb.js?v=4";
+import { startAfter } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 import { tablero } from "./pedidos.js?v=4";
 
 const $ = id => document.getElementById(id);
@@ -611,6 +612,45 @@ async function cargarRegistros() {
     caja.replaceChildren(nodo("p", mensajeError(e)));
   }
 }
+// Limpieza automática: el jefe, al abrir el panel (una vez al día), borra lo que ya no tiene sentido guardar.
+// Accesos: 90 días. Movimientos de sellos y pedidos: 12 meses. Las reglas de Firestore ponen el mismo límite.
+const DIAS_ACCESOS = 90, DIAS_RESTO = 365;
+async function limpiarViejos() {
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem("alcor_limpieza") === hoy) return;
+  const antes = d => new Date(Date.now() - d * 864e5);
+  const largo = antes(DIAS_RESTO).getTime();
+  const barrer = async (coleccion, corte, vale) => {
+    let ultimo = null;
+    for (let vuelta = 0; vuelta < 5; vuelta++) {
+      const q = await getDocs(query(collection(db, coleccion), where("creado", "<", corte), orderBy("creado"), ...(ultimo ? [startAfter(ultimo)] : []), limit(100)));
+      await Promise.all(q.docs.filter(d => vale(d.data())).map(d => deleteDoc(d.ref)));
+      if (q.docs.length < 100) break;
+      ultimo = q.docs[q.docs.length - 1];
+    }
+  };
+  try {
+    await barrer("alcor_registros", antes(DIAS_ACCESOS), r => r.tipo === "entrada" || r.tipo === "salida" || (r.creado && r.creado.toMillis() < largo));
+    await barrer("alcor_registros", antes(DIAS_RESTO), () => true);
+    await barrer("alcor_pedidos", antes(DIAS_RESTO), () => true);
+    localStorage.setItem("alcor_limpieza", hoy);
+  } catch (e) { console.warn("Limpieza de registros:", e && e.code); }
+}
+// Copia de seguridad: descarga todos los registros y pedidos en un fichero, por si se quiere guardar antes de que se borren.
+$("b-copia").onclick = async () => {
+  const b = $("b-copia"); b.disabled = true;
+  try {
+    const hoy = new Date().toISOString().slice(0, 10);
+    const todo = async c => (await getDocs(query(collection(db, c), orderBy("creado")))).docs.map(d => JSON.parse(JSON.stringify({ id: d.id, ...d.data() }, (k, v) => v && typeof v.toDate === "function" ? v.toDate().toISOString() : v)));
+    const datos = { copia: hoy, registros: await todo("alcor_registros"), pedidos: await todo("alcor_pedidos") };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: "application/json" }));
+    a.download = `copia-registros-${hoy}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { $("l-registros").replaceChildren(nodo("p", mensajeError(e))); }
+  b.disabled = false;
+};
 $("registros").ontoggle = cargarRegistros;
 document.querySelectorAll("[data-reg]").forEach(b => b.onclick = () => {
   registro = b.dataset.reg;
@@ -647,6 +687,7 @@ function abrirPanel(u, nuevoRol) {
   comandas.empezar();
   $("roles").hidden = rol !== "admin";
   cargarClientes().catch(fallo);
+  if (rol === "admin") limpiarViejos();
   pararCarta = onSnapshot(cartaDoc, d => pintarCarta((d.data() || {}).platos || {}, (d.data() || {}).categorias), e => { pintarCarta({}); fallo(e); });
   pararEstado = onSnapshot(cocinaDoc, d => {
     modo = (d.data() || {}).modo || "normal";
