@@ -704,6 +704,7 @@ const NOMBRES_FUENTE = { clasica: "Clásica", moderna: "Moderna", elegante: "Ele
 const listasFuente = [];
 for (const id of ["e-fuente", "e-fuenteTexto"]) {
   const sel = $(id);
+  const ejemplo = id === "e-fuente" ? "La Alcorería" : "Así se verán los platos.";
   for (const [k, t] of Object.entries(NOMBRES_FUENTE)) sel.append(new Option(t, k));
   const wrap = document.createElement("div");
   wrap.className = "fuente-wrap";
@@ -719,7 +720,7 @@ for (const id of ["e-fuente", "e-fuenteTexto"]) {
     op.className = "fuente-op";
     op.dataset.valor = k;
     op.style.fontFamily = FUENTES[k];
-    op.innerHTML = `<span>${t} · La Alcorería</span><small>Aa Bb</small>`;
+    op.innerHTML = `<span>${t} · ${ejemplo}</span><small>Aa</small>`;
     op.onclick = () => {
       sel.value = k;
       lista.hidden = true;
@@ -734,7 +735,7 @@ for (const id of ["e-fuente", "e-fuenteTexto"]) {
   };
   wrap.append(btn, lista);
   sel.after(wrap);
-  listasFuente.push({ sel, btn, lista });
+  listasFuente.push({ sel, btn, lista, ejemplo });
 }
 document.addEventListener("click", ev => {
   if (!ev.target.closest(".fuente-wrap")) listasFuente.forEach(x => { x.lista.hidden = true; });
@@ -751,10 +752,8 @@ function pintarEstilo() {
   $("e-portada-vista").hidden = !portada;
   if (portada) $("e-portada-vista").src = portada;
   $("e-portada-quitar").hidden = !portada;
-  $("e-muestra").style.fontFamily = FUENTES[$("e-fuente").value];
-  $("e-muestra2").style.fontFamily = FUENTES[$("e-fuenteTexto").value];
-  listasFuente.forEach(({ sel, btn, lista }) => {
-    btn.textContent = NOMBRES_FUENTE[sel.value] || sel.value;
+  listasFuente.forEach(({ sel, btn, lista, ejemplo }) => {
+    btn.textContent = (NOMBRES_FUENTE[sel.value] || sel.value) + " · " + ejemplo;
     btn.style.fontFamily = FUENTES[sel.value] || "";
     lista.querySelectorAll(".fuente-op").forEach(op => op.setAttribute("aria-pressed", op.dataset.valor === sel.value));
   });
