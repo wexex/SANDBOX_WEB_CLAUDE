@@ -799,7 +799,69 @@ $("e-portada-fichero").onchange = async () => {
   } catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra."; }
 };
 $("e-portada-quitar").onclick = () => { portada = ""; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará la portada de siempre."; };
-$("e-restaurar").onclick = () => { for (const k in COLORES) $("e-" + k).value = COLORES[k]; pintarEstilo(); cambiado(); };
+$("e-restaurar").onclick = () => { for (const k in COLORES) $("e-" + k).value = COLORES[k]; cerrarPaleta(); pintarEstilo(); cambiado(); };
+const PALETA_COL = [
+  "#ffffff", "#fff7ea", "#f5ebd9", "#e5e7eb", "#9ca3af", "#34170f", "#18181b",
+  "#a3231b", "#d93829", "#7f1d1d", "#e06d1f", "#f2b21b", "#ca8a04", "#fde68a",
+  "#4c6b3c", "#15803d", "#0f766e", "#1d4ed8", "#1e293b", "#6d28d9", "#be185d"
+];
+const paleta = document.createElement("div");
+paleta.id = "e-paleta";
+paleta.className = "paleta-col";
+paleta.hidden = true;
+const paletaGrid = document.createElement("div");
+paletaGrid.className = "paleta-grid";
+PALETA_COL.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "paleta-btn";
+  b.style.setProperty("--c", c);
+  b.title = c;
+  b.dataset.color = c;
+  b.onclick = () => {
+    if (!paletaInp) return;
+    paletaInp.value = c;
+    paletaInp.dispatchEvent(new Event("input", { bubbles: true }));
+    cerrarPaleta();
+  };
+  paletaGrid.append(b);
+});
+const paletaPie = document.createElement("div");
+paletaPie.className = "paleta-pie";
+const btnPers = document.createElement("button");
+btnPers.type = "button";
+btnPers.className = "claro";
+btnPers.textContent = "Personalizado…";
+const btnCerrarPal = document.createElement("button");
+btnCerrarPal.type = "button";
+btnCerrarPal.className = "claro";
+btnCerrarPal.textContent = "Cerrar";
+paletaPie.append(btnPers, btnCerrarPal);
+paleta.append(paletaGrid, paletaPie);
+let paletaInp = null, nativoPendiente = null;
+function cerrarPaleta() { paleta.hidden = true; paletaInp = null; }
+btnCerrarPal.onclick = cerrarPaleta;
+btnPers.onclick = () => {
+  if (!paletaInp) return;
+  const objetivo = paletaInp;
+  cerrarPaleta();
+  nativoPendiente = objetivo;
+  objetivo.click();
+};
+document.querySelectorAll(".colores-local input[type=color]").forEach(inp => {
+  inp.addEventListener("click", ev => {
+    if (inp.disabled) return;
+    if (nativoPendiente === inp) { nativoPendiente = null; return; }
+    ev.preventDefault();
+    if (paletaInp === inp && !paleta.hidden) { cerrarPaleta(); return; }
+    paletaInp = inp;
+    const actual = inp.value.toLowerCase();
+    paletaGrid.querySelectorAll(".paleta-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === actual));
+    inp.closest("label").after(paleta);
+    paleta.hidden = false;
+  });
+});
+document.addEventListener("click", ev => { if (!paleta.hidden && !ev.target.closest(".colores-local")) cerrarPaleta(); });
 document.querySelectorAll("#estilo input[type=color], #estilo select").forEach(x => x.addEventListener("input", () => { pintarEstilo(); cambiado(); }));
 $("e-guardar").onclick = async () => {
   const d = { logo, portada, fuente: $("e-fuente").value, fuenteTexto: $("e-fuenteTexto").value };

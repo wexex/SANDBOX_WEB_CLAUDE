@@ -70,6 +70,14 @@
   .colores-local input[type=color]::-webkit-color-swatch-wrapper, .logo-fila input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
   .colores-local input[type=color]::-webkit-color-swatch, .logo-fila input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
   .colores-local input[type=color]::-moz-color-swatch, .logo-fila input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
+  .paleta-col { background:#fff; border:2px solid #e8d8bd; border-radius:14px; padding:10px; box-shadow:0 6px 18px rgba(52,23,15,.12); display:grid; gap:10px; }
+  .paleta-col[hidden] { display:none; }
+  .paleta-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+  .paleta-btn { width:100%; aspect-ratio:1; padding:0; border-radius:50%; border:2px solid rgba(52,23,15,.22); background:var(--c); cursor:pointer; transition:transform .12s; }
+  .paleta-btn:hover { transform:scale(1.1); }
+  .paleta-btn[aria-pressed="true"] { outline:3px solid var(--almagra); outline-offset:2px; }
+  .paleta-pie { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .paleta-pie button { padding:6px 12px; font-size:13px; border-radius:99px; }
   @media (max-width:420px) { main { padding:14px 10px; } .caja { padding:16px 12px; } }
   .caja { background:#fff; border-radius:20px; padding:20px; }
   h2 { font:900 24px Georgia,serif; color:var(--almagra); margin:0 0 12px; }
@@ -418,6 +426,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=55"></script>
+<script type="module" src="admin.js?v=56"></script>
 </body>
 </html>
