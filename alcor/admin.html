@@ -48,6 +48,7 @@
   main { max-width:900px; margin:auto; padding:20px; display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
   #panel, .caja { min-width:0; }
   .campos-local { display:grid; gap:12px; }
+  .sec-estilo { display:grid; gap:12px; }
   .campos-local label { display:grid; gap:4px; font-weight:800; font-size:14px; }
   .campos-local input[type=text], .campos-local input[type=tel] { width:100%; box-sizing:border-box; }
   .colores-local { display:flex; gap:16px; flex-wrap:wrap; }
@@ -338,6 +339,7 @@
         <summary><h2>Personalización (<span id="n-estilo">0</span>)</h2></summary>
         <p>Logo, portada, colores y letras de la web. Pulsa Guardar para que los clientes lo vean.</p>
         <div class="campos-local">
+          <div class="sec-estilo" id="e-sec-logo">
           <h3 class="sub">Logo</h3>
           <div class="logo-fila">
             <img id="e-vista" class="cuadros" alt="" width="72" height="72" hidden>
@@ -352,6 +354,8 @@
             <button type="button" class="claro" data-modo="color" aria-pressed="false">De color</button>
             <input type="color" id="e-logo-color" value="#ffffff" aria-label="Color de fondo del logo">
           </div>
+          </div>
+          <div class="sec-estilo" id="e-sec-portada">
           <h3 class="sub">Portada</h3>
           <div class="logo-fila">
             <img id="e-portada-vista" alt="" width="120" height="68" hidden>
@@ -359,6 +363,8 @@
             <button type="button" class="claro" id="e-portada-quitar" hidden>Quitar portada</button>
             <input type="file" id="e-portada-fichero" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden>
           </div>
+          </div>
+          <div class="sec-estilo" id="e-sec-colores">
           <h3 class="sub">Colores</h3>
           <div class="colores-local">
             <label>Barra superior<input type="color" id="e-cBarra" value="#ffffff"></label>
@@ -369,6 +375,8 @@
             <label>Fondo de los platos<input type="color" id="e-cTarjeta" value="#ffffff"></label>
           </div>
           <button type="button" class="claro" id="e-restaurar">Volver a los colores de siempre</button>
+          </div>
+          <div class="sec-estilo" id="e-sec-letras">
           <h3 class="sub">Letras</h3>
           <label>Títulos
             <select id="e-fuente" class="fuente"></select>
@@ -378,6 +386,7 @@
           </label>
           <p id="e-muestra" class="muestra">La Alcorería</p>
           <p id="e-muestra2">Así se verán las descripciones de los platos.</p>
+          </div>
         </div>
         <div class="pie-carta"><button type="button" id="e-guardar">Guardar personalización</button><p id="e-estado" role="status"></p></div>
       </details>
@@ -403,6 +412,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=51"></script>
+<script type="module" src="admin.js?v=52"></script>
 </body>
 </html>
