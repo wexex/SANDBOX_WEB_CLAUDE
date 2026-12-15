@@ -833,25 +833,104 @@ btnPers.type = "button";
 btnPers.className = "claro";
 btnPers.textContent = "Personalizado…";
 paletaPie.append(btnPers);
-paleta.append(paletaGrid, paletaPie);
-let paletaInp = null, nativoPendiente = null;
+const paletaPers = document.createElement("div");
+paletaPers.className = "paleta-pers";
+paletaPers.hidden = true;
+const svBox = document.createElement("div");
+svBox.className = "paleta-sv";
+const svPunto = document.createElement("span");
+svPunto.className = "paleta-punto";
+svBox.append(svPunto);
+const hueBox = document.createElement("div");
+hueBox.className = "paleta-hue";
+const huePunto = document.createElement("span");
+huePunto.className = "paleta-punto";
+huePunto.style.top = "50%";
+hueBox.append(huePunto);
+const hexFila = document.createElement("div");
+hexFila.className = "paleta-hex";
+const hexInp = document.createElement("input");
+hexInp.type = "text"; hexInp.maxLength = 7; hexInp.setAttribute("aria-label", "Código de color");
+const btnVolverPal = document.createElement("button");
+btnVolverPal.type = "button"; btnVolverPal.className = "claro"; btnVolverPal.textContent = "Colores";
+const btnListoPal = document.createElement("button");
+btnListoPal.type = "button"; btnListoPal.textContent = "Listo";
+hexFila.append(hexInp, btnVolverPal, btnListoPal);
+paletaPers.append(svBox, hueBox, hexFila);
+paleta.append(paletaGrid, paletaPie, paletaPers);
+let paletaInp = null, hsv = { h: 0, s: 1, v: 1 };
+function hexAHsv(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = 60 * (max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+  return { h, s: max ? d / max : 0, v: max };
+}
+function hsvAHex(h, s, v) {
+  const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(Math.min(k, 4 - k, 1), 0))).toString(16).padStart(2, "0"); };
+  return "#" + f(5) + f(3) + f(1);
+}
+function pintarPers(aplicar) {
+  svBox.style.backgroundColor = `hsl(${Math.round(hsv.h)}, 100%, 50%)`;
+  svPunto.style.left = (hsv.s * 100) + "%";
+  svPunto.style.top = ((1 - hsv.v) * 100) + "%";
+  huePunto.style.left = (hsv.h / 360 * 100) + "%";
+  const c = hsvAHex(hsv.h, hsv.s, hsv.v);
+  hexInp.value = c.toUpperCase();
+  if (aplicar && paletaInp) {
+    paletaInp.value = c;
+    paletaInp.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+function engancharArrastre(el, fn) {
+  const mover = ev => {
+    const r = el.getBoundingClientRect();
+    fn(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height)));
+    pintarPers(true);
+  };
+  el.addEventListener("pointerdown", ev => {
+    ev.preventDefault();
+    if (el.setPointerCapture) try { el.setPointerCapture(ev.pointerId); } catch {}
+    mover(ev);
+  });
+  el.addEventListener("pointermove", ev => { if (ev.buttons || ev.pointerType === "touch") mover(ev); });
+}
+engancharArrastre(svBox, (x, y) => { hsv.s = x; hsv.v = 1 - y; });
+engancharArrastre(hueBox, x => { hsv.h = x * 360; });
+hexInp.addEventListener("input", () => {
+  if (/^#[0-9a-fA-F]{6}$/.test(hexInp.value)) {
+    hsv = hexAHsv(hexInp.value);
+    pintarPers(true);
+  }
+});
+function modoPaleta(libre) {
+  paletaGrid.hidden = libre;
+  paletaPie.hidden = libre;
+  paletaPers.hidden = !libre;
+}
 function cerrarPaleta() { paleta.hidden = true; paletaInp = null; }
 btnPers.onclick = () => {
   if (!paletaInp) return;
-  const objetivo = paletaInp;
-  cerrarPaleta();
-  nativoPendiente = objetivo;
-  objetivo.click();
+  hsv = hexAHsv(paletaInp.value);
+  modoPaleta(true);
+  pintarPers(false);
 };
+btnVolverPal.onclick = () => {
+  if (!paletaInp) return;
+  const actual = paletaInp.value.toLowerCase();
+  paletaGrid.querySelectorAll(".paleta-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === actual));
+  modoPaleta(false);
+};
+btnListoPal.onclick = cerrarPaleta;
 document.querySelectorAll(".colores-local input[type=color]").forEach(inp => {
   inp.addEventListener("click", ev => {
     if (inp.disabled) return;
-    if (nativoPendiente === inp) { nativoPendiente = null; return; }
     ev.preventDefault();
     if (paletaInp === inp && !paleta.hidden) { cerrarPaleta(); return; }
     paletaInp = inp;
     const actual = inp.value.toLowerCase();
     paletaGrid.querySelectorAll(".paleta-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === actual));
+    modoPaleta(false);
     inp.closest("label").after(paleta);
     paleta.hidden = false;
   });
