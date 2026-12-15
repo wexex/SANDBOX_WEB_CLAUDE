@@ -56,7 +56,7 @@ onSnapshot(doc(db, "alcor_local", "estilo"), s => {
   poner("--barra-texto", barra && luz(barra) < 0.5 ? "#ffffff" : "");
   poner("--barra-pie", barra);
   poner("--barra-pie-texto", barra ? (luz(barra) < 0.5 ? "#ffffff" : "#34170f") : "");
-  const img = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+  const img = /^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/;
   const actual = document.querySelector(".marca .emblema");
   if (typeof d.logo === "string" && img.test(d.logo)) {
     const n = Object.assign(document.createElement("img"), { src: d.logo, alt: "" });
@@ -65,5 +65,5 @@ onSnapshot(doc(db, "alcor_local", "estilo"), s => {
     actual.replaceWith(n);
   } else if (actual !== emblema) actual.replaceWith(emblema);
   const por = document.querySelector(".portada");
-  if (por) por.style.backgroundImage = typeof d.portada === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.portada) ? "url(" + d.portada + ")" : "";
+  if (por) por.style.backgroundImage = typeof d.portada === "string" && /^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(d.portada) ? "url(" + d.portada + ")" : "";
 }, () => {});

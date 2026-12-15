@@ -759,13 +759,27 @@ async function reducirPortada(fichero) {
   }
   throw new Error("portada demasiado grande");
 }
+function leerDataUrl(f) {
+  return new Promise((ok, mal) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result || ""));
+    r.onerror = mal;
+    r.readAsDataURL(f);
+  });
+}
 $("e-elegir").onclick = () => $("e-fichero").click();
 $("e-fichero").onchange = async () => {
   const f = $("e-fichero").files[0];
   $("e-fichero").value = "";
   if (!f) return;
-  try { logoBmp = await createImageBitmap(f); logoModo = "orig"; procesarLogo(); cambiado(); }
-  catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra (PNG, JPG, WebP, GIF…)."; }
+  try {
+    if (f.type === "image/gif") {
+      const url = await leerDataUrl(f);
+      if (url.length > MAX_LOGO) { $("e-estado").textContent = "El GIF animado pesa demasiado (máx. 44 KB)."; return; }
+      logo = url; logoBmp = null; logoModo = "orig"; pintarEstilo(); cambiado(); return;
+    }
+    logoBmp = await createImageBitmap(f); logoModo = "orig"; procesarLogo(); cambiado();
+  } catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra (PNG, JPG, WebP, GIF…)."; }
 };
 document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => { b.onclick = () => { logoModo = b.dataset.modo; try { procesarLogo(); } catch { $("e-estado").textContent = "El logo no cabe con ese ajuste."; } cambiado(); }; });
 $("e-logo-color").oninput = () => { logoModo = "color"; try { procesarLogo(); } catch {} cambiado(); };
@@ -775,8 +789,14 @@ $("e-portada-fichero").onchange = async () => {
   const f = $("e-portada-fichero").files[0];
   $("e-portada-fichero").value = "";
   if (!f) return;
-  try { portada = await reducirPortada(f); pintarEstilo(); cambiado(); }
-  catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra."; }
+  try {
+    if (f.type === "image/gif") {
+      const url = await leerDataUrl(f);
+      if (url.length > MAX_PORTADA) { $("e-estado").textContent = "El GIF animado pesa demasiado (máx. 117 KB)."; return; }
+      portada = url; pintarEstilo(); cambiado(); return;
+    }
+    portada = await reducirPortada(f); pintarEstilo(); cambiado();
+  } catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra."; }
 };
 $("e-portada-quitar").onclick = () => { portada = ""; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará la portada de siempre."; };
 $("e-restaurar").onclick = () => { for (const k in COLORES) $("e-" + k).value = COLORES[k]; pintarEstilo(); cambiado(); };
@@ -793,7 +813,7 @@ $("e-guardar").onclick = async () => {
 };
 async function leerEstilo(e) {
   logo = e.logo || ""; portada = e.portada || ""; logoModo = "orig";
-  logoBmp = logo ? await fetch(logo).then(r => r.blob()).then(createImageBitmap).catch(() => null) : null;
+  logoBmp = logo && !logo.startsWith("data:image/gif") ? await fetch(logo).then(r => r.blob()).then(createImageBitmap).catch(() => null) : null;
   if (FUENTES[e.fuente]) $("e-fuente").value = e.fuente;
   if (FUENTES[e.fuenteTexto]) $("e-fuenteTexto").value = e.fuenteTexto;
   for (const k in COLORES) if (/^#[0-9a-fA-F]{6}$/.test(e[k] || "")) $("e-" + k).value = e[k];
