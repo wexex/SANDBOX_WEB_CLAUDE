@@ -58,7 +58,8 @@
   .filtros { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
   .chip { border:2px solid var(--boton,var(--almagra)); background:transparent; color:var(--boton,var(--almagra)); border-radius:99px; padding:6px 16px; font-weight:800; }
   .chip[aria-pressed="true"] { background:var(--boton,var(--almagra)); color:var(--boton-texto,#fff); }
-  #buscar { color:var(--tinta); flex:1 1 200px; border:2px solid #e8d8bd; border-radius:99px; padding:7px 16px; background:#fff; }
+  #buscar { color:var(--texto,var(--tinta)); flex:1 1 200px; border:2px solid color-mix(in srgb, var(--texto, var(--tinta)) 25%, transparent); border-radius:99px; padding:7px 16px; background:var(--cal); }
+  #buscar::placeholder { color:var(--texto,var(--tinta)); opacity:.6; }
   details { margin-bottom:18px; font-size:14px; }
   summary { cursor:pointer; font-weight:700; }
   details label { display:inline-flex; gap:5px; margin:8px 14px 0 0; }
