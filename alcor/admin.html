@@ -117,7 +117,6 @@
   .gestion { display:flex; gap:6px; margin-left:auto; }
   .acciones .grupo button.claro { font-size:13px; padding:6px 10px; }
   .tecnico { margin-top:14px; padding-top:12px; border-top:2px dashed #9aa7b0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .tecnico > b { flex-basis:100%; font:800 11px system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#4a5a66; }
   button.tec { display:inline-flex; align-items:center; gap:8px; border-radius:8px; background:#2f4858; color:#fff; font:700 14px ui-monospace,Menlo,Consolas,monospace; padding:10px 14px; }
   button.tec-no { border-radius:8px; background:transparent; color:#2f4858; border:2px solid #2f4858; font:700 14px ui-monospace,Menlo,Consolas,monospace; padding:8px 14px; }
   .tec-aviso { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#eaf0f4; border:2px solid #2f4858; border-radius:8px; padding:10px; color:#2f4858; font-size:13.5px; }
@@ -312,7 +311,6 @@
         </div>
         <p class="reg"><small>Se borran solos: los accesos a los 90 días; los movimientos de sellos y los pedidos, a los 12 meses.</small></p>
         <div class="tecnico">
-          <b>Técnico</b>
           <button type="button" class="tec" id="b-copia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Descargar copia</button>
           <div class="tec-aviso" id="copia-aviso" hidden>
             <span>Se guardará en tu equipo un fichero con todos los registros y pedidos. Contiene datos de clientes: guárdalo en un sitio seguro.</span>
@@ -326,6 +324,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=41"></script>
+<script type="module" src="admin.js?v=42"></script>
 </body>
 </html>
