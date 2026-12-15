@@ -132,7 +132,7 @@
   #nuevo-plato { display:flex; gap:8px; flex-wrap:wrap; }
   #nuevo-plato .salto { flex-basis:100%; height:0; }
   #nuevo-plato select { flex:1; }
-  #nc-crear, #np-anadir { width:11em; }
+  #nc-crear, #np-anadir { flex:none; width:52px; display:flex; align-items:center; justify-content:center; padding:0; }
   #nuevo-plato select { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; font:inherit; min-width:0; }
   #nuevo-plato input, .cat-barra input { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; font:inherit; min-width:0; flex:1; }
   .cat-barra { display:flex; align-items:center; gap:8px; padding:10px 0; }
@@ -285,10 +285,10 @@
         <p>Cambia fotos, títulos, descripciones y precios, marca lo agotado y pulsa Guardar. Los clientes lo ven al momento.</p>
         <div id="nuevo-plato">
           <input type="text" id="nc-nombre" maxlength="24" placeholder="Nueva categoría" aria-label="Nombre de la categoría nueva">
-          <button type="button" id="nc-crear">Crear categoría</button>
+          <button type="button" id="nc-crear" aria-label="Crear categoría" title="Crear categoría"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
           <span class="salto"></span>
           <select id="np-categoria" aria-label="Categoría del plato nuevo"></select>
-          <button type="button" id="np-anadir">Añadir plato</button>
+          <button type="button" id="np-anadir" aria-label="Añadir plato" title="Añadir plato"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
         </div>
         <div id="carta"></div>
         <div class="pie-carta"><button type="button" id="guardar">Guardar carta</button><p id="guardado" role="status"></p></div>
