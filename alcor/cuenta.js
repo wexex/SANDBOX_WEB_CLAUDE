@@ -8,10 +8,17 @@ const fallo = e => { $("cuenta-error").textContent = mensajeError(e); };
 // Precios y platos agotados que marca el local.
 onSnapshot(cartaDoc, d => window.aplicarCarta((d.data() || {}).platos || {}, (d.data() || {}).categorias), () => {});
 
+const SVG_SELLO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.8"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SVG_PREMIO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-8 12h16M5 17a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19.5h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
 function carton(sellos, canjes) {
   const libres = premios(sellos, canjes);
   const enCarton = sellos && sellos % SELLOS_POR_PREMIO === 0 && libres ? SELLOS_POR_PREMIO : sellos % SELLOS_POR_PREMIO;
-  $("sellos").innerHTML = Array.from({ length: SELLOS_POR_PREMIO }, (_, i) => `<span class="${i < enCarton ? "lleno" : ""}">${i < enCarton ? "✓" : i + 1}</span>`).join("");
+  $("sellos").innerHTML = Array.from({ length: SELLOS_POR_PREMIO }, (_, i) => {
+    if (i < enCarton) return `<span class="lleno" aria-label="Sello ${i + 1}">${SVG_SELLO}</span>`;
+    if (i === SELLOS_POR_PREMIO - 1) return `<span class="premio" aria-label="Plato gratis">${SVG_PREMIO}</span>`;
+    return `<span>${i + 1}</span>`;
+  }).join("");
   const canjeado = sellos && sellos % SELLOS_POR_PREMIO === 0 && !libres && canjes;  // ya canjeó el plato de este mes
   $("sellos-texto").textContent = libres
     ? `¡Enhorabuena! Tienes ${libres} plato${libres > 1 ? "s" : ""} gratis. Enseña tu código al pedirlo. Válido hasta el último día de ${mes}; si no lo canjeas, se pierde.`
@@ -23,7 +30,7 @@ function muestra(esCliente) {
   $("titulo-carton").textContent = esCliente ? "Tu cartón de sellos" : "Ventajas de tener cuenta";
   $("ventaja").hidden = esCliente;
   $("sellos-texto").hidden = !esCliente;
-  if (!esCliente) $("sellos").innerHTML = Array.from({ length: SELLOS_POR_PREMIO }, (_, i) => i === SELLOS_POR_PREMIO - 1 ? '<span class="premio">Gratis</span>' : `<span>${i + 1}</span>`).join("");
+  if (!esCliente) $("sellos").innerHTML = Array.from({ length: SELLOS_POR_PREMIO }, (_, i) => i === SELLOS_POR_PREMIO - 1 ? `<span class="premio" aria-label="Plato gratis">${SVG_PREMIO}</span>` : `<span>${i + 1}</span>`).join("");
 }
 muestra(false);
 
