@@ -131,6 +131,8 @@
   #carta details[open] summary::after { transform:rotate(225deg); }
   #nuevo-plato { display:flex; gap:8px; flex-wrap:wrap; }
   #nuevo-plato select { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; font:inherit; min-width:0; }
+  #nuevo-plato input, .cat-barra input { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; font:inherit; min-width:0; flex:1; }
+  .cat-barra { display:flex; align-items:center; gap:8px; padding:10px 0; }
   .fila .orden-col { display:flex; justify-content:flex-end; gap:8px; width:100%; }
   .orden-col .camara { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:50%; flex:none; }
   .orden-col [hidden] { display:none; }
@@ -279,6 +281,8 @@
         <summary><h2>Carta (<span id="n-carta">0</span>)</h2></summary>
         <p>Cambia fotos, títulos, descripciones y precios, marca lo agotado y pulsa Guardar. Los clientes lo ven al momento.</p>
         <div id="nuevo-plato">
+          <input type="text" id="nc-nombre" maxlength="24" placeholder="Nueva categoría" aria-label="Nombre de la categoría nueva">
+          <button type="button" id="nc-crear">Crear categoría</button>
           <select id="np-categoria" aria-label="Categoría del plato nuevo"></select>
           <button type="button" id="np-anadir">Añadir plato</button>
         </div>
@@ -297,7 +301,7 @@
     </main>
   </div>
 </main>
-<script src="platos.js?v=6"></script>
-<script type="module" src="admin.js?v=37"></script>
+<script src="platos.js?v=7"></script>
+<script type="module" src="admin.js?v=38"></script>
 </body>
 </html>

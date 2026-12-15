@@ -282,7 +282,7 @@
 <div class="pie">La Alcorería · Demostración · Sin publicidad · La cuenta es opcional · <a href="privacidad.html">Privacidad</a> · <a href="admin.html">Acceso del local</a></div>
 
 
-<script src="platos.js?v=6"></script>
+<script src="platos.js?v=7"></script>
 <script>
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const $ = id => document.getElementById(id);
@@ -327,12 +327,20 @@ function ofertas() {
 }
 ofertas();
 
-['Todo', ...new Set(Object.values(PLATOS).map(p => p[0]))].forEach(c => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'chip'; b.textContent = c; b.setAttribute('aria-pressed', c === categoria);
-  b.onclick = () => { categoria = c; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); carta(); };
-  $('filtros').insertBefore(b, $('buscar'));
-});
+// Un botón por categoría que tenga platos.
+function chips() {
+  const conPlatos = new Set(Object.keys(PLATOS).map(id => seccionDe(id, window.CAMBIOS || {})));
+  const lista = ['Todo', ...CATEGORIAS.filter(c => conPlatos.has(c))];
+  if (!lista.includes(categoria)) categoria = 'Todo';
+  document.querySelectorAll('.chip').forEach(x => x.remove());
+  lista.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = c; b.setAttribute('aria-pressed', c === categoria);
+    b.onclick = () => { categoria = c; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); carta(); };
+    $('filtros').insertBefore(b, $('buscar'));
+  });
+}
+chips();
 // El filtro lista los alérgenos que hay en la carta, sin perder lo marcado.
 function filtroAlergenos() {
   const marcados = [...document.querySelectorAll('#alergenos input:checked')].map(i => i.value);
@@ -376,7 +384,8 @@ window.pintarEstado = modo => {
   $('estado').innerHTML = `<svg viewBox="0 0 24 24" fill="${color}" aria-hidden="true">${dibujo}</svg>`;
 };
 pintarEstado();
-window.aplicarCarta = cambios => {
+window.aplicarCarta = (cambios, categorias) => {
+  ponerCategorias(categorias);
   sumarPlatos(cambios);
   for (const [id, p] of Object.entries(PLATOS)) {
     if (p.base === undefined) { p.base = p[3]; p.nombreBase = p[1]; p.descBase = p[2]; }
@@ -389,6 +398,7 @@ window.aplicarCarta = cambios => {
     p.agotado = !!c.agotado;
   }
   window.CAMBIOS = cambios;
+  chips();
   filtroAlergenos();
   ofertas();
   carta();
@@ -397,6 +407,6 @@ carta();
 // Comandas para recoger.
 import('./pedido.js?v=17');
 </script>
-<script type="module" src="cuenta.js?v=16"></script>
+<script type="module" src="cuenta.js?v=17"></script>
 </body>
 </html>

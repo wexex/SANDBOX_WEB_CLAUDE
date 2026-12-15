@@ -39,7 +39,9 @@ const ingredientesDe = id => Object.prototype.hasOwnProperty.call(INGREDIENTES, 
   : Object.prototype.hasOwnProperty.call(OFERTAS, id) ? [...new Set(OFERTAS[id][5].flatMap(x => INGREDIENTES[x]))] : [];
 
 // Platos que añade el local: viven en la carta (platos[id].nuevo) y se suman a PLATOS.
-const CATEGORIAS = [...new Set(Object.values(PLATOS).map(p => p[0]))];
+const CATEGORIAS_BASE = [...new Set(Object.values(PLATOS).map(p => p[0]))];
+const CATEGORIAS = [...CATEGORIAS_BASE];
+const MAX_CATEGORIAS = 20, MAX_NOMBRE_CATEGORIA = 24;
 const ALERGENOS = ['gluten','crustáceos','huevo','pescado','cacahuetes','soja','lácteos','frutos secos','apio','mostaza','sésamo','sulfitos','altramuces','moluscos'];
 function sumarPlatos(cambios) {
   for (const id of Object.keys(PLATOS)) if (PLATOS[id].nuevo) delete PLATOS[id];
@@ -53,9 +55,17 @@ function sumarPlatos(cambios) {
 }
 // Secciones de la carta. «Ofertas» es la franja de la web; el local puede mover cada plato de sección (cambios[id].categoria).
 const SECCIONES = ['Ofertas', ...CATEGORIAS];
+// El local puede crear, renombrar, ordenar y borrar categorías (van en la carta). Sin lista guardada valen las de fábrica.
+function ponerCategorias(lista) {
+  const vistas = new Set(['ofertas', 'todo']);
+  const buenas = (Array.isArray(lista) ? lista : []).map(c => String(c).trim().slice(0, MAX_NOMBRE_CATEGORIA))
+    .filter(c => c && !vistas.has(c.toLowerCase()) && vistas.add(c.toLowerCase())).slice(0, MAX_CATEGORIAS);
+  CATEGORIAS.splice(0, CATEGORIAS.length, ...(buenas.length ? buenas : CATEGORIAS_BASE));
+  SECCIONES.splice(1, SECCIONES.length - 1, ...CATEGORIAS);
+}
 function seccionDe(id, cambios) {
   const c = (cambios[id] || {}).categoria;
-  return SECCIONES.includes(c) ? c : Object.prototype.hasOwnProperty.call(OFERTAS, id) ? 'Ofertas' : PLATOS[id][0];
+  return SECCIONES.includes(c) ? c : Object.prototype.hasOwnProperty.call(OFERTAS, id) ? 'Ofertas' : SECCIONES.includes(PLATOS[id][0]) ? PLATOS[id][0] : CATEGORIAS[0];
 }
 // Orden manual dentro de cada sección; lo que no lo tiene se queda como venía.
 function ordenar(ids, cambios) {

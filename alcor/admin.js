@@ -26,7 +26,7 @@ const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
-  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #carta select, #nuevo-plato button, #nuevo-plato select, #guardar").forEach(x => { x.disabled = true; });
+  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #carta select, #nuevo-plato input, #nuevo-plato button, #nuevo-plato select, #guardar").forEach(x => { x.disabled = true; });
 }
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
@@ -192,6 +192,13 @@ async function reducir(fichero) {
 
 const sinGuardar = () => { $("guardado").textContent = "Hay cambios sin guardar."; };
 
+function redondo(titulo, trazo) { // mismo estilo que los botones de subir y hacer foto
+  const b = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: titulo });
+  b.setAttribute("aria-label", titulo);
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg>`;
+  return b;
+}
+
 function filaDe(a, c) {
   const fila = nodo("div", "", "fila");
   fila.dataset.id = a.id;
@@ -211,12 +218,6 @@ function filaDe(a, c) {
   const disparar = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: "Hacer una foto" });
   disparar.setAttribute("aria-label", "Hacer una foto de " + a.nombre);
   disparar.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg>';
-  const redondo = (titulo, trazo) => { // mismo estilo que los botones de subir y hacer foto
-    const b = Object.assign(nodo("button", "", "claro camara"), { type: "button", title: titulo });
-    b.setAttribute("aria-label", titulo);
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg>`;
-    return b;
-  };
   const recuperar = redondo("Recuperar la foto original", "M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5");
   const pintar = () => {
     subir.disabled = disparar.disabled = fila.fotos.length >= MAX_SUBIDAS;
@@ -312,12 +313,12 @@ function filaDe(a, c) {
     };
     return b;
   };
-  const seccion = nodo("select");
+  const seccion = nodo("select", "", "seccion");
   seccion.setAttribute("aria-label", "Sección de " + (a.nombre || "este plato"));
   seccion.append(...SECCIONES.map(x => nodo("option", x)));
   seccion.value = fila.categoria;
   seccion.onchange = () => {
-    const origen = fila.parentNode, destino = $("carta").querySelector(`details[data-categoria="${seccion.value}"]`);
+    const origen = fila.parentNode, destino = cajaDe(seccion.value);
     fila.categoria = seccion.value;
     destino.append(fila);
     destino.open = true;
@@ -354,10 +355,92 @@ function filaDe(a, c) {
 function contar(caja) {
   const n = caja.querySelectorAll(".fila").length;
   caja.querySelector("summary small").textContent = n === 1 ? "1 plato" : `${n} platos`;
+  const borrar = caja.querySelector(".borrar-categoria");
+  if (borrar) borrar.disabled = n > 0 || CATEGORIAS.length < 2 || rol === "subadmin";
   $("n-carta").textContent = $("carta").querySelectorAll(".fila").length;
 }
 
-function pintarCarta(cambios) {
+const cajaDe = nombre => [...$("carta").querySelectorAll("details")].find(d => d.dataset.categoria === nombre);
+
+// Las categorías mandan según los desplegables que hay en pantalla: se ponen al día los selectores.
+function refrescarCategorias() {
+  ponerCategorias([...$("carta").querySelectorAll("details")].map(d => d.dataset.categoria).filter(c => c !== "Ofertas"));
+  for (const s of [$("np-categoria"), ...$("carta").querySelectorAll("select.seccion")]) {
+    const fila = s.closest(".fila"), antes = fila ? fila.categoria : s.value;
+    s.replaceChildren(...SECCIONES.map(x => nodo("option", x)));
+    s.value = SECCIONES.includes(antes) ? antes : SECCIONES[0];
+  }
+  $("carta").querySelectorAll("details").forEach(contar);
+}
+
+// Aviso si el nombre no vale; «propia» es la categoría que se está renombrando.
+function nombreMalo(nombre, propia) {
+  const n = nombre.toLowerCase();
+  if (!nombre) return "Escribe el nombre de la categoría.";
+  if (n === "todo" || [...$("carta").querySelectorAll("details")].some(d => d !== propia && d.dataset.categoria.toLowerCase() === n)) return "Ese nombre ya está en uso.";
+  return "";
+}
+
+function cajaCategoria(categoria, filas) {
+  const caja = document.createElement("details");
+  caja.dataset.categoria = categoria;
+  const cabecera = document.createElement("summary");
+  cabecera.append(nodo("h3", categoria), nodo("small", filas.length === 1 ? "1 plato" : `${filas.length} platos`));
+  caja.append(cabecera);
+  if (categoria !== "Ofertas") {
+    const nombre = Object.assign(nodo("input"), { type: "text", value: categoria, maxLength: MAX_NOMBRE_CATEGORIA });
+    nombre.setAttribute("aria-label", "Nombre de la categoría " + categoria);
+    nombre.addEventListener("input", () => nombre.setCustomValidity(""));
+    nombre.onchange = () => {
+      const nuevo = nombre.value.trim(), mal = nombreMalo(nuevo, caja);
+      if (mal) { nombre.setCustomValidity(mal); nombre.reportValidity(); nombre.value = caja.dataset.categoria; return; }
+      caja.querySelectorAll(".fila").forEach(f => { f.categoria = nuevo; });
+      caja.dataset.categoria = nombre.value = caja.querySelector("summary h3").textContent = nuevo;
+      refrescarCategorias();
+      sinGuardar();
+    };
+    const mover = (titulo, trazo, paso) => {
+      const b = redondo(titulo, trazo);
+      b.onclick = () => {
+        const otra = paso < 0 ? caja.previousElementSibling : caja.nextElementSibling;
+        if (!otra || otra.dataset.categoria === "Ofertas") return;
+        if (paso < 0) otra.before(caja); else otra.after(caja);
+        b.focus();
+        refrescarCategorias();
+        sinGuardar();
+      };
+      return b;
+    };
+    const borrar = redondo("Borrar categoría (solo si está vacía)", "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13");
+    borrar.classList.add("borrar-categoria");
+    borrar.disabled = filas.length > 0 || CATEGORIAS.length < 2;
+    borrar.onclick = () => { caja.remove(); refrescarCategorias(); sinGuardar(); };
+    const barra = nodo("div", "", "orden-col cat-barra");
+    barra.append(nombre, mover("Subir la categoría", "M12 19V5M6 11l6-6 6 6", -1), mover("Bajar la categoría", "M12 5v14M6 13l6 6 6-6", 1), borrar);
+    caja.append(barra);
+  }
+  caja.append(...filas);
+  return caja;
+}
+
+$("nc-crear").onclick = () => {
+  const campo = $("nc-nombre"), nombre = campo.value.trim();
+  if (!$("carta").querySelector("details")) return;
+  const mal = nombreMalo(nombre) || (CATEGORIAS.length >= MAX_CATEGORIAS ? `Como mucho ${MAX_CATEGORIAS} categorías.` : "");
+  if (mal) { campo.setCustomValidity(mal); campo.reportValidity(); return; }
+  const caja = cajaCategoria(nombre, []);
+  caja.open = true;
+  $("carta").append(caja);
+  campo.value = "";
+  refrescarCategorias();
+  $("np-categoria").value = nombre;
+  sinGuardar();
+  caja.scrollIntoView({ block: "nearest" });
+};
+$("nc-nombre").oninput = () => $("nc-nombre").setCustomValidity("");
+
+function pintarCarta(cambios, categorias) {
+  ponerCategorias(categorias);
   sumarPlatos(cambios);
   // Todas las secciones salen, también vacías, para poder mover platos a ellas.
   const grupos = new Map(SECCIONES.map(s => [s, []]));
@@ -368,22 +451,19 @@ function pintarCarta(cambios) {
   // Un desplegable por categoría; al repintar se quedan abiertos los que lo estaban.
   const abiertos = new Set([...$("carta").querySelectorAll("details[open]")].map(d => d.dataset.categoria));
   $("carta").replaceChildren(...[...grupos].map(([categoria, filas]) => {
-    const caja = document.createElement("details");
-    caja.dataset.categoria = categoria;
+    const caja = cajaCategoria(categoria, filas);
     caja.open = abiertos.has(categoria);
-    const cabecera = document.createElement("summary");
-    cabecera.append(nodo("h3", categoria), nodo("small", filas.length === 1 ? "1 plato" : `${filas.length} platos`));
-    caja.append(cabecera, ...filas);
     return caja;
   }));
+  refrescarCategorias();
   $("carta").oninput = sinGuardar;
   soloLectura();
 }
 
 // Plato nuevo: una fila vacía al final de su categoría; se publica al pulsar «Guardar carta».
-$("np-categoria").append(...SECCIONES.map(c => nodo("option", c)));
+$("np-categoria").append(...SECCIONES.map(c => nodo("option", c)));  // se rehace al llegar la carta
 $("np-anadir").onclick = () => {
-  const categoria = $("np-categoria").value, caja = $("carta").querySelector(`details[data-categoria="${categoria}"]`);
+  const categoria = $("np-categoria").value, caja = cajaDe(categoria);
   if (!caja) return;
   const fila = filaDe({ id: "n-" + Date.now().toString(36), categoria, nombre: "", desc: "", precio: "", antes: 0, original: "", nuevo: true }, { precio: "" });
   caja.append(fila);
@@ -429,7 +509,7 @@ $("guardar").onclick = async () => {
   }
   if (JSON.stringify(platos).length > MAX_CARTA) { $("guardado").textContent = "Hay demasiadas fotos subidas: vuelve alguna a la original."; return; }
   $("guardado").textContent = "Guardando…";
-  try { await setDoc(cartaDoc, { platos, actualizado: serverTimestamp() }); $("guardado").textContent = "Guardado."; }
+  try { await setDoc(cartaDoc, { platos, categorias: CATEGORIAS.slice(), actualizado: serverTimestamp() }); $("guardado").textContent = "Guardado."; }
   catch (e) { $("guardado").textContent = ""; fallo(e); }
 };
 
@@ -555,7 +635,7 @@ function abrirPanel(u, nuevoRol) {
   comandas.empezar();
   $("roles").hidden = rol !== "admin";
   cargarClientes().catch(fallo);
-  pararCarta = onSnapshot(cartaDoc, d => pintarCarta((d.data() || {}).platos || {}), e => { pintarCarta({}); fallo(e); });
+  pararCarta = onSnapshot(cartaDoc, d => pintarCarta((d.data() || {}).platos || {}, (d.data() || {}).categorias), e => { pintarCarta({}); fallo(e); });
   pararEstado = onSnapshot(cocinaDoc, d => {
     modo = (d.data() || {}).modo || "normal";
     pintarEstado();

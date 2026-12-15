@@ -6,7 +6,7 @@ const tarjeta = uid => doc(db, "alcor_tarjetas", uid);
 const fallo = e => { $("cuenta-error").textContent = mensajeError(e); };
 
 // Precios y platos agotados que marca el local.
-onSnapshot(cartaDoc, d => window.aplicarCarta((d.data() || {}).platos || {}), () => {});
+onSnapshot(cartaDoc, d => window.aplicarCarta((d.data() || {}).platos || {}, (d.data() || {}).categorias), () => {});
 
 function carton(sellos, canjes) {
   const libres = premios(sellos, canjes);
