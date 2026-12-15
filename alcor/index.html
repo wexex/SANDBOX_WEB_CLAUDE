@@ -49,6 +49,7 @@
   .oferta img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:11px; }
   .plato, .caja, .oferta { color:var(--texto-tarjeta,var(--tinta)); }
   h2::after { content:""; display:block; width:64px; height:5px; border-radius:3px; background:var(--albero); margin-top:8px; }
+  .plato, .oferta { --suave:var(--suave-tarjeta,#7c6258); }
   .oferta h3 { margin:0 0 4px; font-size:14px; line-height:1.25; overflow-wrap:anywhere; }
   .oferta p { display:none; }
   .precio { font-weight:900; font-size:20px; color:var(--almagra); white-space:nowrap; }
@@ -410,6 +411,6 @@ carta();
 import('./pedido.js?v=21');
 </script>
 <script type="module" src="cuenta.js?v=17"></script>
-<script type="module" src="local.js?v=6"></script>
+<script type="module" src="local.js?v=7"></script>
 </body>
 </html>
