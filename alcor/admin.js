@@ -670,6 +670,30 @@ onAuthStateChanged(auth, u => {
   paraRol();
   paraRol = seguirRol(u, r => abrirPanel(u, r));
 });
+// Datos del local: lo que la web enseña al cliente (nombre, teléfono, dirección, horario y colores).
+const localDoc = doc(db, "alcor_local", "datos");
+const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", tel: "l-tel", dir: "l-dir", horario: "l-horario", c1: "l-c1", c2: "l-c2" };
+let pararLocal = null;
+function pintarLocal(d) {
+  for (const [k, id] of Object.entries(CAMPOS_LOCAL)) if (d[k]) $(id).value = d[k];
+  $("n-local").textContent = ["nombre", "lema", "tel", "dir", "horario"].filter(k => d[k]).length;
+}
+$("l-guardar").onclick = async () => {
+  const d = {};
+  for (const [k, id] of Object.entries(CAMPOS_LOCAL)) d[k] = $(id).value.trim();
+  d.tel = d.tel.replace(/[\s.-]/g, "");
+  if (d.tel && !/^(\+34)?[0-9]{9}$/.test(d.tel)) { $("l-estado").textContent = "El teléfono debe tener 9 cifras."; return; }
+  $("l-tel").value = d.tel;
+  $("l-guardar").disabled = true;
+  try {
+    await setDoc(localDoc, { ...d, actualizado: serverTimestamp() });
+    $("l-estado").textContent = "Guardado. Los clientes lo ven al momento.";
+    $("n-local").textContent = ["nombre", "lema", "tel", "dir", "horario"].filter(k => d[k]).length;
+  } catch (e) { $("l-estado").textContent = mensajeError(e); }
+  $("l-guardar").disabled = false;
+};
+document.querySelectorAll("#local input").forEach(i => i.addEventListener("input", () => { $("l-estado").textContent = "Hay cambios sin guardar."; }));
+
 function abrirPanel(u, nuevoRol) {
   rol = nuevoRol;
   const dueno = rol === "admin" || rol === "subadmin";
@@ -684,6 +708,7 @@ function abrirPanel(u, nuevoRol) {
   $("correo").textContent = u ? u.email : "";
   $("quien").textContent = u && !dueno ? `Has entrado como ${u.email}, que no tiene acceso al panel.` : "Solo para la administración del local.";
   if (pararCarta) { pararCarta(); pararCarta = null; }
+  if (pararLocal) { pararLocal(); pararLocal = null; }
   if (!dueno) { clientes = []; $("clientes").replaceChildren(); return; }
   $("guardar").disabled = false;
   document.querySelectorAll("#b-abierto, #roles button").forEach(x => { x.disabled = false; });
@@ -691,6 +716,7 @@ function abrirPanel(u, nuevoRol) {
   $("roles").hidden = rol !== "admin";
   cargarClientes().catch(fallo);
   if (rol === "admin") limpiarViejos();
+  pararLocal = onSnapshot(localDoc, d => { if (!$("local").dataset.leido) { $("local").dataset.leido = "1"; pintarLocal(d.data() || {}); } }, fallo);
   pararCarta = onSnapshot(cartaDoc, d => pintarCarta((d.data() || {}).platos || {}, (d.data() || {}).categorias), e => { pintarCarta({}); fallo(e); });
   pararEstado = onSnapshot(cocinaDoc, d => {
     modo = (d.data() || {}).modo || "normal";

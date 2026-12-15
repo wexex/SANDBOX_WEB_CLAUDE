@@ -47,6 +47,11 @@
   #menu button:hover { background:var(--cal); }
   main { max-width:900px; margin:auto; padding:20px; display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
   #panel, .caja { min-width:0; }
+  .campos-local { display:grid; gap:12px; }
+  .campos-local label { display:grid; gap:4px; font-weight:800; font-size:14px; }
+  .campos-local input[type=text], .campos-local input[type=tel] { width:100%; box-sizing:border-box; }
+  .colores-local { display:flex; gap:16px; flex-wrap:wrap; }
+  .colores-local input { width:64px; height:44px; padding:2px; cursor:pointer; }
   @media (max-width:420px) { main { padding:14px 10px; } .caja { padding:16px 12px; } }
   .caja { background:#fff; border-radius:20px; padding:20px; }
   h2 { font:900 24px Georgia,serif; color:var(--almagra); margin:0 0 12px; }
@@ -302,6 +307,22 @@
         <div id="carta"></div>
         <div class="pie-carta"><button type="button" id="guardar">Guardar carta</button><p id="guardado" role="status"></p></div>
       </details>
+      <details class="caja" id="local">
+        <summary><h2>Datos del local (<span id="n-local">0</span>)</h2></summary>
+        <p>Lo que ven los clientes en la web. Si dejas un campo vacío, se usa el de siempre.</p>
+        <div class="campos-local">
+          <label>Nombre<input type="text" id="l-nombre" placeholder="La Alcorería" maxlength="40" autocomplete="off"></label>
+          <label>Lema<input type="text" id="l-lema" placeholder="El Viso del Alcor" maxlength="60" autocomplete="off"></label>
+          <label>Teléfono (9 cifras)<input type="tel" id="l-tel" placeholder="600 00 00 00" maxlength="15" inputmode="numeric" autocomplete="off"></label>
+          <label>Dirección<input type="text" id="l-dir" placeholder="Calle de Ejemplo, 1 · 41520 El Viso del Alcor" maxlength="120" autocomplete="off"></label>
+          <label>Horario<input type="text" id="l-horario" placeholder="Martes a viernes 13:00–16:00 y 20:00–23:30…" maxlength="200" autocomplete="off"></label>
+          <div class="colores-local">
+            <label>Color principal<input type="color" id="l-c1" value="#a3231b"></label>
+            <label>Color de apoyo<input type="color" id="l-c2" value="#f2b21b"></label>
+          </div>
+        </div>
+        <div class="pie-carta"><button type="button" id="l-guardar">Guardar datos</button><p id="l-estado" role="status"></p></div>
+      </details>
       <details class="caja" id="registros">
         <summary><h2>Registros</h2></summary>
         <div class="reg-filtros" role="group" aria-label="Tipo de registro">
@@ -324,6 +345,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=42"></script>
+<script type="module" src="admin.js?v=44"></script>
 </body>
 </html>
