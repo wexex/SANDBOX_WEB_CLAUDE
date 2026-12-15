@@ -130,6 +130,8 @@
   #carta summary::after { content:""; margin-left:auto; margin-right:4px; width:9px; height:9px; border:solid var(--almagra); border-width:0 3px 3px 0; transform:rotate(45deg); transition:transform .15s; }
   #carta details[open] summary::after { transform:rotate(225deg); }
   #nuevo-plato { display:flex; gap:8px; flex-wrap:wrap; }
+  #nuevo-plato .salto { flex-basis:100%; height:0; }
+  #nuevo-plato select { flex:1; }
   #nuevo-plato select { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; font:inherit; min-width:0; }
   #nuevo-plato input, .cat-barra input { border:2px solid #e8d8bd; border-radius:12px; padding:7px 12px; background:#fff; font:inherit; min-width:0; flex:1; }
   .cat-barra { display:flex; align-items:center; gap:8px; padding:10px 0; }
@@ -283,6 +285,7 @@
         <div id="nuevo-plato">
           <input type="text" id="nc-nombre" maxlength="24" placeholder="Nueva categoría" aria-label="Nombre de la categoría nueva">
           <button type="button" id="nc-crear">Crear categoría</button>
+          <span class="salto"></span>
           <select id="np-categoria" aria-label="Categoría del plato nuevo"></select>
           <button type="button" id="np-anadir">Añadir plato</button>
         </div>
