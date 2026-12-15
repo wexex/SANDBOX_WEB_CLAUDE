@@ -53,6 +53,11 @@
   .colores-local { display:flex; gap:16px; flex-wrap:wrap; }
   .logo-fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .logo-fila img { border-radius:12px; border:2px solid #e8d8bd; background:#fff; object-fit:contain; }
+  .logo-fila img.cuadros { background:#fff repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0/16px 16px; }
+  .logo-fila button[aria-pressed="true"] { background:var(--almagra); color:#fff; }
+  .logo-fila input[type=color] { width:44px; height:36px; padding:2px; cursor:pointer; }
+  h3.sub { margin:10px 0 0; font:900 17px Georgia,serif; color:var(--almagra); }
+  #e-ajustes[hidden] { display:none; }
   .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
   .campos-local select { border:2px solid #e8d8bd; border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
   .muestra { font-size:28px; font-weight:900; color:var(--almagra); margin:0; }
@@ -321,32 +326,52 @@
           <label>Teléfono (9 cifras)<input type="tel" id="l-tel" placeholder="600 00 00 00" maxlength="15" inputmode="numeric" autocomplete="off"></label>
           <label>Dirección<input type="text" id="l-dir" placeholder="Calle de Ejemplo, 1 · 41520 El Viso del Alcor" maxlength="120" autocomplete="off"></label>
           <label>Horario<input type="text" id="l-horario" placeholder="Martes a viernes 13:00–16:00 y 20:00–23:30…" maxlength="200" autocomplete="off"></label>
-          <div class="colores-local">
-            <label>Color principal<input type="color" id="l-c1" value="#a3231b"></label>
-            <label>Color de apoyo<input type="color" id="l-c2" value="#f2b21b"></label>
-          </div>
         </div>
         <div class="pie-carta"><button type="button" id="l-guardar">Guardar datos</button><p id="l-estado" role="status"></p></div>
       </details>
       <details class="caja" id="estilo">
         <summary><h2>Personalización (<span id="n-estilo">0</span>)</h2></summary>
-        <p>El logo y la letra de los títulos de la web. Los colores están en «Datos del local».</p>
+        <p>Logo, portada, colores y letras de la web. Pulsa Guardar para que los clientes lo vean.</p>
         <div class="campos-local">
+          <h3 class="sub">Logo</h3>
           <div class="logo-fila">
-            <img id="e-vista" alt="" width="64" height="64" hidden>
+            <img id="e-vista" class="cuadros" alt="" width="72" height="72" hidden>
             <button type="button" class="claro" id="e-elegir">Elegir logo</button>
             <button type="button" class="claro" id="e-quitar" hidden>Quitar logo</button>
-            <input type="file" id="e-fichero" accept="image/*" hidden>
+            <input type="file" id="e-fichero" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden>
           </div>
-          <label>Letra de los títulos
-            <select id="e-fuente">
-              <option value="clasica">Clásica</option>
-              <option value="moderna">Moderna</option>
-              <option value="elegante">Elegante</option>
-              <option value="redondeada">Redondeada</option>
-            </select>
+          <div class="logo-fila" id="e-ajustes" hidden>
+            <span>Fondo:</span>
+            <button type="button" class="claro" data-modo="orig" aria-pressed="true">Original</button>
+            <button type="button" class="claro" data-modo="sin" aria-pressed="false">Sin fondo</button>
+            <button type="button" class="claro" data-modo="color" aria-pressed="false">De color</button>
+            <input type="color" id="e-logo-color" value="#ffffff" aria-label="Color de fondo del logo">
+          </div>
+          <h3 class="sub">Portada</h3>
+          <div class="logo-fila">
+            <img id="e-portada-vista" alt="" width="120" height="68" hidden>
+            <button type="button" class="claro" id="e-portada-elegir">Elegir portada</button>
+            <button type="button" class="claro" id="e-portada-quitar" hidden>Quitar portada</button>
+            <input type="file" id="e-portada-fichero" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden>
+          </div>
+          <h3 class="sub">Colores</h3>
+          <div class="colores-local">
+            <label>Barra superior<input type="color" id="e-cBarra" value="#ffffff"></label>
+            <label>Fondo de la web<input type="color" id="e-cFondo" value="#fff7ea"></label>
+            <label>Botones<input type="color" id="e-cBoton" value="#a3231b"></label>
+            <label>Títulos<input type="color" id="e-cTitulos" value="#a3231b"></label>
+            <label>Detalles y líneas<input type="color" id="e-cApoyo" value="#f2b21b"></label>
+          </div>
+          <button type="button" class="claro" id="e-restaurar">Volver a los colores de siempre</button>
+          <h3 class="sub">Letras</h3>
+          <label>Títulos
+            <select id="e-fuente" class="fuente"></select>
+          </label>
+          <label>Descripciones y textos
+            <select id="e-fuenteTexto" class="fuente"></select>
           </label>
           <p id="e-muestra" class="muestra">La Alcorería</p>
+          <p id="e-muestra2">Así se verán las descripciones de los platos.</p>
         </div>
         <div class="pie-carta"><button type="button" id="e-guardar">Guardar personalización</button><p id="e-estado" role="status"></p></div>
       </details>
@@ -372,6 +397,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=46"></script>
+<script type="module" src="admin.js?v=47"></script>
 </body>
 </html>

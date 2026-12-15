@@ -24,22 +24,33 @@ onSnapshot(doc(db, "alcor_local", "datos"), s => {
     $("l-tel").href = "tel:+" + completo;
     $("l-wa").href = "https://wa.me/" + completo + "?text=Hola%2C%20quiero%20hacer%20una%20consulta.";
   }
-  if (/^#[0-9a-fA-F]{6}$/.test(d.c1 || "")) document.documentElement.style.setProperty("--almagra", d.c1);
-  if (/^#[0-9a-fA-F]{6}$/.test(d.c2 || "")) document.documentElement.style.setProperty("--albero", d.c2);
 }, () => {});
 
-// Logo y letra de los títulos (alcor_local/estilo). Sin datos, se queda lo de fábrica.
+// Personalización (alcor_local/estilo): logo, portada, colores y letras. Sin datos, se queda lo de fábrica.
 const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Roboto, sans-serif', elegante: '"Palatino Linotype", Palatino, "Book Antiqua", serif', redondeada: '"Trebuchet MS", "Segoe UI", sans-serif' };
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const luz = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const emblema = document.querySelector(".marca .emblema");
+const raiz = document.documentElement.style;
+const poner = (nombre, valor) => { if (valor) raiz.setProperty(nombre, valor); else raiz.removeProperty(nombre); };
 onSnapshot(doc(db, "alcor_local", "estilo"), s => {
   const d = s.data() || {};
-  document.documentElement.style.setProperty("--titulo", FUENTES[d.fuente] || FUENTES.clasica);
+  poner("--titulo", FUENTES[d.fuente] && d.fuente !== "clasica" ? FUENTES[d.fuente] : "");
+  poner("--cuerpo", FUENTES[d.fuenteTexto] && d.fuenteTexto !== "moderna" ? FUENTES[d.fuenteTexto] : "");
+  poner("--almagra", HEX.test(d.cTitulos || "") ? d.cTitulos : "");
+  poner("--albero", HEX.test(d.cApoyo || "") ? d.cApoyo : "");
+  poner("--boton", HEX.test(d.cBoton || "") ? d.cBoton : "");
+  poner("--cal", HEX.test(d.cFondo || "") && luz(d.cFondo) >= 0.6 ? d.cFondo : "");
+  poner("--barra", HEX.test(d.cBarra || "") ? d.cBarra : "");
+  poner("--barra-texto", HEX.test(d.cBarra || "") && luz(d.cBarra) < 0.5 ? "#ffffff" : "");
+  const img = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/;
   const actual = document.querySelector(".marca .emblema");
-  const bueno = typeof d.logo === "string" && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d.logo);
-  if (bueno) {
-    const img = Object.assign(document.createElement("img"), { src: d.logo, alt: "" });
-    img.className = "emblema";
-    img.style.objectFit = "contain";
-    actual.replaceWith(img);
+  if (typeof d.logo === "string" && img.test(d.logo)) {
+    const n = Object.assign(document.createElement("img"), { src: d.logo, alt: "" });
+    n.className = "emblema";
+    n.style.objectFit = "contain";
+    actual.replaceWith(n);
   } else if (actual !== emblema) actual.replaceWith(emblema);
+  const por = document.querySelector(".portada");
+  if (por) por.style.backgroundImage = typeof d.portada === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.portada) ? "url(" + d.portada + ")" : "";
 }, () => {});

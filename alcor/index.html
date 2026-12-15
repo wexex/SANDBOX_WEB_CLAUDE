@@ -13,13 +13,13 @@
 <meta property="og:image" content="https://wexex.github.io/SANDBOX_WEB_CLAUDE/alcor/img/og-alcor.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --almagra:#a3231b; --albero:#f2b21b; --cal:#fff7ea; --tinta:#34170f; --suave:#7c6258; --oliva:#2f6b3a; --titulo:Georgia,serif; }
+  :root { --almagra:#a3231b; --albero:#f2b21b; --cal:#fff7ea; --tinta:#34170f; --suave:#7c6258; --oliva:#2f6b3a; --titulo:Georgia,serif; --cuerpo:system-ui,"Segoe UI",Roboto,sans-serif; --boton:#a3231b; --barra:#fff; --barra-texto:var(--tinta); }
   * { box-sizing:border-box; } html { -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:system-ui,"Segoe UI",Roboto,sans-serif; background:var(--cal); color:var(--tinta); line-height:1.5; overflow-x:clip; }
+  body { margin:0; font-family:var(--cuerpo); background:var(--cal); color:var(--tinta); line-height:1.5; overflow-x:clip; }
   button, input, select { font:inherit; color:inherit; }
   button { cursor:pointer; }
   a { color:inherit; }
-  header { position:sticky; top:0; z-index:10; background:#fff; border-bottom:4px solid var(--albero); }
+  header { position:sticky; top:0; z-index:10; background:var(--barra); color:var(--barra-texto); border-bottom:4px solid var(--albero); }
   .barra { max-width:1140px; margin:auto; padding:10px 20px; display:flex; align-items:center; gap:22px; }
   .marca { display:flex; align-items:center; gap:9px; font:900 23px var(--titulo); color:var(--almagra); text-decoration:none; white-space:nowrap; }
   .emblema { width:44px; height:44px; flex:none; }
@@ -51,10 +51,10 @@
   .oferta p { display:none; }
   .precio { font-weight:900; font-size:20px; color:var(--almagra); white-space:nowrap; }
   .precio s { font-size:13px; color:var(--suave); font-weight:400; margin-right:6px; }
-  .add { border:0; border-radius:99px; background:var(--almagra); color:#fff; font-weight:800; padding:7px 16px; }
+  .add { border:0; border-radius:99px; background:var(--boton); color:#fff; font-weight:800; padding:7px 16px; }
   .filtros { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
   .chip { border:2px solid var(--almagra); background:transparent; color:var(--almagra); border-radius:99px; padding:6px 16px; font-weight:800; }
-  .chip[aria-pressed="true"] { background:var(--almagra); color:#fff; }
+  .chip[aria-pressed="true"] { background:var(--boton); color:#fff; }
   #buscar { flex:1 1 200px; border:2px solid #e8d8bd; border-radius:99px; padding:7px 16px; background:#fff; }
   details { margin-bottom:18px; font-size:14px; }
   summary { cursor:pointer; font-weight:700; }
@@ -408,6 +408,6 @@ carta();
 import('./pedido.js?v=18');
 </script>
 <script type="module" src="cuenta.js?v=17"></script>
-<script type="module" src="local.js?v=2"></script>
+<script type="module" src="local.js?v=3"></script>
 </body>
 </html>

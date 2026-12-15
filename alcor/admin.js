@@ -27,7 +27,7 @@ const NOMBRES_ROL = { admin: "admin", subadmin: "subadmin", cocina: "cocina" };
 // El subadmin lo ve todo, pero no toca nada.
 function soloLectura() {
   if (rol !== "subadmin") return;
-  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #carta select, #nuevo-plato input, #nuevo-plato button, #nuevo-plato select, #guardar, #local input, #l-guardar, #estilo button, #estilo select").forEach(x => { x.disabled = true; });
+  document.querySelectorAll("#b-abierto, #roles button, #clientes button, #carta button, #carta input, #carta select, #nuevo-plato input, #nuevo-plato button, #nuevo-plato select, #guardar, #local input, #l-guardar, #estilo button, #estilo select, #estilo input").forEach(x => { x.disabled = true; });
 }
 const ORDENES = {
   nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
@@ -672,7 +672,7 @@ onAuthStateChanged(auth, u => {
 });
 // Datos del local: lo que la web enseña al cliente (nombre, teléfono, dirección, horario y colores).
 const localDoc = doc(db, "alcor_local", "datos");
-const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", tel: "l-tel", dir: "l-dir", horario: "l-horario", c1: "l-c1", c2: "l-c2" };
+const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", tel: "l-tel", dir: "l-dir", horario: "l-horario" };
 let pararLocal = null;
 function pintarLocal(d) {
   for (const [k, id] of Object.entries(CAMPOS_LOCAL)) if (d[k]) $(id).value = d[k];
@@ -694,50 +694,112 @@ $("l-guardar").onclick = async () => {
 };
 document.querySelectorAll("#local input").forEach(i => i.addEventListener("input", () => { $("l-estado").textContent = "Hay cambios sin guardar."; }));
 
-// Personalización: logo y letra de los títulos de la web (documento aparte, alcor_local/estilo).
+// Personalización: logo, portada, colores y letras de la web (documento aparte, alcor_local/estilo).
 const estiloDoc = doc(db, "alcor_local", "estilo");
 const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Roboto, sans-serif', elegante: '"Palatino Linotype", Palatino, "Book Antiqua", serif', redondeada: '"Trebuchet MS", "Segoe UI", sans-serif' };
-const MAX_LOGO = 60000;
-let pararEstilo = null, logo = "";
+const COLORES = { cBarra: "#ffffff", cFondo: "#fff7ea", cBoton: "#a3231b", cTitulos: "#a3231b", cApoyo: "#f2b21b" };
+const MAX_LOGO = 60000, MAX_PORTADA = 160000;
+let pararEstilo = null, logo = "", portada = "", logoBmp = null, logoModo = "orig";
+for (const id of ["e-fuente", "e-fuenteTexto"]) for (const [k, t] of [["clasica", "Clásica"], ["moderna", "Moderna"], ["elegante", "Elegante"], ["redondeada", "Redondeada"]]) $(id).append(new Option(t, k));
+$("e-fuente").value = "clasica"; $("e-fuenteTexto").value = "moderna";
+const luz = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+const cambiado = () => { $("e-estado").textContent = "Hay cambios sin guardar."; };
 function pintarEstilo() {
   $("e-vista").hidden = !logo;
   if (logo) $("e-vista").src = logo;
   $("e-quitar").hidden = !logo;
-  $("e-muestra").style.fontFamily = FUENTES[$("e-fuente").value] || FUENTES.clasica;
-  $("n-estilo").textContent = (logo ? 1 : 0) + ($("e-fuente").value !== "clasica" ? 1 : 0);
+  $("e-ajustes").hidden = !logoBmp;
+  document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === logoModo));
+  $("e-portada-vista").hidden = !portada;
+  if (portada) $("e-portada-vista").src = portada;
+  $("e-portada-quitar").hidden = !portada;
+  $("e-muestra").style.fontFamily = FUENTES[$("e-fuente").value];
+  $("e-muestra2").style.fontFamily = FUENTES[$("e-fuenteTexto").value];
+  const nCol = Object.keys(COLORES).filter(k => $("e-" + k).value !== COLORES[k]).length;
+  $("n-estilo").textContent = (logo ? 1 : 0) + (portada ? 1 : 0) + nCol + ($("e-fuente").value !== "clasica" ? 1 : 0) + ($("e-fuenteTexto").value !== "moderna" ? 1 : 0);
 }
-// Reduce el logo conservando la transparencia hasta que quepa.
-async function reducirLogo(fichero) {
-  const bmp = await createImageBitmap(fichero);
+// Quita el fondo: borra desde los bordes lo parecido a la esquina (no toca lo de dentro del dibujo).
+function quitarFondo(g, w, h) {
+  const im = g.getImageData(0, 0, w, h), d = im.data;
+  const r0 = d[0], g0 = d[1], b0 = d[2];
+  if (d[3] < 10) return;
+  const cerca = i => d[i + 3] > 0 && (d[i] - r0) ** 2 + (d[i + 1] - g0) ** 2 + (d[i + 2] - b0) ** 2 < 60 * 60;
+  const visto = new Uint8Array(w * h), pila = [];
+  const meter = (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h && !visto[y * w + x] && cerca((y * w + x) * 4)) { visto[y * w + x] = 1; pila.push(x, y); } };
+  for (let x = 0; x < w; x++) { meter(x, 0); meter(x, h - 1); }
+  for (let y = 0; y < h; y++) { meter(0, y); meter(w - 1, y); }
+  while (pila.length) { const y = pila.pop(), x = pila.pop(); d[(y * w + x) * 4 + 3] = 0; meter(x + 1, y); meter(x - 1, y); meter(x, y + 1); meter(x, y - 1); }
+  g.putImageData(im, 0, 0);
+}
+// Dibuja el logo con el ajuste de fondo elegido y lo reduce hasta que quepa.
+function procesarLogo() {
+  if (!logoBmp) return;
   for (let lado = 192; lado >= 64; lado -= 32) {
-    const k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
-    const lienzo = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(bmp.width * k)), height: Math.max(1, Math.round(bmp.height * k)) });
-    lienzo.getContext("2d").drawImage(bmp, 0, 0, lienzo.width, lienzo.height);
+    const k = Math.min(1, lado / Math.max(logoBmp.width, logoBmp.height));
+    const w = Math.max(1, Math.round(logoBmp.width * k)), h = Math.max(1, Math.round(logoBmp.height * k));
+    const lienzo = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const g = lienzo.getContext("2d", { willReadFrequently: true });
+    if (logoModo === "color") { g.fillStyle = $("e-logo-color").value; g.fillRect(0, 0, w, h); }
+    g.drawImage(logoBmp, 0, 0, w, h);
+    if (logoModo === "sin") quitarFondo(g, w, h);
     for (const [tipo, q] of [["image/webp", 0.85], ["image/webp", 0.6], ["image/png", 1]]) {
       const url = lienzo.toDataURL(tipo, q);
-      if (url.startsWith("data:" + tipo) && url.length <= MAX_LOGO) return url;
+      if (url.startsWith("data:" + tipo) && url.length <= MAX_LOGO) { logo = url; pintarEstilo(); return; }
     }
   }
   throw new Error("logo demasiado grande");
+}
+async function reducirPortada(fichero) {
+  const bmp = await createImageBitmap(fichero);
+  for (let ancho = 1200; ancho >= 600; ancho -= 150) {
+    const k = Math.min(1, ancho / bmp.width);
+    const lienzo = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+    lienzo.getContext("2d").drawImage(bmp, 0, 0, lienzo.width, lienzo.height);
+    for (const q of [0.75, 0.6, 0.45]) { const url = lienzo.toDataURL("image/jpeg", q); if (url.length <= MAX_PORTADA) return url; }
+  }
+  throw new Error("portada demasiado grande");
 }
 $("e-elegir").onclick = () => $("e-fichero").click();
 $("e-fichero").onchange = async () => {
   const f = $("e-fichero").files[0];
   $("e-fichero").value = "";
   if (!f) return;
-  try { logo = await reducirLogo(f); pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar."; }
-  catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra más sencilla."; }
+  try { logoBmp = await createImageBitmap(f); logoModo = "orig"; procesarLogo(); cambiado(); }
+  catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra (PNG, JPG, WebP, GIF…)."; }
 };
-$("e-quitar").onclick = () => { logo = ""; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará el logo de siempre."; };
-$("e-fuente").onchange = () => { pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar."; };
+document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => { b.onclick = () => { logoModo = b.dataset.modo; try { procesarLogo(); } catch { $("e-estado").textContent = "El logo no cabe con ese ajuste."; } cambiado(); }; });
+$("e-logo-color").oninput = () => { logoModo = "color"; try { procesarLogo(); } catch {} cambiado(); };
+$("e-quitar").onclick = () => { logo = ""; logoBmp = null; logoModo = "orig"; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará el logo de siempre."; };
+$("e-portada-elegir").onclick = () => $("e-portada-fichero").click();
+$("e-portada-fichero").onchange = async () => {
+  const f = $("e-portada-fichero").files[0];
+  $("e-portada-fichero").value = "";
+  if (!f) return;
+  try { portada = await reducirPortada(f); pintarEstilo(); cambiado(); }
+  catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra."; }
+};
+$("e-portada-quitar").onclick = () => { portada = ""; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará la portada de siempre."; };
+$("e-restaurar").onclick = () => { for (const k in COLORES) $("e-" + k).value = COLORES[k]; pintarEstilo(); cambiado(); };
+document.querySelectorAll("#estilo input[type=color], #estilo select").forEach(x => x.addEventListener("input", () => { pintarEstilo(); cambiado(); }));
 $("e-guardar").onclick = async () => {
+  if (luz($("e-cFondo").value) < 0.6) { $("e-estado").textContent = "El fondo de la web debe ser claro, para que se lean los textos."; return; }
+  const d = { logo, portada, fuente: $("e-fuente").value, fuenteTexto: $("e-fuenteTexto").value };
+  for (const k in COLORES) d[k] = $("e-" + k).value;
   $("e-guardar").disabled = true;
   try {
-    await setDoc(estiloDoc, { logo, fuente: $("e-fuente").value, actualizado: serverTimestamp() });
+    await setDoc(estiloDoc, { ...d, actualizado: serverTimestamp() });
     $("e-estado").textContent = "Guardado. Los clientes lo ven al momento.";
   } catch (e) { $("e-estado").textContent = mensajeError(e); }
   $("e-guardar").disabled = false;
 };
+async function leerEstilo(e) {
+  logo = e.logo || ""; portada = e.portada || ""; logoModo = "orig";
+  logoBmp = logo ? await fetch(logo).then(r => r.blob()).then(createImageBitmap).catch(() => null) : null;
+  if (FUENTES[e.fuente]) $("e-fuente").value = e.fuente;
+  if (FUENTES[e.fuenteTexto]) $("e-fuenteTexto").value = e.fuenteTexto;
+  for (const k in COLORES) if (/^#[0-9a-fA-F]{6}$/.test(e[k] || "")) $("e-" + k).value = e[k];
+  pintarEstilo();
+}
 
 function abrirPanel(u, nuevoRol) {
   rol = nuevoRol;
@@ -757,12 +819,12 @@ function abrirPanel(u, nuevoRol) {
   if (pararEstilo) { pararEstilo(); pararEstilo = null; }
   if (!dueno) { clientes = []; $("clientes").replaceChildren(); return; }
   $("guardar").disabled = false;
-  document.querySelectorAll("#b-abierto, #roles button, #local input, #l-guardar, #estilo button, #estilo select").forEach(x => { x.disabled = false; });
+  document.querySelectorAll("#b-abierto, #roles button, #local input, #l-guardar, #estilo button, #estilo select, #estilo input").forEach(x => { x.disabled = false; });
   comandas.empezar();
   $("roles").hidden = rol !== "admin";
   cargarClientes().catch(fallo);
   if (rol === "admin") limpiarViejos();
-  pararEstilo = onSnapshot(estiloDoc, d => { if (!$("estilo").dataset.leido) { $("estilo").dataset.leido = "1"; const e = d.data() || {}; logo = e.logo || ""; if (FUENTES[e.fuente]) $("e-fuente").value = e.fuente; pintarEstilo(); } }, fallo);
+  pararEstilo = onSnapshot(estiloDoc, d => { if (!$("estilo").dataset.leido) { $("estilo").dataset.leido = "1"; leerEstilo(d.data() || {}); } }, fallo);
   pararLocal = onSnapshot(localDoc, d => { if (!$("local").dataset.leido) { $("local").dataset.leido = "1"; pintarLocal(d.data() || {}); } }, fallo);
   pararCarta = onSnapshot(cartaDoc, d => pintarCarta((d.data() || {}).platos || {}, (d.data() || {}).categorias), e => { pintarCarta({}); fallo(e); });
   pararEstado = onSnapshot(cocinaDoc, d => {
