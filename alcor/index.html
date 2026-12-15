@@ -45,9 +45,9 @@
   section { max-width:1140px; margin:auto; padding:44px 20px 0; scroll-margin-top:70px; }
   h2 { font:900 clamp(28px,4vw,40px)/1.1 var(--titulo); margin:0 0 18px; color:var(--almagra); }
   .ofertas { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px; }
-  .oferta { flex:0 0 min(200px,62%); scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; background:#fff; border-radius:16px; border:2px dashed var(--albero); padding:6px; text-align:center; }
+  .oferta { flex:0 0 min(200px,62%); scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; background:var(--tarjeta,#fff); border-radius:16px; border:2px dashed var(--albero); padding:6px; text-align:center; }
   .oferta img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:11px; }
-  .plato, .caja, .oferta { color:var(--tinta); }
+  .plato, .caja, .oferta { color:var(--texto-tarjeta,var(--tinta)); }
   h2::after { content:""; display:block; width:64px; height:5px; border-radius:3px; background:var(--albero); margin-top:8px; }
   .oferta h3 { margin:0 0 4px; font-size:14px; line-height:1.25; overflow-wrap:anywhere; }
   .oferta p { display:none; }
@@ -62,7 +62,7 @@
   summary { cursor:pointer; font-weight:700; }
   details label { display:inline-flex; gap:5px; margin:8px 14px 0 0; }
   #carta-lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); gap:12px; }
-  .plato { background:#fff; border-radius:16px; overflow:hidden; display:flex; box-shadow:0 2px 10px rgba(52,23,15,.08); transition:transform .25s, box-shadow .25s; }
+  .plato { background:var(--tarjeta,#fff); border-radius:16px; overflow:hidden; display:flex; box-shadow:0 2px 10px rgba(52,23,15,.08); transition:transform .25s, box-shadow .25s; }
   @media (hover:hover) { .plato:hover { transform:translateY(-5px); box-shadow:0 14px 30px rgba(52,23,15,.18); } }
   .plato .foto { flex:0 0 104px; position:relative; min-height:104px; padding:0; overflow:hidden; background:#eee; }
   .plato .foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
@@ -99,7 +99,7 @@
   .vacio { grid-column:1/-1; color:var(--suave); }
   .nota { font-size:13px; color:var(--suave); }
   .dos { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
-  .caja { background:#fff; border-radius:22px; padding:24px; }
+  .caja { background:var(--tarjeta,#fff); border-radius:22px; padding:24px; }
   .caja h2 { font-size:28px; }
   .sellos { display:grid; grid-template-columns:repeat(4,48px); gap:10px; margin-bottom:16px; }
   .sellos span { width:48px; height:48px; border-radius:50%; border:2px dashed var(--albero); display:flex; align-items:center; justify-content:center; }
@@ -410,6 +410,6 @@ carta();
 import('./pedido.js?v=21');
 </script>
 <script type="module" src="cuenta.js?v=17"></script>
-<script type="module" src="local.js?v=5"></script>
+<script type="module" src="local.js?v=6"></script>
 </body>
 </html>
