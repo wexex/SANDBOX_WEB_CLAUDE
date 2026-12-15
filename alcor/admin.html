@@ -60,8 +60,8 @@
   .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
   .campos-local select { border:2px solid #e8d8bd; border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
   .muestra { font-size:28px; font-weight:900; color:var(--almagra); margin:0; }
-  .colores-local { display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:14px 10px; }
-  .colores-local label { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; font-size:13px; }
+  .colores-local { display:flex; flex-direction:column; gap:8px; }
+  .colores-local label { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:14px; font-size:16px; font-weight:700; padding:6px 10px; border-radius:14px; background:#faf5ec; }
   .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c, 0 3px 8px rgba(52,23,15,.25); transition:transform .12s, box-shadow .12s; }
   .colores-local input[type=color]:hover, .logo-fila input[type=color]:hover { transform:scale(1.08); box-shadow:0 0 0 3px var(--almagra), 0 4px 10px rgba(52,23,15,.3); }
   .colores-local input[type=color]::-webkit-color-swatch-wrapper, .logo-fila input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
@@ -403,6 +403,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=50"></script>
+<script type="module" src="admin.js?v=51"></script>
 </body>
 </html>

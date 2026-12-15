@@ -44,8 +44,6 @@ function pintarMenu(u) {
   $("m-correo").textContent = u ? u.email : "No has entrado";
   $("m-entrar").hidden = !!u;
   $("m-carton").textContent = u ? "Mi cartón de sellos" : "Ventajas de tener cuenta";
-  $("m-panel").hidden = !!u;  // con sesión, el dueño lo tiene en la barra
-  $("m-panel").textContent = "Acceso del local";
   $("m-cambiar").hidden = $("m-salir").hidden = !u;
 }
 pintarMenu(null);
