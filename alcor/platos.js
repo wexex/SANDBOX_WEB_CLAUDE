@@ -53,6 +53,11 @@ function sumarPlatos(cambios) {
     PLATOS[id] = p;
   }
 }
+// Plato o menú que el local ha quitado de la carta (cambios[id].borrado). Un menú se oculta si quita alguno de sus platos.
+const quitado = (id, cambios) => {
+  const q = x => !!((cambios || {})[x] || {}).borrado;
+  return q(id) || (Object.prototype.hasOwnProperty.call(OFERTAS, id) && OFERTAS[id][5].some(q));
+};
 // Secciones de la carta. «Ofertas» es la franja de la web; el local puede mover cada plato de sección (cambios[id].categoria).
 const SECCIONES = ['Ofertas', ...CATEGORIAS];
 // El local puede crear, renombrar, ordenar y borrar categorías (van en la carta). Sin lista guardada valen las de fábrica.

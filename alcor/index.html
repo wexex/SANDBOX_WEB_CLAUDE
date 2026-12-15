@@ -282,7 +282,7 @@
 <div class="pie">La Alcorería · Demostración · Sin publicidad · La cuenta es opcional · <a href="privacidad.html">Privacidad</a> · <a href="admin.html">Acceso del local</a></div>
 
 
-<script src="platos.js?v=7"></script>
+<script src="platos.js?v=8"></script>
 <script>
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const $ = id => document.getElementById(id);
@@ -315,7 +315,7 @@ function vista(id) {
     agotado: !!c.agotado || platos.some(x => PLATOS[x].agotado),
     foto: c.foto ? fotoDe(c, plato) : c.sinOriginal ? SIN_FOTO : `img/${plato}.jpg` };
 }
-const todos = () => ordenar([...Object.keys(OFERTAS), ...Object.keys(PLATOS)], window.CAMBIOS || {});
+const todos = () => ordenar([...Object.keys(OFERTAS), ...Object.keys(PLATOS)].filter(id => !quitado(id, window.CAMBIOS)), window.CAMBIOS || {});
 function ofertas() {
   const lista = todos().filter(id => seccionDe(id, window.CAMBIOS || {}) === 'Ofertas');
   $('ofertas').hidden = !lista.length;
@@ -329,7 +329,7 @@ ofertas();
 
 // Un botón por categoría que tenga platos.
 function chips() {
-  const conPlatos = new Set(Object.keys(PLATOS).map(id => seccionDe(id, window.CAMBIOS || {})));
+  const conPlatos = new Set(Object.keys(PLATOS).filter(id => !quitado(id, window.CAMBIOS)).map(id => seccionDe(id, window.CAMBIOS || {})));
   const lista = ['Todo', ...CATEGORIAS.filter(c => conPlatos.has(c))];
   if (!lista.includes(categoria)) categoria = 'Todo';
   document.querySelectorAll('.chip').forEach(x => x.remove());
@@ -405,7 +405,7 @@ window.aplicarCarta = (cambios, categorias) => {
 };
 carta();
 // Comandas para recoger.
-import('./pedido.js?v=17');
+import('./pedido.js?v=18');
 </script>
 <script type="module" src="cuenta.js?v=17"></script>
 </body>

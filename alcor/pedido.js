@@ -12,12 +12,12 @@ const el = (etiqueta, props = {}, ...hijos) => { const e = Object.assign(documen
 function dato(id) {
   if (Object.prototype.hasOwnProperty.call(PLATOS, id)) {
     const p = PLATOS[id];
-    return { nombre: p[1], precio: p[3], agotado: !!p.agotado, alergenos: p[4] };
+    return { nombre: p[1], precio: p[3], agotado: !!p.agotado || quitado(id, window.CAMBIOS), alergenos: p[4] };
   }
   if (!Object.prototype.hasOwnProperty.call(OFERTAS, id)) return null;
   const [, titulo, , base, , platos] = OFERTAS[id], c = (window.CAMBIOS || {})[id] || {};
   return { nombre: c.nombre || titulo, precio: typeof c.precio === "number" ? c.precio : base,
-    agotado: !!c.agotado || platos.some(x => PLATOS[x].agotado),
+    agotado: !!c.agotado || quitado(id, window.CAMBIOS) || platos.some(x => PLATOS[x].agotado),
     alergenos: [...new Set(platos.flatMap(x => PLATOS[x][4]))] };
 }
 

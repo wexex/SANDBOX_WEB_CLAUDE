@@ -120,6 +120,8 @@
   .fila { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #f0e4cf; }
   .fila span { flex:1 1 130px; }
   .fila small { display:block; color:var(--suave); }
+  .fila.quitado > :not(.orden-col) { opacity:.45; }
+  .fila.quitado .orden-col small { align-self:center; margin-right:auto; font-weight:800; color:var(--almagra); }
   .etiqueta { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:99px; background:var(--tinta); color:var(--albero); font:800 10.500px system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; vertical-align:2px; }
   .fila input[type=number] { width:100px; }
   .fila label { display:flex; gap:6px; align-items:center; }
@@ -305,7 +307,7 @@
     </main>
   </div>
 </main>
-<script src="platos.js?v=7"></script>
-<script type="module" src="admin.js?v=38"></script>
+<script src="platos.js?v=8"></script>
+<script type="module" src="admin.js?v=39"></script>
 </body>
 </html>

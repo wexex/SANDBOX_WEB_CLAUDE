@@ -207,6 +207,7 @@ function filaDe(a, c) {
   fila.fotos = [fila.foto, ...(c.otras || [])].filter(Boolean);
   fila.sinOriginal = !!c.sinOriginal || !!a.nuevo; // sin foto de fábrica (quitada, o plato añadido por el local)
   fila.nuevo = !!a.nuevo;
+  fila.borrado = !!c.borrado;
   fila.categoria = SECCIONES.includes(c.categoria) ? c.categoria : a.categoria;
   const galeria = nodo("div", "", "galeria");
   const elegir = nodo("input"), camara = nodo("input");
@@ -345,6 +346,16 @@ function filaDe(a, c) {
       return e;
     }));
     textos.append(alergenos);
+  } else {
+    // Los de fábrica no se pierden: se quitan de la carta (la web no los enseña) y se pueden volver a poner.
+    const quitar = redondo("Quitar de la carta", "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13");
+    const volver = redondo("Volver a poner en la carta", "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3");
+    const aviso = nodo("small", "Quitado de la carta");
+    const pintarQuitado = () => { fila.classList.toggle("quitado", fila.borrado); quitar.hidden = fila.borrado; volver.hidden = aviso.hidden = !fila.borrado; };
+    quitar.onclick = () => { fila.borrado = true; pintarQuitado(); sinGuardar(); };
+    volver.onclick = () => { fila.borrado = false; pintarQuitado(); sinGuardar(); };
+    pintarQuitado();
+    barra.append(aviso, quitar, volver);
   }
 
   fila.append(barra, foto, textos, venta);
@@ -503,6 +514,7 @@ $("guardar").onclick = async () => {
     const otras = fila.fotos.filter(u => u !== fila.foto);
     if (otras.length) cambio.otras = otras;
     if (fila.sinOriginal) cambio.sinOriginal = true;
+    if (fila.borrado) cambio.borrado = true;
     cambio.orden = [...fila.parentNode.querySelectorAll(".fila")].indexOf(fila);
     if (fila.categoria !== a.categoria) cambio.categoria = fila.categoria;
     if (fila.nuevo) Object.assign(cambio, { nuevo: true, categoria: fila.categoria, nombre, descripcion, alergenos: [...fila.querySelectorAll(".alergenos-plato input:checked")].map(i => i.value) });
