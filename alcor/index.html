@@ -146,14 +146,14 @@
   @media (max-width:339px) { .barra { gap:2px; padding-inline:4px; } .barra nav a { width:24px; } }
   /* Barra igual de alta que la de cocina y panel: 88px (76 en móvil) */
   .barra { min-height:84px; padding-block:6px; } .barra .emblema, .barra .cuenta { width:56px; height:56px; }
-  .barra nav a { min-height:72px; } .barra #estado { height:72px; min-width:72px; justify-content:center; box-sizing:border-box; } .barra #estado { flex-direction:column; gap:5px; padding:0; border:0; background:none; font-size:12px; } #estado .luz { width:26px; height:26px; border-radius:50%; flex:none; }
+  .barra nav a { min-height:72px; } .barra #estado { height:72px; min-width:72px; justify-content:center; box-sizing:border-box; } .barra #estado { flex-direction:column; gap:5px; padding:0; border:0; background:none; font-size:12px; } #estado svg { width:44px; height:44px; flex:none; }
   .barra .boton-panel { display:inline-flex; align-items:center; justify-content:center; height:72px; min-width:72px; border-radius:99px; } .barra .boton-panel span { white-space:pre; }
   section { scroll-margin-top:92px; }
   @media (max-width:1100px) { .barra nav a svg { width:22px; height:22px; } .barra .boton-panel svg { width:28px; height:28px; margin:0; } }
   @media (max-width:700px) { .barra nav a svg { width:26px; height:26px; } }
   @media (max-width:560px) { .barra { min-height:72px; padding-block:4px; } .barra .emblema, .barra .cuenta { width:44px; height:44px; } .barra nav a { min-height:64px; width:40px; justify-content:center; border-radius:18px; } .barra #estado { height:64px; min-width:52px; padding:0; } .barra .boton-panel { height:64px; min-width:52px; width:52px; border-radius:18px; } .barra .boton-panel svg { width:32px; height:32px; } section { scroll-margin-top:80px; } }
   @media (max-width:440px) { .barra nav a { width:32px; } }
-  @media (max-width:399px) { .barra { gap:3px; padding-inline:4px; } .barra nav { gap:0; } .barra nav a { width:28px; } .barra .boton-panel { min-width:38px; width:38px; padding:0; } .barra .cuenta { width:40px; height:40px; } .barra #estado { min-width:38px; font-size:10px; } }
+  @media (max-width:399px) { .barra { gap:3px; padding-inline:4px; } .barra nav { gap:0; } .barra nav a { width:28px; } .barra .boton-panel { min-width:38px; width:38px; padding:0; } .barra .cuenta { width:40px; height:40px; } .barra #estado { min-width:38px; } .barra #estado svg { width:36px; height:36px; } }
   @media (max-width:339px) { .barra nav a { width:24px; } }
 </style>
 </head>
@@ -364,11 +364,15 @@ window.pintarEstado = modo => {
     : modo === 'normal' ? ['abierto', 'Abierto', '#2f8f4e'] : modo === 'cerrado' ? ['cerrado', 'Cerrado', '#8a8a8a']
     : tramos.some(t => m >= t[0] && m < t[1]) ? ['abierto', 'Abierto', '#2f8f4e'] : ['cerrado', 'Cerrado', '#8a8a8a'];
   $('estado').className = clase;
-  // Piloto de luz y la palabra: se lee de lejos y no parece un botón.
+  // Dibujo macizo, sin rayas finas: puerta abierta o cerrada, llama y pausa.
+  const dibujo = { abierto: `<path d="M3 2h13v3h-3v17H3z" opacity=".25"/><path d="M9 2l12 3v17l-12 1z"/><circle cx="12" cy="13" r="1.8" fill="#fff"/><path d="M3 2h6v3H6v17H3z"/>`,
+    cerrado: '<rect x="4" y="2" width="16" height="21" rx="2"/><circle cx="16" cy="13" r="2.2" fill="#fff"/>',
+    ajetreado: '<path d="M12 1c1 5 8 8 8 14a8 8 0 0 1-16 0c0-4 2-5 4-9 2 1 2 3 2 5 2-2 3-6 2-10z"/>',
+    pausado: '<rect x="4" y="3" width="6" height="18" rx="1.5"/><rect x="14" y="3" width="6" height="18" rx="1.5"/>' }[clase];
   $('estado').title = texto;
   $('estado').setAttribute('role', 'img');
   $('estado').setAttribute('aria-label', 'Local: ' + texto);
-  $('estado').innerHTML = `<i class="luz" style="background:${color}"></i>${texto}`;
+  $('estado').innerHTML = `<svg viewBox="0 0 24 24" fill="${color}" aria-hidden="true">${dibujo}</svg>`;
 };
 pintarEstado();
 window.aplicarCarta = cambios => {
