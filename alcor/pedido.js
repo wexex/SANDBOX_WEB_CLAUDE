@@ -92,7 +92,7 @@ document.head.append(el("style", { textContent: `
   #barra-pedido { position:fixed; left:14px; right:14px; bottom:12px; z-index:16; max-width:520px; margin:auto; border:0; border-radius:99px; background:var(--boton,var(--almagra)); color:var(--boton-texto,#fff); font-weight:900; padding:15px 20px; box-shadow:0 6px 20px rgba(52,23,15,.4); }
   body.con-pedido .flotantes { bottom:80px; }
   body.con-pedido .pie { padding-bottom:96px; }
-  #pedido { width:min(480px,calc(100% - 20px)); max-height:calc(100% - 20px); border:0; border-radius:20px; padding:18px; background:var(--cal); color:var(--tinta); }
+  #pedido { width:min(480px,calc(100% - 20px)); max-height:calc(100% - 20px); border:0; border-radius:20px; padding:18px; background:var(--cal); color:var(--texto,var(--tinta)); }
   #pedido { overscroll-behavior:contain; } html:has(#pedido[open]), html:has(#pedido[open]) body { overflow:hidden; }
   #pedido::backdrop { background:rgba(20,8,4,.7); }
   #pedido h2 { font-size:26px; margin-bottom:8px; }
@@ -102,7 +102,7 @@ document.head.append(el("style", { textContent: `
   .linea .quitado { grid-column:1 / -1; color:var(--almagra); font-weight:800; font-size:13px; }
   .personalizar { grid-column:1 / -1; justify-self:start; border:2px solid var(--almagra); background:none; color:var(--almagra); border-radius:99px; font-weight:800; font-size:13px; padding:4px 14px; margin-top:6px; }
   .ingredientes { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; padding-top:8px; }
-  .ingredientes label { border:2px solid #e8d8bd; border-radius:99px; background:#fff; padding:5px 12px; font-size:14px; font-weight:700; }
+  .ingredientes label { color:var(--tinta); border:2px solid #e8d8bd; border-radius:99px; background:#fff; padding:5px 12px; font-size:14px; font-weight:700; }
   #p-aviso.alerta { display:flex; gap:10px; align-items:center; background:#fff3cf; border:3px solid var(--albero); border-radius:14px; padding:12px 14px; color:var(--tinta); font-size:16px; font-weight:800; }
   #p-aviso.alerta.grave { background:#fde8e6; border-color:var(--almagra); }
   #p-aviso.alerta::before { content:"!"; flex:none; width:28px; height:28px; border-radius:50%; background:var(--almagra); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; }

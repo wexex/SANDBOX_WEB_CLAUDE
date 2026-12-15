@@ -44,7 +44,9 @@ onSnapshot(doc(db, "alcor_local", "estilo"), s => {
   const boton = color("cBoton", "#a3231b");
   poner("--boton", boton);
   poner("--boton-texto", boton ? (luz(boton) < 0.6 ? "#ffffff" : "#34170f") : "");
-  poner("--cal", luz(color("cFondo", "#fff7ea") || "#000000") >= 0.6 ? color("cFondo", "#fff7ea") : "");
+  const fondo = color("cFondo", "#fff7ea");
+  poner("--cal", fondo);
+  poner("--texto", fondo && luz(fondo) < 0.5 ? "#ffffff" : "");
   const barra = color("cBarra", "#ffffff");
   poner("--barra", barra);
   poner("--barra-texto", barra && luz(barra) < 0.5 ? "#ffffff" : "");

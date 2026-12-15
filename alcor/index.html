@@ -15,7 +15,7 @@
 <style>
   :root { --almagra:#a3231b; --albero:#f2b21b; --cal:#fff7ea; --tinta:#34170f; --suave:#7c6258; --oliva:#2f6b3a; --titulo:Georgia,serif; --cuerpo:system-ui,"Segoe UI",Roboto,sans-serif; --barra:#fff; --barra-texto:var(--tinta); }
   * { box-sizing:border-box; } html { -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:var(--cuerpo); background:var(--cal); color:var(--tinta); line-height:1.5; overflow-x:clip; }
+  body { margin:0; font-family:var(--cuerpo); background:var(--cal); color:var(--texto,var(--tinta)); line-height:1.5; overflow-x:clip; }
   button, input, select { font:inherit; color:inherit; }
   button { cursor:pointer; }
   a { color:inherit; }
@@ -47,6 +47,7 @@
   .ofertas { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px; }
   .oferta { flex:0 0 min(200px,62%); scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; background:#fff; border-radius:16px; border:2px dashed var(--albero); padding:6px; text-align:center; }
   .oferta img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:11px; }
+  .plato, .caja, .oferta { color:var(--tinta); }
   .oferta h3 { margin:0 0 4px; font-size:14px; line-height:1.25; overflow-wrap:anywhere; }
   .oferta p { display:none; }
   .precio { font-weight:900; font-size:20px; color:var(--almagra); white-space:nowrap; }
@@ -405,9 +406,9 @@ window.aplicarCarta = (cambios, categorias) => {
 };
 carta();
 // Comandas para recoger.
-import('./pedido.js?v=19');
+import('./pedido.js?v=20');
 </script>
 <script type="module" src="cuenta.js?v=17"></script>
-<script type="module" src="local.js?v=4"></script>
+<script type="module" src="local.js?v=5"></script>
 </body>
 </html>

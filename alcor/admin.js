@@ -782,7 +782,6 @@ $("e-portada-quitar").onclick = () => { portada = ""; pintarEstilo(); $("e-estad
 $("e-restaurar").onclick = () => { for (const k in COLORES) $("e-" + k).value = COLORES[k]; pintarEstilo(); cambiado(); };
 document.querySelectorAll("#estilo input[type=color], #estilo select").forEach(x => x.addEventListener("input", () => { pintarEstilo(); cambiado(); }));
 $("e-guardar").onclick = async () => {
-  if (luz($("e-cFondo").value) < 0.6) { $("e-estado").textContent = "El fondo de la web debe ser claro, para que se lean los textos."; return; }
   const d = { logo, portada, fuente: $("e-fuente").value, fuenteTexto: $("e-fuenteTexto").value };
   for (const k in COLORES) d[k] = $("e-" + k).value;
   $("e-guardar").disabled = true;
