@@ -51,6 +51,11 @@
   .campos-local label { display:grid; gap:4px; font-weight:800; font-size:14px; }
   .campos-local input[type=text], .campos-local input[type=tel] { width:100%; box-sizing:border-box; }
   .colores-local { display:flex; gap:16px; flex-wrap:wrap; }
+  .logo-fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .logo-fila img { border-radius:12px; border:2px solid #e8d8bd; background:#fff; object-fit:contain; }
+  .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
+  .campos-local select { border:2px solid #e8d8bd; border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
+  .muestra { font-size:28px; font-weight:900; color:var(--almagra); margin:0; }
   .colores-local input { width:64px; height:44px; padding:2px; cursor:pointer; }
   @media (max-width:420px) { main { padding:14px 10px; } .caja { padding:16px 12px; } }
   .caja { background:#fff; border-radius:20px; padding:20px; }
@@ -323,6 +328,28 @@
         </div>
         <div class="pie-carta"><button type="button" id="l-guardar">Guardar datos</button><p id="l-estado" role="status"></p></div>
       </details>
+      <details class="caja" id="estilo">
+        <summary><h2>Personalización (<span id="n-estilo">0</span>)</h2></summary>
+        <p>El logo y la letra de los títulos de la web. Los colores están en «Datos del local».</p>
+        <div class="campos-local">
+          <div class="logo-fila">
+            <img id="e-vista" alt="" width="64" height="64" hidden>
+            <button type="button" class="claro" id="e-elegir">Elegir logo</button>
+            <button type="button" class="claro" id="e-quitar" hidden>Quitar logo</button>
+            <input type="file" id="e-fichero" accept="image/*" hidden>
+          </div>
+          <label>Letra de los títulos
+            <select id="e-fuente">
+              <option value="clasica">Clásica</option>
+              <option value="moderna">Moderna</option>
+              <option value="elegante">Elegante</option>
+              <option value="redondeada">Redondeada</option>
+            </select>
+          </label>
+          <p id="e-muestra" class="muestra">La Alcorería</p>
+        </div>
+        <div class="pie-carta"><button type="button" id="e-guardar">Guardar personalización</button><p id="e-estado" role="status"></p></div>
+      </details>
       <details class="caja" id="registros">
         <summary><h2>Registros</h2></summary>
         <div class="reg-filtros" role="group" aria-label="Tipo de registro">
@@ -345,6 +372,6 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=45"></script>
+<script type="module" src="admin.js?v=46"></script>
 </body>
 </html>

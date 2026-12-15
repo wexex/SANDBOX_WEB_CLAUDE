@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://wexex.github.io/SANDBOX_WEB_CLAUDE/alcor/img/og-alcor.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --almagra:#a3231b; --albero:#f2b21b; --cal:#fff7ea; --tinta:#34170f; --suave:#7c6258; --oliva:#2f6b3a; }
+  :root { --almagra:#a3231b; --albero:#f2b21b; --cal:#fff7ea; --tinta:#34170f; --suave:#7c6258; --oliva:#2f6b3a; --titulo:Georgia,serif; }
   * { box-sizing:border-box; } html { -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:system-ui,"Segoe UI",Roboto,sans-serif; background:var(--cal); color:var(--tinta); line-height:1.5; overflow-x:clip; }
   button, input, select { font:inherit; color:inherit; }
@@ -21,7 +21,7 @@
   a { color:inherit; }
   header { position:sticky; top:0; z-index:10; background:#fff; border-bottom:4px solid var(--albero); }
   .barra { max-width:1140px; margin:auto; padding:10px 20px; display:flex; align-items:center; gap:22px; }
-  .marca { display:flex; align-items:center; gap:9px; font:900 23px Georgia,serif; color:var(--almagra); text-decoration:none; white-space:nowrap; }
+  .marca { display:flex; align-items:center; gap:9px; font:900 23px var(--titulo); color:var(--almagra); text-decoration:none; white-space:nowrap; }
   .emblema { width:44px; height:44px; flex:none; }
   .marca span { display:flex; flex-direction:column; line-height:1.05; }
   .marca small { font:800 9.500px system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--tinta); }
@@ -38,12 +38,12 @@
   .portada { position:relative; min-height:460px; background:var(--tinta) url(img/portada.jpg) center right/cover; display:flex; align-items:center; }
   .portada::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(40,12,5,.88) 20%,rgba(40,12,5,.35) 55%,transparent); }
   .portada div { position:relative; width:100%; max-width:1140px; margin:auto; padding:50px 20px; color:#fff; }
-  .portada h1 { font:900 clamp(38px,6vw,72px)/1 Georgia,serif; margin:0 0 14px; max-width:560px; }
+  .portada h1 { font:900 clamp(38px,6vw,72px)/1 var(--titulo); margin:0 0 14px; max-width:560px; }
   .portada p { font-size:19px; max-width:440px; margin:0 0 24px; }
   .boton { display:inline-block; border:0; border-radius:99px; background:var(--albero); color:var(--tinta); font-weight:900; padding:14px 26px; text-decoration:none; transition:transform .15s; }
   @media (hover:hover) { .boton:hover { transform:translateY(-2px); } }
   section { max-width:1140px; margin:auto; padding:44px 20px 0; scroll-margin-top:70px; }
-  h2 { font:900 clamp(28px,4vw,40px)/1.1 Georgia,serif; margin:0 0 18px; color:var(--almagra); }
+  h2 { font:900 clamp(28px,4vw,40px)/1.1 var(--titulo); margin:0 0 18px; color:var(--almagra); }
   .ofertas { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px; }
   .oferta { flex:0 0 min(200px,62%); scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; background:#fff; border-radius:16px; border:2px dashed var(--albero); padding:6px; text-align:center; }
   .oferta img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:11px; }
@@ -408,6 +408,6 @@ carta();
 import('./pedido.js?v=18');
 </script>
 <script type="module" src="cuenta.js?v=17"></script>
-<script type="module" src="local.js?v=1"></script>
+<script type="module" src="local.js?v=2"></script>
 </body>
 </html>
