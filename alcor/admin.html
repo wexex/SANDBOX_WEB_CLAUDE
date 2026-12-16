@@ -68,9 +68,6 @@
   .colores-local input[type=color]::-webkit-color-swatch-wrapper, .logo-fila input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
   .colores-local input[type=color]::-webkit-color-swatch, .logo-fila input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
   .colores-local input[type=color]::-moz-color-swatch, .logo-fila input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
-  .mas-colores { margin-top:10px; }
-  .mas-colores summary { cursor:pointer; font-weight:700; padding:10px; }
-  .mas-colores .colores-local { margin-top:6px; }
   .paleta-col { background:#fff; border:2px solid var(--linea,#e8d8bd); border-radius:14px; padding:10px; box-shadow:none; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; width:100%; }
   .paleta-col[hidden] { display:none; }
   .paleta-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; justify-items:center; }
@@ -401,12 +398,6 @@
           </div>
           <div class="sec-estilo" id="e-sec-colores">
           <h3 class="sub">Colores</h3>
-          <div class="colores-local" id="e-colores-3">
-            <label>Tu marca<input type="color" id="e-g-marca" value="#a3231b"></label>
-            <label>Fondo<input type="color" id="e-g-fondo" value="#fff7ea"></label>
-            <label>Tarjetas<input type="color" id="e-g-tarjeta" value="#ffffff"></label>
-          </div>
-          <details class="mas-colores"><summary>Más colores</summary>
           <div class="colores-local">
             <label>Barra superior<input type="color" id="e-cBarra" value="#ffffff"></label>
             <label>Fondo de la web<input type="color" id="e-cFondo" value="#fff7ea"></label>
@@ -415,7 +406,6 @@
             <label>Detalles y líneas<input type="color" id="e-cApoyo" value="#f2b21b"></label>
             <label>Fondo de los platos<input type="color" id="e-cTarjeta" value="#ffffff"></label>
           </div>
-          </details>
           </div>
           <div class="sec-estilo" id="e-sec-letras">
           <h3 class="sub">Letras</h3>
@@ -453,7 +443,7 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=62"></script>
+<script type="module" src="admin.js?v=63"></script>
 <script type="module" src="tema.js?v=3"></script>
 </body>
 </html>
