@@ -744,6 +744,9 @@ $("e-fuente").value = "clasica"; $("e-fuenteTexto").value = "moderna";
 const luz = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const cambiado = () => { $("e-estado").textContent = "Hay cambios sin guardar."; };
 function pintarEstilo() {
+  $("e-g-marca").value = $("e-cBoton").value;
+  $("e-g-fondo").value = $("e-cFondo").value;
+  $("e-g-tarjeta").value = $("e-cTarjeta").value;
   $("e-vista").hidden = !logo;
   if (logo) $("e-vista").src = logo;
   $("e-quitar").hidden = !logo;
@@ -977,6 +980,11 @@ document.querySelectorAll(".colores-local input[type=color]").forEach(inp => {
   });
 });
 document.addEventListener("click", ev => { if (!paleta.hidden && !ev.target.closest(".colores-local")) cerrarPaleta(); });
+// Los 3 colores generales escriben en los 6 de «Más colores» (que son los que se guardan)
+const flojito = h => "#" + [1, 3, 5].map(i => Math.round(parseInt(h.substr(i, 2), 16) * 0.45 + 255 * 0.55).toString(16).padStart(2, "0")).join("");
+$("e-g-marca").addEventListener("input", e => { const c = e.target.value; $("e-cBoton").value = c; $("e-cTitulos").value = c; $("e-cApoyo").value = flojito(c); });
+$("e-g-fondo").addEventListener("input", e => { $("e-cFondo").value = e.target.value; $("e-cBarra").value = e.target.value; });
+$("e-g-tarjeta").addEventListener("input", e => { $("e-cTarjeta").value = e.target.value; });
 document.querySelectorAll("#estilo input[type=color], #estilo select").forEach(x => x.addEventListener("input", () => { pintarEstilo(); cambiado(); }));
 $("e-guardar").onclick = async () => {
   const d = { logo, portada, fuente: $("e-fuente").value, fuenteTexto: $("e-fuenteTexto").value };
