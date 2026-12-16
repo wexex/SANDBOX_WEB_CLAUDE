@@ -1,0 +1,22 @@
+/* Mecánica y estilo comunes: clientes, panel y cocina. Lo que se cambie aquí cambia en las tres. */
+:root { --radio-boton:20px; --radio-caja:20px; --hover:brightness(.95); }
+
+/* Nada se anima ni se mueve */
+*, *::before, *::after { transition:none !important; animation:none !important; text-shadow:none !important; scroll-behavior:auto !important; }
+
+/* Misma respuesta en todos: solo se oscurece un poco */
+@media (hover:hover) {
+  button:not(:disabled):hover, summary:hover, a.boton:hover, header nav a:hover, .boton-panel:hover, header a.ver-web:hover, #b-panel:hover, .flotantes a:hover, .plato:hover { filter:var(--hover); }
+}
+button:not(:disabled):active, summary:active, a.boton:active, header a:active, .flotantes a:active { filter:brightness(.88); }
+
+/* Sin recuadro al tocar; el foco solo se ve con el teclado */
+* { -webkit-tap-highlight-color:transparent !important; }
+:focus:not(:focus-visible) { outline:none !important; }
+
+/* Botones de la barra superior */
+.barra nav a, .barra .boton-panel, header #b-abierto, header a.ver-web, #barra button, header #b-panel { border-radius:var(--radio-boton) !important; }
+@media (max-width:560px) { :root { --radio-boton:18px; } }
+
+/* Desplegables: panel y cocina */
+details.caja, button.grupo { border-radius:var(--radio-caja) !important; }
