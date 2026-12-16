@@ -699,7 +699,8 @@ const estiloDoc = doc(db, "alcor_local", "estilo");
 const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Roboto, sans-serif', elegante: '"Palatino Linotype", Palatino, "Book Antiqua", serif', redondeada: '"Trebuchet MS", "Segoe UI", sans-serif' };
 const COLORES = { cBarra: "#ffffff", cFondo: "#fff7ea", cBoton: "#a3231b", cTitulos: "#a3231b", cDesc: "#7c6258", cPrecio: "#a3231b", cApoyo: "#f2b21b", cTarjeta: "#ffffff", cTexto: "#34170f", cSuave: "#7c6258", cBarraTexto: "#34170f", cBotonTexto: "#34170f", cPieTexto: "#f0ddc4", cWhats: "#2f6b3a", cDesplegable: "#ffffff" };
 const MAX_LOGO = 60000, MAX_PORTADA = 160000;
-let pararEstilo = null, logo = "", portada = "", logoBmp = null, logoModo = "orig";
+let pararEstilo = null, logo = "", portada = "", logoBmp = null, logoModo = "orig", logoZoom = 100, logoGiro = 0;
+const ZOOMS = [100, 125, 150, 175, 200, 75];
 const NOMBRES_FUENTE = { clasica: "Clásica", moderna: "Moderna", elegante: "Elegante", redondeada: "Redondeada" };
 const listasFuente = [];
 for (const id of ["e-fuente", "e-fuenteTexto"]) {
@@ -747,7 +748,9 @@ function pintarEstilo() {
   $("e-vista").hidden = !logo;
   if (logo) $("e-vista").src = logo;
   $("e-quitar").hidden = !logo;
-  $("e-ajustes").hidden = !logoBmp;
+  $("e-ajustes").hidden = $("e-encuadre").hidden = !logoBmp;
+  $("e-zoom").textContent = `Zoom ${logoZoom}%`;
+  $("e-girar").textContent = logoGiro ? `Girar ${logoGiro}°` : "Girar";
   document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === logoModo));
   $("e-portada-vista").hidden = !portada;
   if (portada) $("e-portada-vista").src = portada;
@@ -781,9 +784,20 @@ function procesarLogo() {
     const w = Math.max(1, Math.round(logoBmp.width * k)), h = Math.max(1, Math.round(logoBmp.height * k));
     const lienzo = Object.assign(document.createElement("canvas"), { width: w, height: h });
     const g = lienzo.getContext("2d", { willReadFrequently: true });
-    if (logoModo === "color") { g.fillStyle = $("e-logo-color").value; g.fillRect(0, 0, w, h); }
     g.drawImage(logoBmp, 0, 0, w, h);
     if (logoModo === "sin") quitarFondo(g, w, h);
+    // Giro y zoom van después de quitar el fondo (que se guía por la esquina de la imagen).
+    const base = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    base.getContext("2d").drawImage(lienzo, 0, 0);
+    if (logoGiro % 180) { lienzo.width = h; lienzo.height = w; }
+    g.clearRect(0, 0, lienzo.width, lienzo.height);
+    if (logoModo === "color") { g.fillStyle = $("e-logo-color").value; g.fillRect(0, 0, lienzo.width, lienzo.height); }
+    g.save();
+    g.translate(lienzo.width / 2, lienzo.height / 2);
+    g.rotate(logoGiro * Math.PI / 180);
+    g.scale(logoZoom / 100, logoZoom / 100);
+    g.drawImage(base, -w / 2, -h / 2);
+    g.restore();
     for (const [tipo, q] of [["image/webp", 0.85], ["image/webp", 0.6], ["image/png", 1]]) {
       const url = lienzo.toDataURL(tipo, q);
       if (url.startsWith("data:" + tipo) && url.length <= MAX_LOGO) { logo = url; pintarEstilo(); return; }
@@ -818,14 +832,21 @@ $("e-fichero").onchange = async () => {
     if (f.type === "image/gif") {
       const url = await leerDataUrl(f);
       if (url.length > MAX_LOGO) { $("e-estado").textContent = "El GIF animado pesa demasiado (máx. 44 KB)."; return; }
-      logo = url; logoBmp = null; logoModo = "orig"; pintarEstilo(); cambiado(); return;
+      logo = url; logoBmp = null; logoModo = "orig"; logoZoom = 100; logoGiro = 0; pintarEstilo(); cambiado(); return;
     }
-    logoBmp = await createImageBitmap(f); logoModo = "orig"; procesarLogo(); cambiado();
+    logoBmp = await createImageBitmap(f); logoModo = "orig"; logoZoom = 100; logoGiro = 0; procesarLogo(); cambiado();
   } catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra (PNG, JPG, WebP, GIF…)."; }
 };
 document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => { b.onclick = () => { logoModo = b.dataset.modo; try { procesarLogo(); } catch { $("e-estado").textContent = "El logo no cabe con ese ajuste."; } cambiado(); }; });
 $("e-logo-color").oninput = () => { logoModo = "color"; try { procesarLogo(); } catch {} cambiado(); };
-$("e-quitar").onclick = () => { logo = ""; logoBmp = null; logoModo = "orig"; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará el logo de siempre."; };
+function encuadrar(cambio) {
+  cambio();
+  try { procesarLogo(); } catch { $("e-estado").textContent = "El logo no cabe con ese ajuste."; return; }
+  cambiado();
+}
+$("e-zoom").onclick = () => encuadrar(() => { logoZoom = ZOOMS[(ZOOMS.indexOf(logoZoom) + 1) % ZOOMS.length]; });
+$("e-girar").onclick = () => encuadrar(() => { logoGiro = (logoGiro + 90) % 360; });
+$("e-quitar").onclick = () => { logo = ""; logoBmp = null; logoModo = "orig"; logoZoom = 100; logoGiro = 0; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará el logo de siempre."; };
 $("e-portada-elegir").onclick = () => $("e-portada-fichero").click();
 $("e-portada-fichero").onchange = async () => {
   const f = $("e-portada-fichero").files[0];
@@ -990,7 +1011,7 @@ $("e-guardar").onclick = async () => {
   $("e-guardar").disabled = false;
 };
 async function leerEstilo(e) {
-  logo = e.logo || ""; portada = e.portada || ""; logoModo = "orig";
+  logo = e.logo || ""; portada = e.portada || ""; logoModo = "orig"; logoZoom = 100; logoGiro = 0;
   logoBmp = logo && !logo.startsWith("data:image/gif") ? await fetch(logo).then(r => r.blob()).then(createImageBitmap).catch(() => null) : null;
   if (FUENTES[e.fuente]) $("e-fuente").value = e.fuente;
   if (FUENTES[e.fuenteTexto]) $("e-fuenteTexto").value = e.fuenteTexto;
