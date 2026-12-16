@@ -67,7 +67,9 @@
   .motivo button { flex:none; min-width:46px; }
   main { padding:12px; }
   section { margin-bottom:14px; }
-  .grupo { display:block; width:100%; text-align:left; font-size:17px; margin-bottom:10px; }
+  button.grupo { display:flex; align-items:center; gap:10px; width:100%; min-height:68px; padding:20px; margin-bottom:10px; text-align:left; white-space:pre; gap:0; background:#fff; color:var(--almagra); border:0; border-radius:20px; font:900 24px Georgia,serif; }
+  button.grupo::after { content:""; margin-left:auto; margin-right:4px; width:10px; height:10px; flex:none; border:solid currentColor; border-width:0 3px 3px 0; transform:rotate(45deg); transition:transform .15s; }
+  button.grupo[aria-pressed="true"]::after { transform:rotate(225deg); }
   button.grupo[data-grupo="nuevo"].hay { background:#c62828; border-color:#c62828; color:#fff; }
   button.grupo[data-grupo="preparando"].hay { background:#ef7d00; border-color:#ef7d00; color:var(--tinta); }
   .lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
