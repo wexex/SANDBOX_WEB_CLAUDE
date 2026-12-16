@@ -33,15 +33,15 @@
   .marca small { font:800 9.500px system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--albero); }
   @media (max-width:420px) { header { padding:10px 12px; } .derecha { gap:8px; } header .marca { font-size:18px; gap:6px; } .marca small { font-size:7.500px; letter-spacing:.1em; } }
   header a { color:var(--albero); font-weight:700; }
-  header a.ver-web { white-space:nowrap; display:inline-flex; align-items:center; gap:8px; background:var(--albero); color:var(--tinta); text-decoration:none; font-weight:800; border-radius:99px; padding:9px 18px; box-shadow:0 3px 0 rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s, background .12s; }
-  header a.ver-web:hover, header a.ver-web:focus-visible { background:#ffc53d; transform:translateY(-1px); box-shadow:0 5px 0 rgba(0,0,0,.35); }
-  header a.ver-web:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.35); }
+  header a.ver-web { white-space:nowrap; display:inline-flex; align-items:center; gap:8px; background:var(--albero); color:var(--tinta); text-decoration:none; font-weight:800; border-radius:99px; padding:9px 18px; box-shadow:none; transition:transform .12s, box-shadow .12s, background .12s; }
+  header a.ver-web:hover, header a.ver-web:focus-visible { background:#ffc53d; transform:translateY(-1px); box-shadow:none; }
+  header a.ver-web:active { transform:translateY(2px); box-shadow:none; }
   .derecha { display:flex; align-items:center; gap:14px; }
   .cuenta { position:relative; }
   #foto { display:flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; border-radius:50%; overflow:hidden; border:2px solid var(--albero); background:var(--albero); color:var(--tinta); }
   #foto.sin-sesion { background:#fff; border-color:#e53935; }
   #foto img { width:100%; height:100%; object-fit:cover; }
-  #menu { position:absolute; right:0; top:calc(100% + 8px); z-index:20; width:250px; background:#fff; color:var(--tinta); border:2px solid var(--tinta); border-radius:14px; box-shadow:0 10px 28px rgba(52,23,15,.22); padding:6px; }
+  #menu { position:absolute; right:0; top:calc(100% + 8px); z-index:20; width:250px; background:#fff; color:var(--tinta); border:2px solid var(--tinta); border-radius:14px; box-shadow:none; padding:6px; }
   #menu p { margin:0; padding:8px 12px; font-size:13px; color:var(--suave); border-bottom:1px solid #eee; overflow-wrap:anywhere; }
   #menu button { display:block; width:100%; text-align:left; background:none; color:var(--tinta); border-radius:9px; padding:11px 12px; }
   #menu button:hover { background:var(--cal); }
@@ -63,12 +63,12 @@
   .campos-local select { border:2px solid #e8d8bd; border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
   .colores-local { display:flex; flex-direction:column; gap:8px; }
   .colores-local label { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:14px; font-size:16px; font-weight:700; padding:6px 10px; border-radius:14px; background:#faf5ec; }
-  .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c, 0 3px 8px rgba(52,23,15,.25); transition:transform .12s, box-shadow .12s; }
-  .colores-local input[type=color]:hover, .logo-fila input[type=color]:hover { transform:scale(1.08); box-shadow:0 0 0 3px var(--almagra), 0 4px 10px rgba(52,23,15,.3); }
+  .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c; transition:transform .12s, box-shadow .12s; }
+  .colores-local input[type=color]:hover, .logo-fila input[type=color]:hover { transform:scale(1.08); box-shadow:0 0 0 3px var(--almagra); }
   .colores-local input[type=color]::-webkit-color-swatch-wrapper, .logo-fila input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
   .colores-local input[type=color]::-webkit-color-swatch, .logo-fila input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
   .colores-local input[type=color]::-moz-color-swatch, .logo-fila input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
-  .paleta-col { background:#fff; border:2px solid #e8d8bd; border-radius:14px; padding:10px; box-shadow:0 6px 18px rgba(52,23,15,.12); display:flex; flex-direction:column; gap:10px; box-sizing:border-box; width:100%; }
+  .paleta-col { background:#fff; border:2px solid #e8d8bd; border-radius:14px; padding:10px; box-shadow:none; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; width:100%; }
   .paleta-col[hidden] { display:none; }
   .paleta-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; justify-items:center; }
   .paleta-btn { width:36px; height:36px; padding:0; border-radius:50%; border:2px solid rgba(52,23,15,.22); background:var(--c); cursor:pointer; transition:transform .12s; }
@@ -86,7 +86,7 @@
   .fuente-wrap { display:flex; flex-direction:column; gap:6px; }
   .fuente-btn { width:100%; display:flex; justify-content:space-between; align-items:center; border:2px solid #e8d8bd; border-radius:12px; padding:9px 12px; background:#fff; color:var(--tinta); font-weight:700; font-size:15px; text-align:left; }
   .fuente-btn::after { content:"▾"; font-size:14px; color:var(--almagra); margin-left:8px; }
-  .fuente-lista { display:grid; gap:6px; background:#fff; border:2px solid #e8d8bd; border-radius:12px; padding:8px; box-shadow:0 6px 18px rgba(52,23,15,.12); }
+  .fuente-lista { display:grid; gap:6px; background:#fff; border:2px solid #e8d8bd; border-radius:12px; padding:8px; box-shadow:none; }
   .fuente-lista[hidden] { display:none; }
   .fuente-op { width:100%; display:flex; justify-content:space-between; align-items:center; border:1px solid #e8d8bd; border-radius:10px; padding:9px 12px; background:#faf5ec; color:var(--tinta); font-weight:700; font-size:16px; text-align:left; }
   .fuente-op small { font:600 12px system-ui,sans-serif; opacity:.65; }
