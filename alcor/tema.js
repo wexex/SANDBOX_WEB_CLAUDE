@@ -29,6 +29,15 @@ function aplicar(d) {
   const barra = color("cBarra", "#ffffff");
   poner("--barra", barra);
   poner("--barra-pie", barra);
+  const texto = color("cTexto", "#34170f"), suave = color("cSuave", "#7c6258");
+  poner("--texto", texto);
+  poner("--texto-tarjeta", texto);
+  poner("--suave", suave);
+  poner("--suave-tarjeta", suave);
+  poner("--barra-texto", color("cBarraTexto", "#34170f"));
+  poner("--boton-texto", color("cBotonTexto", "#34170f"));
+  poner("--barra-pie-texto", color("cPieTexto", "#f0ddc4"));
+  poner("--oliva", color("cWhats", "#2f6b3a"));
 
   const actual = document.querySelector("header .emblema");
   if (actual && typeof d.logo === "string" && IMG.test(d.logo)) {
