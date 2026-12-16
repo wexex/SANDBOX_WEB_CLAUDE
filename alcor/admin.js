@@ -841,7 +841,6 @@ $("e-portada-fichero").onchange = async () => {
   } catch { $("e-estado").textContent = "No he podido usar esa imagen. Prueba con otra."; }
 };
 $("e-portada-quitar").onclick = () => { portada = ""; pintarEstilo(); $("e-estado").textContent = "Hay cambios sin guardar. Se usará la portada de siempre."; };
-$("e-restaurar").onclick = () => { for (const k in COLORES) $("e-" + k).value = COLORES[k]; cerrarPaleta(); pintarEstilo(); cambiado(); };
 const PALETA_COL = [
   "#ffffff", "#fff7ea", "#f5ebd9", "#e5e7eb", "#9ca3af", "#34170f", "#18181b",
   "#a3231b", "#d93829", "#7f1d1d", "#e06d1f", "#f2b21b", "#ca8a04", "#fde68a",
