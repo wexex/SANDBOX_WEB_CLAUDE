@@ -1,42 +1,48 @@
-// Panel y cocina: los colores de Personalización (alcor_local/estilo). Sin datos o con el color de fábrica, cada pantalla se queda como está.
+// Personalización (alcor_local/estilo): ÚNICO sitio que lee lo que se ajusta en el panel y lo aplica a clientes, panel, cocina y privacidad.
+// Sin datos, o con el valor de fábrica, se queda lo que trae la página.
 import { db, doc, onSnapshot } from "./fb.js?v=4";
 
-const enCocina = !!document.getElementById("barra");
-const css = document.createElement("style");
-css.textContent = `
-  body { color:var(--texto,var(--tinta)); }
-  header { background:var(--barra,${enCocina ? "#fff" : "var(--tinta)"}); }
-  header .marca { color:var(--barra-texto,${enCocina ? "var(--almagra)" : "#fff"}); }
-  header .marca small, header .donde { color:var(--barra-texto,${enCocina ? "var(--tinta)" : "var(--albero)"}); }
-  .caja, .pedido, button.grupo { background:var(--tarjeta,#fff); }
-  .caja, .pedido { color:var(--texto-tarjeta,var(--tinta)); --suave:var(--suave-tarjeta,#7c6258); }
-  input, select, textarea, .cifras div, #menu, #menu-cuenta, .paleta-col, .fuente-lista, .pedido button, .pedido .nota-cliente { color:var(--tinta); --suave:#7c6258; }
-  .pedido.tarde { color:var(--tinta); --suave:#7c6258; }
-  #barra button:where(:not([data-modo],.principal)) { color:var(--tinta); }
-  button:where(:not(.claro,.icono,.grupo,.tec,.tec-no,.fuente-btn,.fuente-op,#b-abierto,#foto,.cuenta)):where(:not(#barra *, #menu *, #menu-cuenta *, .pedido *, .paleta-col *, .galeria *, [aria-pressed])) { background-color:var(--boton,${enCocina ? "#fff" : "var(--almagra)"}); }
-  header a.ver-web, header a.ver-web:hover, #b-panel, #b-panel:hover, button.principal, #barra button.principal, .pedido button.principal { background:var(--boton,var(--albero)); color:var(--boton-texto,var(--tinta)); }
-  #b-panel, #b-panel:hover, button.principal, #barra button.principal, .pedido button.principal { border-color:var(--boton,var(--albero)); }
-`;
-document.head.append(css);
-
+const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Roboto, sans-serif', elegante: '"Palatino Linotype", Palatino, "Book Antiqua", serif', redondeada: '"Trebuchet MS", "Segoe UI", sans-serif' };
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const IMG = /^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/;
 const luz = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const raiz = document.documentElement.style;
 const poner = (k, v) => { if (v) raiz.setProperty(k, v); else raiz.removeProperty(k); };
+const emblema = document.querySelector("header .emblema");
+
 function aplicar(d) {
   const color = (k, base) => HEX.test(d[k] || "") && d[k].toLowerCase() !== base ? d[k] : "";
-  const texto = c => c ? (luz(c) < 0.6 ? "#ffffff" : "#34170f") : "";
+  poner("--titulo", FUENTES[d.fuente] && d.fuente !== "clasica" ? FUENTES[d.fuente] : "");
+  poner("--cuerpo", FUENTES[d.fuenteTexto] && d.fuenteTexto !== "moderna" ? FUENTES[d.fuenteTexto] : "");
+  const apoyo = color("cApoyo", "#f2b21b");
   poner("--almagra", color("cTitulos", "#a3231b"));
-  poner("--albero", color("cApoyo", "#f2b21b"));
-  const boton = color("cBoton", "#a3231b"), fondo = color("cFondo", "#fff7ea"), tarjeta = color("cTarjeta", "#ffffff"), barra = color("cBarra", "#ffffff");
+  poner("--albero", apoyo);
+  poner("--linea", apoyo ? `color-mix(in srgb, ${apoyo} 35%, #fff)` : "");
+  poner("--linea-suave", apoyo ? `color-mix(in srgb, ${apoyo} 22%, #fff)` : "");
+  const boton = color("cBoton", "#a3231b");
   poner("--boton", boton);
-  poner("--boton-texto", texto(boton));
+  poner("--boton-texto", boton ? (luz(boton) < 0.6 ? "#ffffff" : "#34170f") : "");
+  const fondo = color("cFondo", "#fff7ea");
   poner("--cal", fondo);
   poner("--texto", fondo && luz(fondo) < 0.5 ? "#ffffff" : "");
+  const tarjeta = color("cTarjeta", "#ffffff");
   poner("--tarjeta", tarjeta);
   poner("--texto-tarjeta", tarjeta && luz(tarjeta) < 0.5 ? "#ffffff" : "");
   poner("--suave-tarjeta", tarjeta && luz(tarjeta) < 0.5 ? "#d9cfc8" : "");
+  const barra = color("cBarra", "#ffffff");
   poner("--barra", barra);
-  poner("--barra-texto", texto(barra));
+  poner("--barra-texto", barra ? (luz(barra) < 0.5 ? "#ffffff" : "#34170f") : "");
+  poner("--barra-pie", barra);
+  poner("--barra-pie-texto", barra ? (luz(barra) < 0.5 ? "#ffffff" : "#34170f") : "");
+
+  const actual = document.querySelector("header .emblema");
+  if (actual && typeof d.logo === "string" && IMG.test(d.logo)) {
+    const n = Object.assign(document.createElement("img"), { src: d.logo, alt: "" });
+    n.className = "emblema";
+    n.style.objectFit = "contain";
+    actual.replaceWith(n);
+  } else if (actual && actual !== emblema) actual.replaceWith(emblema);
+  const por = document.querySelector(".portada");
+  if (por) por.style.backgroundImage = typeof d.portada === "string" && /^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(d.portada) ? "url(" + d.portada + ")" : "";
 }
 onSnapshot(doc(db, "alcor_local", "estilo"), s => aplicar(s.data() || {}), () => {});

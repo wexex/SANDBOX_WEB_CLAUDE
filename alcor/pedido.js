@@ -96,19 +96,19 @@ document.head.append(el("style", { textContent: `
   #pedido { overscroll-behavior:contain; } html:has(#pedido[open]), html:has(#pedido[open]) body { overflow:hidden; }
   #pedido::backdrop { background:rgba(20,8,4,.7); }
   #pedido h2 { font-size:26px; margin-bottom:8px; }
-  .linea { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:9px 0; border-bottom:1px solid #e8d8bd; }
+  .linea { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--linea,#e8d8bd); }
   .linea small { grid-column:1; color:var(--suave); font-size:12px; }
   .linea .cant { grid-column:2; grid-row:1 / span 2; }
   .linea .quitado { grid-column:1 / -1; color:var(--almagra); font-weight:800; font-size:13px; }
   .personalizar { grid-column:1 / -1; justify-self:start; border:2px solid var(--almagra); background:none; color:var(--almagra); border-radius:99px; font-weight:800; font-size:13px; padding:4px 14px; margin-top:6px; }
   .ingredientes { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; padding-top:8px; }
-  .ingredientes label { color:var(--tinta); border:2px solid #e8d8bd; border-radius:99px; background:#fff; padding:5px 12px; font-size:14px; font-weight:700; }
+  .ingredientes label { color:var(--tinta); border:2px solid var(--linea,#e8d8bd); border-radius:99px; background:#fff; padding:5px 12px; font-size:14px; font-weight:700; }
   #p-aviso.alerta { display:flex; gap:10px; align-items:center; background:#fff3cf; border:3px solid var(--albero); border-radius:14px; padding:12px 14px; color:var(--tinta); font-size:16px; font-weight:800; }
   #p-aviso.alerta.grave { background:#fde8e6; border-color:var(--almagra); }
   #p-aviso.alerta::before { content:"!"; flex:none; width:28px; height:28px; border-radius:50%; background:var(--almagra); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; }
   #p-aviso.bien { display:block; background:#e6f3e8; border:3px solid var(--oliva); border-radius:14px; padding:12px 14px; color:var(--tinta); font-size:16px; font-weight:800; }
   #p-aviso:empty { display:none; }
-  #pedido textarea { color:var(--tinta); width:100%; box-sizing:border-box; font:inherit; border:2px solid #e8d8bd; border-radius:12px; padding:8px 12px; background:#fff; resize:vertical; }
+  #pedido textarea { color:var(--tinta); width:100%; box-sizing:border-box; font:inherit; border:2px solid var(--linea,#e8d8bd); border-radius:12px; padding:8px 12px; background:#fff; resize:vertical; }
   #pedido fieldset { border:0; padding:0; margin:10px 0; display:flex; gap:16px; flex-wrap:wrap; }
   #pedido legend { font-weight:800; padding:0; }
   .pie-pedido { display:flex; gap:10px; margin-top:12px; }

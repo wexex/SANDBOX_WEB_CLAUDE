@@ -29,7 +29,7 @@
   nav a { display:inline-flex; align-items:center; gap:5px; text-decoration:none; white-space:nowrap; }
   nav a svg { display:block; width:19px; height:19px; flex:none; }
   nav a:hover { color:var(--almagra); }
-  #estado { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:99px; border:2px solid #e8d8bd; background:var(--cal); color:var(--tinta); font-size:13px; font-weight:800; white-space:nowrap; cursor:default; user-select:none; }
+  #estado { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:99px; border:2px solid var(--linea,#e8d8bd); background:var(--cal); color:var(--tinta); font-size:13px; font-weight:800; white-space:nowrap; cursor:default; user-select:none; }
   #estado:empty { display:none; }
   #estado.abierto { border-color:#2f8f4e; background:#edf7ef; color:#2f6b3a; }
   #estado.ajetreado { border-color:#ef7d00; background:#fff0de; color:#9a4f00; }
@@ -175,7 +175,7 @@
   }
   @media (min-width:561px) and (max-width:860px) { .barra { gap:5px; padding-inline:8px; } .barra nav { gap:0; } .barra nav a { width:42px; } }
 </style>
-<link rel="stylesheet" href="comun.css?v=1">
+<link rel="stylesheet" href="comun.css?v=2">
 </head>
 <body>
 <header>
@@ -423,9 +423,10 @@ window.aplicarCarta = (cambios, categorias) => {
 };
 carta();
 // Comandas para recoger.
-import('./pedido.js?v=22');
+import('./pedido.js?v=23');
 </script>
 <script type="module" src="cuenta.js?v=19"></script>
-<script type="module" src="local.js?v=8"></script>
+<script type="module" src="local.js?v=9"></script>
+<script type="module" src="tema.js?v=2"></script>
 </body>
 </html>
