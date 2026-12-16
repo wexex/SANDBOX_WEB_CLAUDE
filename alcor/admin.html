@@ -67,7 +67,8 @@
   details.colores-grupo summary::after { content:"▸"; font-size:14px; transition:transform .15s; }
   details.colores-grupo[open] summary::after { transform:rotate(90deg); }
   details.colores-grupo[open] summary { margin-bottom:8px; }
-  details.colores-grupo label + label { margin-top:8px; }
+  details.colores-grupo label { margin-top:8px; }
+  details.colores-grupo summary + label { margin-top:0; }
   .colores-local label { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:14px; font-size:16px; font-weight:700; padding:6px 10px; border-radius:14px; background:#faf5ec; }
   .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c;  }
   .colores-local input[type=color]:hover, .logo-fila input[type=color]:hover {  box-shadow:0 0 0 3px var(--almagra); }
