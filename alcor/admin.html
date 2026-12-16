@@ -62,8 +62,12 @@
   .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
   .campos-local select { border:2px solid var(--linea,#e8d8bd); border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
   .colores-local { display:flex; flex-direction:column; gap:8px; }
-  .colores-grupo { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--suave); margin:8px 0 0; }
-  .colores-grupo:first-child { margin-top:0; }
+  details.colores-grupo { border:1px solid var(--linea,#e8d8bd); border-radius:14px; padding:8px 10px; background:#fff; }
+  details.colores-grupo summary { cursor:pointer; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--suave); list-style:none; display:flex; justify-content:space-between; align-items:center; }
+  details.colores-grupo summary::after { content:"▸"; font-size:14px; transition:transform .15s; }
+  details.colores-grupo[open] summary::after { transform:rotate(90deg); }
+  details.colores-grupo[open] summary { margin-bottom:8px; }
+  details.colores-grupo label + label { margin-top:8px; }
   .colores-local label { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:14px; font-size:16px; font-weight:700; padding:6px 10px; border-radius:14px; background:#faf5ec; }
   .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c;  }
   .colores-local input[type=color]:hover, .logo-fila input[type=color]:hover {  box-shadow:0 0 0 3px var(--almagra); }
@@ -401,24 +405,32 @@
           <div class="sec-estilo" id="e-sec-colores">
           <h3 class="sub">Colores</h3>
           <div class="colores-local">
-            <div class="colores-grupo">Barra y pie</div>
-            <label>Barra superior<input type="color" id="e-cBarra" value="#ffffff"></label>
-            <label>Texto de la barra<input type="color" id="e-cBarraTexto" value="#34170f"></label>
-            <label>Texto del pie<input type="color" id="e-cPieTexto" value="#f0ddc4"></label>
-            <div class="colores-grupo">Fondos y detalles</div>
-            <label>Fondo de la web<input type="color" id="e-cFondo" value="#fff7ea"></label>
-            <label>Fondo de los platos<input type="color" id="e-cTarjeta" value="#ffffff"></label>
-            <label>Detalles y líneas<input type="color" id="e-cApoyo" value="#f2b21b"></label>
-            <div class="colores-grupo">Textos y carta</div>
-            <label>Títulos<input type="color" id="e-cTitulos" value="#a3231b"></label>
-            <label>Texto<input type="color" id="e-cTexto" value="#34170f"></label>
-            <label>Texto secundario<input type="color" id="e-cSuave" value="#7c6258"></label>
-            <label>Descripciones<input type="color" id="e-cDesc" value="#7c6258"></label>
-            <label>Precio<input type="color" id="e-cPrecio" value="#a3231b"></label>
-            <div class="colores-grupo">Botones</div>
-            <label>Botones<input type="color" id="e-cBoton" value="#a3231b"></label>
-            <label>Texto de los botones<input type="color" id="e-cBotonTexto" value="#34170f"></label>
-            <label>WhatsApp<input type="color" id="e-cWhats" value="#2f6b3a"></label>
+            <details class="colores-grupo">
+              <summary>Barra y pie</summary>
+              <label>Barra superior<input type="color" id="e-cBarra" value="#ffffff"></label>
+              <label>Texto de la barra<input type="color" id="e-cBarraTexto" value="#34170f"></label>
+              <label>Texto del pie<input type="color" id="e-cPieTexto" value="#f0ddc4"></label>
+            </details>
+            <details class="colores-grupo">
+              <summary>Fondos y detalles</summary>
+              <label>Fondo de la web<input type="color" id="e-cFondo" value="#fff7ea"></label>
+              <label>Fondo de los platos<input type="color" id="e-cTarjeta" value="#ffffff"></label>
+              <label>Detalles y líneas<input type="color" id="e-cApoyo" value="#f2b21b"></label>
+            </details>
+            <details class="colores-grupo">
+              <summary>Textos y carta</summary>
+              <label>Títulos<input type="color" id="e-cTitulos" value="#a3231b"></label>
+              <label>Texto<input type="color" id="e-cTexto" value="#34170f"></label>
+              <label>Texto secundario<input type="color" id="e-cSuave" value="#7c6258"></label>
+              <label>Descripciones<input type="color" id="e-cDesc" value="#7c6258"></label>
+              <label>Precio<input type="color" id="e-cPrecio" value="#a3231b"></label>
+            </details>
+            <details class="colores-grupo">
+              <summary>Botones</summary>
+              <label>Botones<input type="color" id="e-cBoton" value="#a3231b"></label>
+              <label>Texto de los botones<input type="color" id="e-cBotonTexto" value="#34170f"></label>
+              <label>WhatsApp<input type="color" id="e-cWhats" value="#2f6b3a"></label>
+            </details>
           </div>
           </div>
           <div class="sec-estilo" id="e-sec-letras">
