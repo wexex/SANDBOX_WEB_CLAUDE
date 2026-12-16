@@ -749,8 +749,10 @@ function pintarEstilo() {
   if (logo) $("e-vista").src = logo;
   $("e-quitar").hidden = !logo;
   $("e-ajustes").hidden = $("e-encuadre").hidden = !logoBmp;
-  $("e-zoom").textContent = `Zoom ${logoZoom}%`;
-  $("e-girar").textContent = logoGiro ? `Girar ${logoGiro}°` : "Girar";
+  const tZoom = `Zoom ${logoZoom}%`, tGiro = logoGiro ? `Girar ${logoGiro}°` : "Girar";
+  $("e-zoom").title = tZoom; $("e-zoom").setAttribute("aria-label", tZoom);
+  $("e-girar").title = tGiro; $("e-girar").setAttribute("aria-label", tGiro);
+  if ($("e-logo-muestra")) $("e-logo-muestra").style.fill = $("e-logo-color").value;
   document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === logoModo));
   $("e-portada-vista").hidden = !portada;
   if (portada) $("e-portada-vista").src = portada;
