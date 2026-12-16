@@ -38,6 +38,7 @@ function aplicar(d) {
   poner("--boton-texto", color("cBotonTexto", "#34170f"));
   poner("--barra-pie-texto", color("cPieTexto", "#f0ddc4"));
   poner("--oliva", color("cWhats", "#2f6b3a"));
+  poner("--desplegable", color("cDesplegable", "#ffffff"));
 
   const actual = document.querySelector("header .emblema");
   if (actual && typeof d.logo === "string" && IMG.test(d.logo)) {

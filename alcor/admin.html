@@ -62,7 +62,7 @@
   .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
   .campos-local select { border:2px solid var(--linea,#e8d8bd); border-radius:12px; padding:9px 12px; background:#fff; font:inherit; }
   .colores-local { display:flex; flex-direction:column; gap:8px; }
-  details.colores-grupo { border:1px solid var(--linea,#e8d8bd); border-radius:14px; padding:8px 10px; background:#fff; }
+  details.colores-grupo { border:1px solid var(--linea,#e8d8bd); border-radius:14px; padding:8px 10px; background:var(--desplegable,#fff); }
   details.colores-grupo summary { cursor:pointer; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--suave); list-style:none; display:flex; justify-content:space-between; align-items:center; }
   details.colores-grupo summary::after { content:"▸"; font-size:14px; transition:transform .15s; }
   details.colores-grupo[open] summary::after { transform:rotate(90deg); }
@@ -416,6 +416,7 @@
               <summary>Fondos y detalles</summary>
               <label>Fondo de la web<input type="color" id="e-cFondo" value="#fff7ea"></label>
               <label>Fondo de los platos<input type="color" id="e-cTarjeta" value="#ffffff"></label>
+              <label>Desplegables<input type="color" id="e-cDesplegable" value="#ffffff"></label>
               <label>Detalles y líneas<input type="color" id="e-cApoyo" value="#f2b21b"></label>
             </details>
             <details class="colores-grupo">
@@ -470,7 +471,7 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=66"></script>
-<script type="module" src="tema.js?v=7"></script>
+<script type="module" src="admin.js?v=67"></script>
+<script type="module" src="tema.js?v=8"></script>
 </body>
 </html>
