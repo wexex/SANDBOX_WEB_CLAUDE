@@ -161,6 +161,19 @@
   @media (max-width:440px) { .barra nav a { width:32px; } }
   @media (max-width:399px) { .barra { gap:3px; padding-inline:4px; } .barra nav { gap:0; } .barra nav a { width:28px; } .barra .boton-panel { min-width:38px; width:38px; padding:0; } .barra .cuenta { width:40px; height:40px; } .barra #estado { min-width:38px; } .barra #estado svg { width:36px; height:36px; } }
   @media (max-width:339px) { .barra nav a { width:24px; } }
+  /* botones de la barra como en el móvil: solo icono, cuadrados redondeados */
+  @media (min-width:561px) {
+    .barra nav a { width:64px; height:72px; padding:0; justify-content:center; border-radius:20px; }
+    .barra nav a span { display:none; }
+    .barra nav a svg { width:28px; height:28px; }
+    .barra nav a:hover { background:var(--cal); }
+    .barra #estado { font-size:0; }
+    .barra .boton-panel { width:64px; min-width:64px; padding:0; margin:0; border-radius:20px; font-size:0; }
+    .barra .boton-panel[hidden] { display:none; }
+    .barra .boton-panel span { display:none; }
+    .barra .boton-panel svg { width:32px; height:32px; margin:0; }
+  }
+  @media (min-width:561px) and (max-width:860px) { .barra { gap:5px; padding-inline:8px; } .barra nav { gap:0; } .barra nav a { width:42px; } }
 </style>
 </head>
 <body>
