@@ -751,9 +751,6 @@ function pintarEstilo() {
   $("e-ajustes").hidden = $("e-encuadre").hidden = !logoBmp;
   $("e-zoom").textContent = `Zoom ${logoZoom}%`;
   $("e-girar").textContent = logoGiro ? `Girar ${logoGiro}°` : "Girar";
-  const escBarra = logo ? (logoZoom < 100 ? logoZoom / 100 : 1 + (logoZoom - 100) * 0.45 / 100) : 1;
-  if (escBarra !== 1) document.documentElement.style.setProperty("--logo-zoom", escBarra.toFixed(3));
-  else document.documentElement.style.removeProperty("--logo-zoom");
   document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === logoModo));
   $("e-portada-vista").hidden = !portada;
   if (portada) $("e-portada-vista").src = portada;
