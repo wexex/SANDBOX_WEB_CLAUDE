@@ -10,37 +10,6 @@ const raiz = document.documentElement.style;
 const poner = (k, v) => { if (v) raiz.setProperty(k, v); else raiz.removeProperty(k); };
 const emblema = document.querySelector("header .emblema");
 
-// Red de seguridad: si con los colores elegidos un texto o icono no se distingue de su fondo, se pinta claro u oscuro.
-const rgba = s => { const m = (s.match(/[\d.]+/g) || []).map(Number); if (s.startsWith("color(srgb")) for (let i = 0; i < 3; i++) m[i] *= 255; return m; };
-const lum = c => { const f = v => (v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-function fondoDe(e) {
-  for (; e; e = e.parentElement) {
-    const s = getComputedStyle(e);
-    if (s.backgroundImage !== "none" || e.matches(".portada")) return null; // sobre foto: no se toca
-    const c = rgba(s.backgroundColor);
-    if (c.length === 3 || c[3] > 0.5) return c;
-  }
-  return [255, 255, 255];
-}
-let activo = false, pendiente = 0;
-function legible() {
-  pendiente = 0;
-  document.querySelectorAll("[data-legible]").forEach(e => { e.style.removeProperty("color"); e.removeAttribute("data-legible"); });
-  if (!activo || !document.body) return;
-  const malos = [];
-  for (const e of document.body.querySelectorAll("*")) {
-    if (e.closest("#e-sec-colores, script, style") || e.ownerSVGElement || !e.getClientRects().length) continue;
-    const esSvg = e.localName === "svg";
-    if (!esSvg && ![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue;
-    const obj = esSvg ? e.parentElement : e, f = fondoDe(obj);
-    if (f && contraste(rgba(getComputedStyle(obj).color), f) < 2.6) malos.push([obj, contraste([255, 255, 255], f) > contraste([52, 23, 15], f) ? "#ffffff" : "#34170f"]);
-  }
-  for (const [e, c] of malos) { e.style.setProperty("color", c, "important"); e.setAttribute("data-legible", ""); }
-}
-const revisar = () => { if (!pendiente) pendiente = setTimeout(legible, 60); };
-new MutationObserver(() => { if (activo) revisar(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "open", "aria-pressed"] });
-
 function aplicar(d) {
   const color = (k, base) => HEX.test(d[k] || "") && d[k].toLowerCase() !== base ? d[k] : "";
   poner("--titulo", FUENTES[d.fuente] && d.fuente !== "clasica" ? FUENTES[d.fuente] : "");
@@ -67,9 +36,6 @@ function aplicar(d) {
   poner("--barra-texto", barra ? (luz(barra) < 0.5 ? "#ffffff" : "#34170f") : "");
   poner("--barra-pie", barra);
   poner("--barra-pie-texto", barra ? (luz(barra) < 0.5 ? "#ffffff" : "#34170f") : "");
-
-  activo = ["cBarra", "cFondo", "cBoton", "cTitulos", "cDesc", "cPrecio", "cApoyo", "cTarjeta"].some(k => raiz.length && HEX.test(d[k] || ""));
-  revisar();
 
   const actual = document.querySelector("header .emblema");
   if (actual && typeof d.logo === "string" && IMG.test(d.logo)) {
