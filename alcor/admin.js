@@ -776,28 +776,40 @@ function quitarFondo(g, w, h) {
   while (pila.length) { const y = pila.pop(), x = pila.pop(); d[(y * w + x) * 4 + 3] = 0; meter(x + 1, y); meter(x - 1, y); meter(x, y + 1); meter(x, y - 1); }
   g.putImageData(im, 0, 0);
 }
-// Dibuja el logo con el ajuste de fondo elegido y lo reduce hasta que quepa.
+// Caja que ocupa el dibujo, sin el margen transparente o del color de la esquina.
+function cajaDibujo(g, w, h) {
+  const d = g.getImageData(0, 0, w, h).data, liso = d[3] >= 10;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (d[i + 3] < 24 || (liso && (d[i] - d[0]) ** 2 + (d[i + 1] - d[1]) ** 2 + (d[i + 2] - d[2]) ** 2 < 60 * 60)) continue;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  return x1 < 0 ? [0, 0, w, h] : [x0, y0, x1 + 1, y1 + 1];
+}
+// Dibuja el logo en un cuadrado con fondo, giro y zoom, y lo reduce hasta que quepa.
 function procesarLogo() {
   if (!logoBmp) return;
+  const k = Math.min(1, 576 / Math.max(logoBmp.width, logoBmp.height));
+  const w = Math.max(1, Math.round(logoBmp.width * k)), h = Math.max(1, Math.round(logoBmp.height * k));
+  const base = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const gb = base.getContext("2d", { willReadFrequently: true });
+  gb.drawImage(logoBmp, 0, 0, w, h);
+  if (logoModo === "sin") quitarFondo(gb, w, h);
+  const [x0, y0, x1, y1] = cajaDibujo(gb, w, h), largo = Math.max(w, h);
+  // 200 % es lo máximo que cabe entero en el marco (con un pequeño margen): nunca corta el dibujo.
+  const tope = Math.max(1, 0.92 * largo / Math.max(x1 - x0, y1 - y0));
+  const t = Math.max(0, logoZoom - 100) / 100, escala = logoZoom < 100 ? logoZoom / 100 : 1 + (tope - 1) * t;
   for (let lado = 192; lado >= 64; lado -= 32) {
-    const k = Math.min(1, lado / Math.max(logoBmp.width, logoBmp.height));
-    const w = Math.max(1, Math.round(logoBmp.width * k)), h = Math.max(1, Math.round(logoBmp.height * k));
-    const lienzo = Object.assign(document.createElement("canvas"), { width: w, height: h });
-    const g = lienzo.getContext("2d", { willReadFrequently: true });
-    g.drawImage(logoBmp, 0, 0, w, h);
-    if (logoModo === "sin") quitarFondo(g, w, h);
-    // Giro y zoom van después de quitar el fondo (que se guía por la esquina de la imagen).
-    const base = Object.assign(document.createElement("canvas"), { width: w, height: h });
-    base.getContext("2d").drawImage(lienzo, 0, 0);
-    if (logoGiro % 180) { lienzo.width = h; lienzo.height = w; }
-    g.clearRect(0, 0, lienzo.width, lienzo.height);
-    if (logoModo === "color") { g.fillStyle = $("e-logo-color").value; g.fillRect(0, 0, lienzo.width, lienzo.height); }
-    g.save();
-    g.translate(lienzo.width / 2, lienzo.height / 2);
+    const S = Math.min(lado, largo);
+    const lienzo = Object.assign(document.createElement("canvas"), { width: S, height: S });
+    const g = lienzo.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    if (logoModo === "color") { g.fillStyle = $("e-logo-color").value; g.fillRect(0, 0, S, S); }
+    g.translate(S / 2, S / 2);
     g.rotate(logoGiro * Math.PI / 180);
-    g.scale(logoZoom / 100, logoZoom / 100);
-    g.drawImage(base, -w / 2, -h / 2);
-    g.restore();
+    g.scale(escala * S / largo, escala * S / largo);
+    g.drawImage(base, -(w / 2 + ((x0 + x1 - w) / 2) * t), -(h / 2 + ((y0 + y1 - h) / 2) * t));
     for (const [tipo, q] of [["image/webp", 0.85], ["image/webp", 0.6], ["image/png", 1]]) {
       const url = lienzo.toDataURL(tipo, q);
       if (url.startsWith("data:" + tipo) && url.length <= MAX_LOGO) { logo = url; pintarEstilo(); return; }
