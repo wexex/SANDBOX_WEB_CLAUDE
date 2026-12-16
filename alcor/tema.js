@@ -47,6 +47,8 @@ function aplicar(d) {
   poner("--cuerpo", FUENTES[d.fuenteTexto] && d.fuenteTexto !== "moderna" ? FUENTES[d.fuenteTexto] : "");
   const apoyo = color("cApoyo", "#f2b21b");
   poner("--almagra", color("cTitulos", "#a3231b"));
+  poner("--desc", color("cDesc", "#7c6258"));
+  poner("--precio", color("cPrecio", "#a3231b"));
   poner("--albero", apoyo);
   poner("--linea", apoyo ? `color-mix(in srgb, ${apoyo} 35%, #fff)` : "");
   poner("--linea-suave", apoyo ? `color-mix(in srgb, ${apoyo} 22%, #fff)` : "");
@@ -66,7 +68,7 @@ function aplicar(d) {
   poner("--barra-pie", barra);
   poner("--barra-pie-texto", barra ? (luz(barra) < 0.5 ? "#ffffff" : "#34170f") : "");
 
-  activo = ["cBarra", "cFondo", "cBoton", "cTitulos", "cApoyo", "cTarjeta"].some(k => raiz.length && HEX.test(d[k] || ""));
+  activo = ["cBarra", "cFondo", "cBoton", "cTitulos", "cDesc", "cPrecio", "cApoyo", "cTarjeta"].some(k => raiz.length && HEX.test(d[k] || ""));
   revisar();
 
   const actual = document.querySelector("header .emblema");

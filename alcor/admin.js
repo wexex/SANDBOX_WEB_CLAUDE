@@ -697,7 +697,7 @@ document.querySelectorAll("#local input").forEach(i => i.addEventListener("input
 // Personalización: logo, portada, colores y letras de la web (documento aparte, alcor_local/estilo).
 const estiloDoc = doc(db, "alcor_local", "estilo");
 const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Roboto, sans-serif', elegante: '"Palatino Linotype", Palatino, "Book Antiqua", serif', redondeada: '"Trebuchet MS", "Segoe UI", sans-serif' };
-const COLORES = { cBarra: "#ffffff", cFondo: "#fff7ea", cBoton: "#a3231b", cTitulos: "#a3231b", cApoyo: "#f2b21b", cTarjeta: "#ffffff" };
+const COLORES = { cBarra: "#ffffff", cFondo: "#fff7ea", cBoton: "#a3231b", cTitulos: "#a3231b", cDesc: "#7c6258", cPrecio: "#a3231b", cApoyo: "#f2b21b", cTarjeta: "#ffffff" };
 const MAX_LOGO = 60000, MAX_PORTADA = 160000;
 let pararEstilo = null, logo = "", portada = "", logoBmp = null, logoModo = "orig";
 const NOMBRES_FUENTE = { clasica: "Clásica", moderna: "Moderna", elegante: "Elegante", redondeada: "Redondeada" };
