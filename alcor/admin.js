@@ -798,8 +798,10 @@ function procesarLogo() {
   if (logoModo === "sin") quitarFondo(gb, w, h);
   const [x0, y0, x1, y1] = cajaDibujo(gb, w, h), largo = Math.max(w, h);
   // 200 % es lo máximo que cabe entero en el marco (con un pequeño margen): nunca corta el dibujo.
-  const tope = Math.max(1, 0.92 * largo / Math.max(x1 - x0, y1 - y0));
-  const t = Math.max(0, logoZoom - 100) / 100, escala = logoZoom < 100 ? logoZoom / 100 : 1 + (tope - 1) * t;
+  // Si la imagen viene sin margen, ya el 100 % se reduce para que no toque el marco.
+  const tope = 0.92 * largo / Math.max(x1 - x0, y1 - y0), de = Math.min(1, tope);
+  const z = Math.max(0, logoZoom - 100) / 100, t = tope < 1 ? 1 : z;
+  const escala = logoZoom < 100 ? de * logoZoom / 100 : de + (tope - de) * z;
   for (let lado = 192; lado >= 64; lado -= 32) {
     const S = Math.min(lado, largo);
     const lienzo = Object.assign(document.createElement("canvas"), { width: S, height: S });
