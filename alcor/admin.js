@@ -751,6 +751,9 @@ function pintarEstilo() {
   $("e-ajustes").hidden = $("e-encuadre").hidden = !logoBmp;
   $("e-zoom").textContent = `Zoom ${logoZoom}%`;
   $("e-girar").textContent = logoGiro ? `Girar ${logoGiro}°` : "Girar";
+  const escBarra = logo ? (logoZoom < 100 ? logoZoom / 100 : 1 + (logoZoom - 100) * 0.45 / 100) : 1;
+  if (escBarra !== 1) document.documentElement.style.setProperty("--logo-zoom", escBarra.toFixed(3));
+  else document.documentElement.style.removeProperty("--logo-zoom");
   document.querySelectorAll("#e-ajustes [data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === logoModo));
   $("e-portada-vista").hidden = !portada;
   if (portada) $("e-portada-vista").src = portada;
@@ -797,11 +800,11 @@ function procesarLogo() {
   gb.drawImage(logoBmp, 0, 0, w, h);
   if (logoModo === "sin") quitarFondo(gb, w, h);
   const [x0, y0, x1, y1] = cajaDibujo(gb, w, h), largo = Math.max(w, h);
-  // 200 % es lo máximo que cabe entero en el marco (con un pequeño margen): nunca corta el dibujo.
-  // Si la imagen viene sin margen, ya el 100 % se reduce para que no toque el marco.
-  const tope = 0.92 * largo / Math.max(x1 - x0, y1 - y0), de = Math.min(1, tope);
-  const z = Math.max(0, logoZoom - 100) / 100, t = tope < 1 ? 1 : z;
-  const escala = logoZoom < 100 ? de * logoZoom / 100 : de + (tope - de) * z;
+  // 200 % es lo máximo que cabe entero en el marco (92 %): nunca corta el dibujo.
+  // En 100 % parte de un tamaño cómodo (~72 % del máximo) para que cada toque de Zoom se note en el marco.
+  const tope = 0.92 * largo / Math.max(x1 - x0, y1 - y0), base100 = Math.min(1, tope * 0.72);
+  const z = Math.max(0, logoZoom - 100) / 100, t = tope < 1 || base100 < 1 ? 1 : z;
+  const escala = logoZoom < 100 ? base100 * logoZoom / 100 : base100 + (tope - base100) * z;
   for (let lado = 192; lado >= 64; lado -= 32) {
     const S = Math.min(lado, largo);
     const lienzo = Object.assign(document.createElement("canvas"), { width: S, height: S });
