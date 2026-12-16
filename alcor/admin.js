@@ -976,7 +976,8 @@ document.querySelectorAll(".colores-local input[type=color]").forEach(inp => {
     paleta.hidden = false;
   });
 });
-document.addEventListener("click", ev => { if (!paleta.hidden && !ev.target.closest(".colores-local")) cerrarPaleta(); });
+document.addEventListener("click", ev => { if (!paleta.hidden && !ev.target.closest(".colores-local label, .paleta-col")) cerrarPaleta(); });
+document.querySelectorAll("details.colores-grupo").forEach(d => d.addEventListener("toggle", () => { if (!d.open && !paleta.hidden && d.contains(paleta)) cerrarPaleta(); }));
 document.querySelectorAll("#estilo input[type=color], #estilo select").forEach(x => x.addEventListener("input", () => { pintarEstilo(); cambiado(); }));
 $("e-guardar").onclick = async () => {
   const d = { logo, portada, fuente: $("e-fuente").value, fuenteTexto: $("e-fuenteTexto").value };
