@@ -41,7 +41,11 @@ function aplicar(d) {
   poner("--desplegable", color("cDesplegable", "#ffffff"));
 
   const actual = document.querySelector("header .emblema");
-  if (actual && typeof d.logo === "string" && IMG.test(d.logo)) {
+  const hayLogo = typeof d.logo === "string" && IMG.test(d.logo);
+  const esc = hayLogo && typeof d.logoZoom === "number" && d.logoZoom >= 75 && d.logoZoom <= 200
+    ? (d.logoZoom < 100 ? d.logoZoom / 100 : 1 + (d.logoZoom - 100) * 0.45 / 100) : 1;
+  poner("--logo-zoom", esc !== 1 ? esc.toFixed(3) : "");
+  if (actual && hayLogo) {
     const n = Object.assign(document.createElement("img"), { src: d.logo, alt: "" });
     n.className = "emblema";
     n.style.objectFit = "contain";

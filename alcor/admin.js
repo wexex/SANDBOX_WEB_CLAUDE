@@ -1015,7 +1015,7 @@ document.addEventListener("click", ev => { if (!paleta.hidden && !ev.target.clos
 document.querySelectorAll("details.colores-grupo").forEach(d => d.addEventListener("toggle", () => { if (!d.open && !paleta.hidden && d.contains(paleta)) cerrarPaleta(); }));
 document.querySelectorAll("#estilo input[type=color], #estilo select").forEach(x => x.addEventListener("input", () => { pintarEstilo(); cambiado(); }));
 $("e-guardar").onclick = async () => {
-  const d = { logo, portada, fuente: $("e-fuente").value, fuenteTexto: $("e-fuenteTexto").value };
+  const d = { logo, logoZoom, portada, fuente: $("e-fuente").value, fuenteTexto: $("e-fuenteTexto").value };
   for (const k in COLORES) d[k] = $("e-" + k).value;
   $("e-guardar").disabled = true;
   try {
@@ -1025,7 +1025,7 @@ $("e-guardar").onclick = async () => {
   $("e-guardar").disabled = false;
 };
 async function leerEstilo(e) {
-  logo = e.logo || ""; portada = e.portada || ""; logoModo = "orig"; logoZoom = 100; logoGiro = 0;
+  logo = e.logo || ""; portada = e.portada || ""; logoModo = "orig"; logoZoom = ZOOMS.includes(e.logoZoom) ? e.logoZoom : 100; logoGiro = 0;
   logoBmp = logo && !logo.startsWith("data:image/gif") ? await fetch(logo).then(r => r.blob()).then(createImageBitmap).catch(() => null) : null;
   if (FUENTES[e.fuente]) $("e-fuente").value = e.fuente;
   if (FUENTES[e.fuenteTexto]) $("e-fuenteTexto").value = e.fuenteTexto;
