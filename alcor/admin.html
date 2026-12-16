@@ -280,6 +280,9 @@
     header #b-abierto span, header a.ver-web span { display:none; }
     header a.ver-web svg { width:32px; height:32px; }
   }
+  /* barra superior sin animaciones */
+  header *, header *::before, header *::after { transition:none !important; animation:none !important; }
+  header a, header button, header a:hover, header button:hover, header a:active, header button:active, header a:focus-visible, header button:focus-visible { transform:none !important; }
 </style>
 </head>
 <body>
