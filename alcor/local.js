@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const CLAVE = "alcor_datos";
 const marca = document.querySelector(".marca"), pie = document.querySelector(".pie");
 // Lo que trae la página: a esto se vuelve si un campo se deja vacío.
-const F = { nombre: $("l-nombre").textContent, lema: $("l-lema").textContent, dir: $("l-dir").textContent, horario: $("l-horario").textContent,
+const F = { titular: $("l-titular").textContent, frase: $("l-frase").textContent, nombre: $("l-nombre").textContent, lema: $("l-lema").textContent, dir: $("l-dir").textContent, horario: $("l-horario").textContent,
   tel: $("l-tel").getAttribute("href"), wa: $("l-wa").getAttribute("href"), aria: marca.getAttribute("aria-label"), titulo: document.title, pie: pie ? pie.firstChild.textContent : "" };
 function aplicar(d) {
   $("l-nombre").textContent = d.nombre || F.nombre;
@@ -13,6 +13,8 @@ function aplicar(d) {
   document.title = d.nombre ? d.nombre + (d.lema ? " · " + d.lema : "") : F.titulo;
   if (pie) pie.firstChild.textContent = d.nombre ? F.pie.replace(/^[^·]*/, d.nombre + " ") : F.pie;
   $("l-lema").textContent = d.lema || F.lema;
+  $("l-titular").textContent = d.titular || F.titular;
+  $("l-frase").textContent = d.frase || F.frase;
   $("l-dir").textContent = d.dir || F.dir;
   if (d.dir) window.ALCOR_MAPA = encodeURIComponent(d.dir); else delete window.ALCOR_MAPA;
   $("l-horario").textContent = d.horario || F.horario;

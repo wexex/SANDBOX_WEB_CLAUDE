@@ -672,7 +672,7 @@ onAuthStateChanged(auth, u => {
 });
 // Datos del local: lo que la web enseña al cliente (nombre, teléfono, dirección, horario y colores).
 const localDoc = doc(db, "alcor_local", "datos");
-const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", barra: "l-barra", tel: "l-tel", dir: "l-dir", horario: "l-horario" };
+const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", titular: "l-titular", frase: "l-frase", barra: "l-barra", tel: "l-tel", dir: "l-dir", horario: "l-horario" };
 const BARRA_DEFECTO = "El Viso del Alcor";
 let pararLocal = null;
 // El texto de la barra del panel sale del campo «barra»; vacío = el de siempre.
