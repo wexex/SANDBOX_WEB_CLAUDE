@@ -57,8 +57,6 @@
   .logo-fila img { border-radius:12px; border:2px solid var(--linea,#e8d8bd); background:#fff; object-fit:contain; }
   .logo-fila img.cuadros { background:#fff repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0/16px 16px; }
   .logo-fila [aria-pressed="true"] { background:var(--almagra); color:#fff; }
-  .logo-color { position:relative; }
-  .logo-fila .logo-color input[type=color] { position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; box-shadow:none; }
   h3.sub { margin:10px 0 0; font:900 17px var(--titulo,Georgia,serif); color:var(--almagra); }
   .logo-fila[hidden] { display:none; }
   .logo-fila img[hidden], .logo-fila button[hidden] { display:none; }
@@ -74,6 +72,8 @@
   .colores-local label { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:14px; font-size:16px; font-weight:700; padding:6px 10px; border-radius:14px; background:#faf5ec; }
   .colores-local input[type=color], .logo-fila input[type=color] { -webkit-appearance:none; appearance:none; width:58px; height:58px; padding:0; border:3px solid #fff; border-radius:50%; background:none; cursor:pointer; box-shadow:0 0 0 2px #c9b48c;  }
   .colores-local input[type=color]:hover, .logo-fila input[type=color]:hover {  box-shadow:0 0 0 3px var(--almagra); }
+  .logo-fila input[type=color] { width:44px; height:44px; }
+  .logo-fila input[type=color][aria-pressed="true"] { background:none; box-shadow:0 0 0 3px var(--almagra); }
   .colores-local input[type=color]::-webkit-color-swatch-wrapper, .logo-fila input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
   .colores-local input[type=color]::-webkit-color-swatch, .logo-fila input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
   .colores-local input[type=color]::-moz-color-swatch, .logo-fila input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
@@ -176,7 +176,7 @@
   .tec-aviso { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#eaf0f4; border:2px solid #2f4858; border-radius:8px; padding:10px; color:#2f4858; font-size:13.5px; }
   .tec-aviso[hidden] { display:none; }
   .tec-aviso span { flex-basis:100%; }
-  button.redonda, .logo-color { width:44px; height:44px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+  button.redonda { width:44px; height:44px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
   .fila { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--linea-suave,#f0e4cf); }
   .fila span { flex:1 1 130px; }
   .fila small { display:block; color:var(--suave); }
@@ -396,7 +396,7 @@
           <div class="logo-fila" id="e-ajustes" hidden>
             <button type="button" class="claro redonda" data-modo="orig" title="Fondo original" aria-label="Fondo original" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></button>
             <button type="button" class="claro redonda" data-modo="sin" title="Sin fondo" aria-label="Sin fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path fill="currentColor" stroke="none" d="M7 7h5v5H7zM12 12h5v5h-5z"/></svg></button>
-            <label class="logo-color" data-modo="color" title="Fondo de color" aria-label="Fondo de color" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle id="e-logo-muestra" cx="12" cy="12" r="7.5" fill="#ffffff"/><path d="M12 4.5v2M12 17.5v2M4.5 12h2M17.5 12h2"/></svg><input type="color" id="e-logo-color" value="#ffffff" aria-label="Color de fondo del logo"></label>
+            <input type="color" id="e-logo-color" value="#ffffff" data-modo="color" title="Fondo de color" aria-label="Fondo de color" aria-pressed="false">
           </div>
           <h3 class="sub">Portada</h3>
           <p class="ayuda-img">Relación 16:9 horizontal (recomendado 1200 × 675 px; máx. 1200 px de ancho) · Entrada: PNG, JPG, WebP, GIF, BMP, AVIF · Salida: JPEG sin transparencia (≤ 160 KB).</p>
