@@ -698,7 +698,7 @@ document.querySelectorAll("#local input").forEach(i => i.addEventListener("input
 const estiloDoc = doc(db, "alcor_local", "estilo");
 const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Roboto, sans-serif', elegante: '"Palatino Linotype", Palatino, "Book Antiqua", serif', redondeada: '"Trebuchet MS", "Segoe UI", sans-serif' };
 const COLORES = { cBarra: "#ffffff", cFondo: "#fff7ea", cBoton: "#a3231b", cTitulos: "#a3231b", cDesc: "#7c6258", cPrecio: "#a3231b", cApoyo: "#f2b21b", cTarjeta: "#ffffff", cTexto: "#34170f", cSuave: "#7c6258", cBarraTexto: "#34170f", cBotonTexto: "#34170f", cPieTexto: "#f0ddc4", cWhats: "#2f6b3a", cDesplegable: "#ffffff" };
-const MAX_LOGO = 60000, MAX_PORTADA = 160000;
+const MAX_LOGO = 150000, MAX_GIF = 60000, MAX_PORTADA = 160000;
 let pararEstilo = null, logo = "", portada = "", logoBmp = null, logoModo = "orig", logoZoom = 100, logoGiro = 0;
 const ZOOMS = [100, 125, 150, 175, 200, 75];
 const NOMBRES_FUENTE = { clasica: "Clásica", moderna: "Moderna", elegante: "Elegante", redondeada: "Redondeada" };
@@ -804,7 +804,8 @@ function procesarLogo() {
   const tope = 0.92 * largo / Math.max(x1 - x0, y1 - y0), base100 = Math.min(1, tope * 0.72);
   const z = Math.max(0, logoZoom - 100) / 100, t = tope < 1 || base100 < 1 ? 1 : z;
   const escala = logoZoom < 100 ? base100 * logoZoom / 100 : base100 + (tope - base100) * z;
-  for (let lado = 192; lado >= 64; lado -= 32) {
+  // Empieza en 512 px (más nítido al ampliar) y baja hasta que el logo quepa en MAX_LOGO.
+  for (const lado of [512, 448, 384, 320, 256, 192, 160, 128, 96, 64]) {
     const S = Math.min(lado, largo);
     const lienzo = Object.assign(document.createElement("canvas"), { width: S, height: S });
     const g = lienzo.getContext("2d");
@@ -847,7 +848,7 @@ $("e-fichero").onchange = async () => {
   try {
     if (f.type === "image/gif") {
       const url = await leerDataUrl(f);
-      if (url.length > MAX_LOGO) { $("e-estado").textContent = "El GIF animado pesa demasiado (máx. 44 KB)."; return; }
+      if (url.length > MAX_GIF) { $("e-estado").textContent = "El GIF animado pesa demasiado (máx. 44 KB)."; return; }
       logo = url; logoBmp = null; logoModo = "orig"; logoZoom = 100; logoGiro = 0; pintarEstilo(); cambiado(); return;
     }
     logoBmp = await createImageBitmap(f); logoModo = "orig"; logoZoom = 100; logoGiro = 0; procesarLogo(); cambiado();
