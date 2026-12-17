@@ -21,7 +21,7 @@
   a { color:inherit; }
   header { position:sticky; top:0; z-index:10; background:var(--barra); color:var(--barra-texto); border-bottom:4px solid var(--albero); }
   .barra { max-width:1140px; margin:auto; padding:10px 20px; display:flex; align-items:center; gap:22px; }
-  .marca { display:flex; align-items:center; gap:9px; font:900 23px var(--titulo); color:var(--almagra); text-decoration:none; white-space:nowrap; }
+  .marca { display:flex; align-items:center; gap:9px; font:900 23px var(--titulo); color:var(--marca-nombre,var(--almagra)); text-decoration:none; white-space:nowrap; }
   .emblema { width:44px; height:44px; flex:none; }
   .marca span { display:flex; flex-direction:column; line-height:1.05; }
   .marca small { font:800 9.500px var(--cuerpo,system-ui,sans-serif); letter-spacing:.16em; text-transform:uppercase; color:var(--barra-texto); }
@@ -69,7 +69,7 @@
   .plato .foto { flex:0 0 104px; position:relative; min-height:104px; padding:0; overflow:hidden; background:#eee; }
   .plato .foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
   .plato .foto + div { flex:1; min-width:0; padding:10px 12px; display:flex; flex-direction:column; }
-  .plato h3 { margin:0; font-size:16px; line-height:1.25; }
+  .plato h3 { margin:0; font-size:16px; line-height:1.25; color:var(--plato-nombre,inherit); }
   .plato p { margin:2px 0; color:var(--desc,var(--suave)); font-size:13px; line-height:1.35; }
   .plato small { color:var(--suave); font-size:11.5px; line-height:1.3; }
   .plato footer { margin-top:auto; padding-top:6px; display:flex; justify-content:space-between; align-items:center; }
@@ -80,17 +80,17 @@
   #donde .boton { margin:0 8px 8px 0; }
   .sellos[hidden] { display:none; }
   .menu-caja { position:relative; }
-  #menu-cuenta { position:absolute; right:0; top:calc(100% + 8px); z-index:20; width:250px; background:#fff; border:2px solid var(--tinta); border-radius:14px; box-shadow:none; padding:6px; }
+  #menu-cuenta { position:absolute; right:0; top:calc(100% + 8px); z-index:20; width:250px; background:var(--desplegable,#fff); border:2px solid var(--tinta); border-radius:14px; box-shadow:none; padding:6px; }
   #menu-cuenta[hidden], #menu-cuenta [hidden] { display:none; }
   #menu-cuenta p { margin:0; padding:8px 12px; font-size:13px; color:var(--suave); border-bottom:1px solid #eee; overflow-wrap:anywhere; }
-  #menu-cuenta a, #menu-cuenta button { display:block; width:100%; box-sizing:border-box; text-align:left; font:inherit; font-size:15px; font-weight:700; color:var(--tinta); background:none; border:0; border-radius:9px; padding:11px 12px; text-decoration:none; cursor:pointer; }
+  #menu-cuenta a, #menu-cuenta button { display:block; width:100%; box-sizing:border-box; text-align:left; font:inherit; font-size:15px; font-weight:700; color:var(--texto,var(--tinta)); background:none; border:0; border-radius:9px; padding:11px 12px; text-decoration:none; cursor:pointer; }
   #menu-cuenta a:hover, #menu-cuenta button:hover { background:var(--cal); }
   #ventaja[hidden] { display:none; }
   #ventaja { padding-left:20px; }
   .sellos span.premio { border-style:solid; font-size:11px; font-weight:800; }
   .sabores { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
   .sabores h3 { margin:0 0 6px; color:var(--almagra); }
-  .sabores p { margin:0; color:var(--desc,inherit); }
+  .sabores p { margin:0; }
   .oferta.agotado { opacity:.55; }
   .boton-panel { margin-right:4px; background:var(--boton,var(--albero)); color:var(--boton-texto,var(--tinta)); text-decoration:none; font-weight:800; font-size:14px; white-space:nowrap; border:2px solid var(--albero); border-radius:99px; padding:8px 14px; }
   .boton-panel svg { vertical-align:-3px; margin-right:6px; }
@@ -440,6 +440,6 @@ import('./pedido.js?v=24');
 </script>
 <script type="module" src="cuenta.js?v=19"></script>
 <script src="local.js?v=12"></script>
-<script src="tema.js?v=10"></script>
+<script src="tema.js?v=11"></script>
 </body>
 </html>
