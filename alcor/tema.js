@@ -35,8 +35,6 @@ function aplicar(d) {
   poner("--suave", suave);
   poner("--suave-tarjeta", suave);
   poner("--barra-texto", color("cBarraTexto", "#34170f"));
-  poner("--marca-nombre", color("cBarraTexto", "#34170f"));
-  poner("--plato-nombre", color("cTitulos", "#a3231b"));
   poner("--boton-texto", color("cBotonTexto", "#34170f"));
   poner("--barra-pie-texto", color("cPieTexto", "#f0ddc4"));
   poner("--oliva", color("cWhats", "#2f6b3a"));
