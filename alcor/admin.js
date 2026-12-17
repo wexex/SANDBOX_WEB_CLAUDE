@@ -1009,7 +1009,7 @@ document.querySelectorAll(".colores-local input[type=color], #e-logo-color").for
     const actual = inp.value.toLowerCase();
     paletaGrid.querySelectorAll(".paleta-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === actual));
     modoPaleta(false);
-    (inp.closest("label") || inp.closest(".logo-fila")).after(paleta);
+    (inp.closest("label") || inp.closest(".logo-col")?.parentElement || inp.closest(".logo-fila")).after(paleta);
     paleta.hidden = false;
   });
 });
