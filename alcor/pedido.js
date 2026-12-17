@@ -123,7 +123,7 @@ document.head.append(el("style", { textContent: `
   #seguimiento h2 { font-size:24px; margin-bottom:4px; }
   #seguimiento .codigo { display:block; font-size:40px; }
   #cuenta-atras { font:900 34px ui-monospace,monospace; color:var(--almagra); }
-  #cuenta-atras.tarde { font:800 18px system-ui,sans-serif; }
+  #cuenta-atras.tarde { font:800 18px var(--cuerpo,system-ui,sans-serif); }
   #seguimiento p { margin:6px 0; }
   #seguimiento .botones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
   #seguimiento .botones b { flex:1 1 100%; }
