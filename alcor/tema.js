@@ -1,6 +1,6 @@
 // Personalización (alcor_local/estilo): ÚNICO sitio que lee lo que se ajusta en el panel y lo aplica a clientes, panel, cocina y privacidad.
 // Sin datos, o con el valor de fábrica, se queda lo que trae la página.
-import { db, doc, onSnapshot } from "./fb.js?v=4";
+(() => {
 
 const FUENTES = { clasica: 'Georgia, serif', moderna: 'system-ui, "Segoe UI", Roboto, sans-serif', elegante: '"Palatino Linotype", Palatino, "Book Antiqua", serif', redondeada: '"Trebuchet MS", "Segoe UI", sans-serif' };
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -54,4 +54,20 @@ function aplicar(d) {
   const por = document.querySelector(".portada");
   if (por) por.style.backgroundImage = typeof d.portada === "string" && /^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(d.portada) ? "url(" + d.portada + ")" : "";
 }
-onSnapshot(doc(db, "alcor_local", "estilo"), s => aplicar(s.data() || {}), () => {});
+// Se pinta al momento con la última copia guardada en el navegador; luego manda Firebase.
+// Sin copia (primera visita) la página espera oculta a Firebase, 2,5 s como mucho.
+const CLAVE = "alcor_estilo", html = document.documentElement;
+const mostrar = () => html.style.removeProperty("visibility");
+let copia = null;
+try { copia = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {}
+if (copia) aplicar(copia);
+else { html.style.visibility = "hidden"; setTimeout(mostrar, 2500); }
+let ultimo = JSON.stringify(copia);
+import("./fb.js?v=4").then(({ db, doc, onSnapshot }) => {
+  onSnapshot(doc(db, "alcor_local", "estilo"), s => {
+    const d = s.data() || {}, t = JSON.stringify(d);
+    if (t !== ultimo) { ultimo = t; aplicar(d); try { localStorage.setItem(CLAVE, t); } catch (e) { try { localStorage.removeItem(CLAVE); } catch (e2) {} } }
+    mostrar();
+  }, mostrar);
+}, mostrar);
+})();

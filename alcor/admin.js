@@ -676,7 +676,7 @@ const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", barra: "l-barra", tel
 const BARRA_DEFECTO = "El Viso del Alcor";
 let pararLocal = null;
 // El texto de la barra del panel sale del campo «barra»; vacío = el de siempre.
-const pintarBarra = t => { $("h-barra").textContent = t || BARRA_DEFECTO; };
+const pintarBarra = t => { $("h-barra").textContent = t || BARRA_DEFECTO; try { localStorage.setItem("alcor_barra", t || ""); } catch (e) {} };
 function pintarLocal(d) {
   for (const [k, id] of Object.entries(CAMPOS_LOCAL)) if (d[k]) $(id).value = d[k];
   pintarBarra(d.barra);
