@@ -672,11 +672,15 @@ onAuthStateChanged(auth, u => {
 });
 // Datos del local: lo que la web enseña al cliente (nombre, teléfono, dirección, horario y colores).
 const localDoc = doc(db, "alcor_local", "datos");
-const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", tel: "l-tel", dir: "l-dir", horario: "l-horario" };
+const CAMPOS_LOCAL = { nombre: "l-nombre", lema: "l-lema", barra: "l-barra", tel: "l-tel", dir: "l-dir", horario: "l-horario" };
+const BARRA_DEFECTO = "El Viso del Alcor";
 let pararLocal = null;
+// El texto de la barra del panel sale del campo «barra»; vacío = el de siempre.
+const pintarBarra = t => { $("h-barra").textContent = t || BARRA_DEFECTO; };
 function pintarLocal(d) {
   for (const [k, id] of Object.entries(CAMPOS_LOCAL)) if (d[k]) $(id).value = d[k];
-  $("n-local").textContent = ["nombre", "lema", "tel", "dir", "horario"].filter(k => d[k]).length;
+  pintarBarra(d.barra);
+  $("n-local").textContent = Object.keys(CAMPOS_LOCAL).filter(k => d[k]).length;
 }
 $("l-guardar").onclick = async () => {
   const d = {};
@@ -688,7 +692,8 @@ $("l-guardar").onclick = async () => {
   try {
     await setDoc(localDoc, { ...d, actualizado: serverTimestamp() });
     $("l-estado").textContent = "Guardado. Los clientes lo ven al momento.";
-    $("n-local").textContent = ["nombre", "lema", "tel", "dir", "horario"].filter(k => d[k]).length;
+    pintarBarra(d.barra);
+    $("n-local").textContent = Object.keys(CAMPOS_LOCAL).filter(k => d[k]).length;
   } catch (e) { $("l-estado").textContent = mensajeError(e); }
   $("l-guardar").disabled = false;
 };

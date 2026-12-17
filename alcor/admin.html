@@ -299,7 +299,7 @@
 </head>
 <body>
 <header>
-  <span class="izquierda"><span class="marca"><svg class="emblema" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#a3231b" stroke="#f2b21b" stroke-width="3"/><path d="M19 19c-3-3 2-5 0-9M29 19c-3-3 2-5 0-9M24 21c-2-2 1.500-3.500 0-6" fill="none" stroke="#fff7ea" stroke-width="2.200" stroke-linecap="round"/><path d="M11 24h26c0 8-6 13-13 13s-13-5-13-13z" fill="#f2b21b"/><path d="M9 24h30M8 27h4M36 27h4" fill="none" stroke="#fff7ea" stroke-width="2.600" stroke-linecap="round"/></svg><span><b>La Alcorería</b><small>El Viso del Alcor</small></span></span>
+  <span class="izquierda"><span class="marca"><svg class="emblema" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#a3231b" stroke="#f2b21b" stroke-width="3"/><path d="M19 19c-3-3 2-5 0-9M29 19c-3-3 2-5 0-9M24 21c-2-2 1.500-3.500 0-6" fill="none" stroke="#fff7ea" stroke-width="2.200" stroke-linecap="round"/><path d="M11 24h26c0 8-6 13-13 13s-13-5-13-13z" fill="#f2b21b"/><path d="M9 24h30M8 27h4M36 27h4" fill="none" stroke="#fff7ea" stroke-width="2.600" stroke-linecap="round"/></svg><span><b>La Alcorería</b><small id="h-barra">El Viso del Alcor</small></span></span>
   <h1 class="donde"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h1M11 12h9M4 18h9M19 18h1"/><circle cx="16" cy="6" r="2.5"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/></svg>Panel de control</h1></span>
   <button type="button" id="b-abierto" role="switch" aria-checked="false" title="Abrir o cerrar el local" hidden><span>Cerrado</span></button>
   <span class="derecha">
@@ -375,6 +375,7 @@
         <div class="campos-local">
           <label>Nombre<input type="text" id="l-nombre" placeholder="La Alcorería" maxlength="40" autocomplete="off"></label>
           <label>Lema<input type="text" id="l-lema" placeholder="El Viso del Alcor" maxlength="60" autocomplete="off"></label>
+          <label>Texto bajo el nombre en la barra del panel<input type="text" id="l-barra" placeholder="El Viso del Alcor" maxlength="40" autocomplete="off"></label>
           <label>Teléfono (9 cifras)<input type="tel" id="l-tel" placeholder="600 00 00 00" maxlength="15" inputmode="numeric" autocomplete="off"></label>
           <label>Dirección<input type="text" id="l-dir" placeholder="Calle de Ejemplo, 1 · 41520 El Viso del Alcor" maxlength="120" autocomplete="off"></label>
           <label>Horario<input type="text" id="l-horario" placeholder="Martes a viernes 13:00–16:00 y 20:00–23:30…" maxlength="200" autocomplete="off"></label>
@@ -484,7 +485,7 @@
   </div>
 </main>
 <script src="platos.js?v=8"></script>
-<script type="module" src="admin.js?v=77"></script>
+<script type="module" src="admin.js?v=78"></script>
 <script type="module" src="tema.js?v=9"></script>
 </body>
 </html>
