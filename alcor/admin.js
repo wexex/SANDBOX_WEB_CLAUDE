@@ -1000,7 +1000,7 @@ btnVolverPal.onclick = () => {
   modoPaleta(false);
 };
 btnListoPal.onclick = cerrarPaleta;
-document.querySelectorAll(".colores-local input[type=color]").forEach(inp => {
+document.querySelectorAll(".colores-local input[type=color], #e-logo-color").forEach(inp => {
   inp.addEventListener("click", ev => {
     if (inp.disabled) return;
     ev.preventDefault();
@@ -1009,11 +1009,11 @@ document.querySelectorAll(".colores-local input[type=color]").forEach(inp => {
     const actual = inp.value.toLowerCase();
     paletaGrid.querySelectorAll(".paleta-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === actual));
     modoPaleta(false);
-    inp.closest("label").after(paleta);
+    (inp.closest("label") || inp.closest(".logo-fila")).after(paleta);
     paleta.hidden = false;
   });
 });
-document.addEventListener("click", ev => { if (!paleta.hidden && !ev.target.closest(".colores-local label, .paleta-col")) cerrarPaleta(); });
+document.addEventListener("click", ev => { if (!paleta.hidden && !ev.target.closest(".colores-local label, #e-logo-color, .paleta-col")) cerrarPaleta(); });
 document.querySelectorAll("details.colores-grupo").forEach(d => d.addEventListener("toggle", () => { if (!d.open && !paleta.hidden && d.contains(paleta)) cerrarPaleta(); }));
 document.querySelectorAll("#estilo input[type=color], #estilo select").forEach(x => x.addEventListener("input", () => { pintarEstilo(); cambiado(); }));
 $("e-guardar").onclick = async () => {
